@@ -41,6 +41,9 @@ win. Check in briefly that these project instructions are visible and understood
 - Validate readability changes against the same inputs, settings, and seeds.
   Never edit running scripts. Benchmark before proposing cluster computation.
 - Retain failed runs and flagged diagnostics. Do not blanket-ignore `results/`.
+- Use `stopifnot()` only where a mistake would otherwise pass silently (row
+  alignment, reused expensive results, counts written into labels), each with
+  a comment saying why. No input checksums or one-time cross-checks.
 - Obtain approval of exact files and commit message before committing. Use simple
   descriptive subjects without Conventional Commit prefixes or `Co-Authored-By`.
   Push only with separate authorization.
@@ -131,7 +134,13 @@ Manuscript PDFs are named `fig1_` to `fig4_` so they sort.
   fixed panel sizes from the measurement.
 - Open question: whether the four-panel Figure 2 is final. The direct
   feature-count decline with drainage area is a supplementary panel.
-- Planned, not started: restyle the scripts for readability.
+- Scripts 01-04 and `figure_style.R` were restyled for readability on
+  November 21, and their checks cut to the few that guard silent errors on
+  November 22; both reproduce every table and figure exactly. The supporting
+  scripts and the iCAMP 01 and 03 scripts followed on November 22 and also
+  reproduce exactly; the iCAMP inference block was left verbatim. Preparation
+  scripts were already in this style and were not changed.
+  `01_prepare_cohort.R` is the reference for the style.
 - The Figure 1C–D porewater–sediment iCAMP contrast does not vary with porewater
   Hill diversity, pre-rarefaction depth, or plate.
 - The mapped group is present at 17 sediment sites and nearly absent at 17. This

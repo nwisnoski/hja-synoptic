@@ -55,9 +55,12 @@ utm_km_scales <- list(
 # 3. Fixed panel sizes and export ---------------------------------------------------
 # A single panel.widths value sets the width of all panels together, so faceted
 # plots give one width per column and one height per row.
-fixed_panels <- function(width = figure_panel_width, height = figure_panel_height, n_col = 1, n_row = 1) {
-  theme(panel.widths = grid::unit(rep(width, n_col), "in"),
-    panel.heights = grid::unit(rep(height, n_row), "in"))
+fixed_panels <- function(width = figure_panel_width, height = figure_panel_height,
+    n_col = 1, n_row = 1) {
+  theme(
+    panel.widths = grid::unit(rep(width, n_col), "in"),
+    panel.heights = grid::unit(rep(height, n_row), "in")
+  )
 }
 
 # Panels for maps and ordinations: the height follows the ratio of the data
@@ -82,7 +85,8 @@ save_figure <- function(plot, path) {
   widths <- grid::convertWidth(grob$widths, "in", valueOnly = TRUE)
   legend_rows <- which(grepl("^guide-box-(bottom|top)", grob$layout$name))
   for (i in legend_rows) {
-    legend_width <- grid::convertWidth(grid::grobWidth(grob$grobs[[i]]), "in", valueOnly = TRUE)
+    legend_width <- grid::convertWidth(grid::grobWidth(grob$grobs[[i]]), "in",
+      valueOnly = TRUE)
     left <- grob$layout$l[i]
     right <- grob$layout$r[i]
     overflow <- (legend_width - sum(widths[left:right])) / 2

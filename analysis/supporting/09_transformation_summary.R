@@ -1,6 +1,5 @@
 # Descriptive catalogue of Danczak mass-difference matches and assignment checks.
 # Uses completed outputs from supporting 08; checks the curated motifs directly.
-
 library(here)
 library(readr)
 library(dplyr)
@@ -52,77 +51,99 @@ support_colors <- c(
 plot_theme <- figure_theme
 
 # 2. Align completed pair assignments with the sediment inventory and formulas ---
-input_paths <- c(
-  file.path(results_dir, "transformation_profiles.csv"),
-  file.path(results_dir, "peak_pair_assignments.csv.gz"),
-  here("data", "derived", "fticr_2016", "sediment_44_presence_absence.csv"),
-  here("results", "fticr_2016", "tables", "primary_peak_properties.csv"),
-  here("reference", "danczak_2020", "Transformation_Database_07-2020.csv")
-)
-input_md5 <- unname(tools::md5sum(input_paths))
-stopifnot(!anyNA(input_md5))
-profiles <- read_csv(input_paths[1], show_col_types = FALSE)
-assignments <- read_csv(input_paths[2], show_col_types = FALSE)
-pa_table <- read_csv(input_paths[3], col_types = cols(site_code = col_character()))
-peaks <- read_csv(input_paths[4], show_col_types = FALSE)
-reference <- read_csv(input_paths[5], show_col_types = FALSE)
+profiles_path <- file.path(results_dir, "transformation_profiles.csv")
+assignments_path <- file.path(results_dir, "peak_pair_assignments.csv.gz")
+pa_path <- here("data", "derived", "fticr_2016", "sediment_44_presence_absence.csv")
+peaks_path <- here("results", "fticr_2016", "tables", "primary_peak_properties.csv")
+reference_path <- here("reference", "danczak_2020",
+  "Transformation_Database_07-2020.csv")
+
+profiles <- read_csv(profiles_path, show_col_types = FALSE)
+assignments <- read_csv(assignments_path, show_col_types = FALSE)
+pa_table <- read_csv(pa_path, col_types = cols(site_code = col_character()))
+peaks <- read_csv(peaks_path, show_col_types = FALSE)
+reference <- read_csv(reference_path, show_col_types = FALSE)
+# The first three columns of the profile table describe each label; the rest
+# hold one site each.
 counts <- as.matrix(profiles[, -(1:3)])
 pa <- as.matrix(pa_table[, -1])
 rownames(pa) <- pa_table$site_code
-stopifnot(ncol(counts) == 44, all(colSums(counts) > 0),
-  identical(colnames(counts), rownames(pa)),
+# Columns of pa are indexed below by row positions in peaks, and the profile
+# columns are matched to its rows, so all three must share one order.
+stopifnot(identical(colnames(counts), rownames(pa)),
   identical(peaks$peak_id, colnames(pa)))
 
 # 3. Check the curated formula differences without environmental models --------
-pairs <- assignments %>% filter(published_assignment)
-element_columns <- c(C = "carbon_count", H = "hydrogen_count", O = "oxygen_count",
-  N = "nitrogen_count", S = "sulfur_count", P = "phosphorus_count", Na = "sodium_count")
+# A pair is compatible with a motif when its mass difference matches the motif
+# and the assigned formulas of its two peaks differ by exactly that formula.
+pairs <- filter(assignments, published_assignment)
+element_columns <- c(C = "carbon_count", H = "hydrogen_count",
+  O = "oxygen_count", N = "nitrogen_count", S = "sulfur_count",
+  P = "phosphorus_count", Na = "sodium_count")
 lower <- match(pairs$lower_peak_id, peaks$peak_id)
 upper <- match(pairs$upper_peak_id, peaks$peak_id)
-stopifnot(!anyNA(lower), !anyNA(upper))
 delta <- as.matrix(peaks[upper, element_columns]) -
   as.matrix(peaks[lower, element_columns])
 colnames(delta) <- names(element_columns)
 co_detected <- pa[, lower, drop = FALSE] > 0 & pa[, upper, drop = FALSE] > 0
-stopifnot(all(colSums(co_detected) == pairs$observed_sites))
-motif_design$mass <- reference$Mass[match(motif_design$reference_label, reference$Name)]
-stopifnot(!anyNA(motif_design$mass))
+single_candidates <- peaks$candidate_count[lower] == 1 &
+  peaks$candidate_count[upper] == 1
+
+motif_design$mass <-
+  reference$Mass[match(motif_design$reference_label, reference$Name)]
 motif_match <- matrix(FALSE, nrow(pairs), nrow(motif_design),
   dimnames = list(pairs$pair_id, motif_design$motif))
 motif_audit <- vector("list", nrow(motif_design))
 for (j in seq_len(nrow(motif_design))) {
   mass_match <- pairs$observed_difference + mass_tolerance >= motif_design$mass[j] &
     pairs$observed_difference - mass_tolerance <= motif_design$mass[j]
-  formula_match <- rowSums(sweep(delta, 2,
-    as.numeric(motif_design[j, names(element_columns)]), "!=") != 0) == 0
+  motif_formula <- as.numeric(motif_design[j, names(element_columns)])
+  differs <- sweep(delta, 2, motif_formula, "!=")
+  formula_match <- rowSums(differs) == 0
   motif_match[, j] <- mass_match & formula_match
-  motif_audit[[j]] <- motif_design[j, ] %>% mutate(
-    mass_matched_pairs = sum(mass_match), compatible_pairs = sum(mass_match & formula_match),
-    compatible_single_candidate_pairs = sum(mass_match & formula_match &
-      peaks$candidate_count[lower] == 1 & peaks$candidate_count[upper] == 1))
+  motif_audit[[j]] <- motif_design[j, ] %>%
+    mutate(
+      mass_matched_pairs = sum(mass_match),
+      compatible_pairs = sum(mass_match & formula_match),
+      compatible_single_candidate_pairs =
+        sum(mass_match & formula_match & single_candidates)
+    )
 }
 motifs <- bind_rows(motif_audit)
 write_csv(motifs, file.path(results_dir, "motif_formula_audit.csv"))
-motif_profiles <- co_detected %*% (1L * motif_match)
-site_motifs <- bind_cols(tibble(site_code = rownames(pa)), as_tibble(motif_profiles)) %>%
-  pivot_longer(-site_code, names_to = "motif", values_to = "pairs") %>%
-  mutate(fraction_all_matches = pairs / rep(colSums(counts), each = nrow(motif_design)))
-write_csv(site_motifs, file.path(results_dir, "site_formula_compatible_motifs.csv"))
 
-# 4. Rank every database label, retaining overwritten alternative annotations ----
-# A repeated peak pair is counted once across sites in the distinct-pair columns.
-# Sample-pair counts and mean fractions describe occurrence, not reaction evidence.
-candidate_summary <- assignments %>% group_by(database_row) %>% summarize(
-  candidate_distinct_pairs = n(),
-  pairs_with_alternative_labels = sum(candidate_assignments > 1),
-  median_absolute_mass_error = median(abs(mass_error)), .groups = "drop")
-published_summary <- assignments %>% filter(published_assignment) %>%
+# Compatible pairs at each site, and their share of all the site's matches.
+motif_profiles <- co_detected %*% (1L * motif_match)
+matches_per_site <- rep(colSums(counts), each = nrow(motif_design))
+site_motifs <- bind_cols(tibble(site_code = rownames(pa)),
+  as_tibble(motif_profiles)) %>%
+  pivot_longer(-site_code, names_to = "motif", values_to = "pairs") %>%
+  mutate(fraction_all_matches = pairs / matches_per_site)
+write_csv(site_motifs,
+  file.path(results_dir, "site_formula_compatible_motifs.csv"))
+
+# 4. Rank every database label, keeping overwritten alternative annotations ----
+# A repeated peak pair is counted once across sites in the distinct-pair
+# columns. Sample-pair counts and mean fractions describe occurrence, not
+# reaction evidence.
+candidate_summary <- assignments %>%
+  group_by(database_row) %>%
+  summarize(
+    candidate_distinct_pairs = n(),
+    pairs_with_alternative_labels = sum(candidate_assignments > 1),
+    median_absolute_mass_error = median(abs(mass_error)),
+    .groups = "drop"
+  )
+published_summary <- assignments %>%
+  filter(published_assignment) %>%
   count(database_row, name = "published_distinct_pairs")
-catalogue <- profiles %>% select(database_row, transformation, mass) %>%
+site_shares <- sweep(counts, 2, colSums(counts), "/")
+catalogue <- profiles %>%
+  select(database_row, transformation, mass) %>%
   mutate(
     sites_with_published_matches = rowSums(counts > 0),
     sample_pair_matches = rowSums(counts),
-    mean_sample_pair_fraction = rowMeans(sweep(counts, 2, colSums(counts), "/"))
+    mean_sample_pair_fraction = rowMeans(site_shares)
   ) %>%
   left_join(published_summary, by = "database_row") %>%
   left_join(candidate_summary, by = "database_row") %>%
@@ -130,45 +151,57 @@ catalogue <- profiles %>% select(database_row, transformation, mass) %>%
     pairs_with_alternative_labels), ~coalesce(.x, 0L))) %>%
   arrange(desc(mean_sample_pair_fraction), database_row) %>%
   mutate(rank = row_number(), .before = 1)
-write_csv(catalogue, file.path(results_dir, "transformation_label_catalogue.csv"))
+write_csv(catalogue,
+  file.path(results_dir, "transformation_label_catalogue.csv"))
 
-# 5. Summarize the interpretable subset by frequency and formula-assignment checks
-coverage <- site_motifs %>% group_by(motif) %>% summarize(
-  sites_with_compatible_pairs = sum(pairs > 0),
-  compatible_sample_pair_matches = sum(pairs),
-  mean_sample_pair_fraction = mean(fraction_all_matches), .groups = "drop")
+# 5. Summarize the interpretable subset by frequency and formula checks --------
+coverage <- site_motifs %>%
+  group_by(motif) %>%
+  summarize(
+    sites_with_compatible_pairs = sum(pairs > 0),
+    compatible_sample_pair_matches = sum(pairs),
+    mean_sample_pair_fraction = mean(fraction_all_matches),
+    .groups = "drop"
+  )
 motif_summary <- motifs %>%
   left_join(motif_descriptions, by = "motif") %>%
   left_join(coverage, by = "motif") %>%
-  transmute(motif, compatible_change, reference_label, mass,
+  transmute(
+    motif,
+    compatible_change,
+    reference_label,
+    mass,
     mass_matched_distinct_pairs = mass_matched_pairs,
     formula_compatible_distinct_pairs = compatible_pairs,
     compatible_single_candidate_pairs,
-    compatible_multiple_candidate_pairs = compatible_pairs - compatible_single_candidate_pairs,
+    compatible_multiple_candidate_pairs =
+      compatible_pairs - compatible_single_candidate_pairs,
     mass_only_incompatible_pairs = mass_matched_pairs - compatible_pairs,
-    sites_with_compatible_pairs, compatible_sample_pair_matches, mean_sample_pair_fraction) %>%
+    sites_with_compatible_pairs,
+    compatible_sample_pair_matches,
+    mean_sample_pair_fraction
+  ) %>%
   arrange(desc(mass_matched_distinct_pairs))
-stopifnot(!anyNA(motif_summary),
-  all(motif_summary$compatible_multiple_candidate_pairs >= 0),
-  all(motif_summary$mass_only_incompatible_pairs >= 0),
-  sum(catalogue$published_distinct_pairs) == n_distinct(assignments$pair_id),
-  sum(catalogue$sample_pair_matches) == sum(counts))
-write_csv(motif_summary, file.path(results_dir, "interpretable_motif_summary.csv"))
+write_csv(motif_summary,
+  file.path(results_dir, "interpretable_motif_summary.csv"))
 
 # 6. Plot occurrence and assignment checks without assigning reaction confidence -
+# Label each motif by its change and formula; residues are written as formulas.
+motif_formulas <- recode(motif_summary$motif,
+  "Glycine residue" = "C2H3NO", "Valine residue" = "C5H9NO")
 support_labels <- setNames(
-  paste0(motif_summary$compatible_change, " (",
-    recode(motif_summary$motif, "Glycine residue" = "C2H3NO",
-      "Valine residue" = "C5H9NO"), ")"),
-  motif_summary$motif)
+  paste0(motif_summary$compatible_change, " (", motif_formulas, ")"),
+  motif_summary$motif
+)
+check_columns <- c("compatible_single_candidate_pairs",
+  "compatible_multiple_candidate_pairs", "mass_only_incompatible_pairs")
 support_distribution <- motif_summary %>%
-  select(motif, compatible_single_candidate_pairs, compatible_multiple_candidate_pairs,
-    mass_only_incompatible_pairs) %>%
-  pivot_longer(-motif, names_to = "assignment_check", values_to = "distinct_pairs") %>%
+  select(motif, all_of(check_columns)) %>%
+  pivot_longer(-motif, names_to = "assignment_check",
+    values_to = "distinct_pairs") %>%
   mutate(
-    assignment_check = factor(assignment_check,
-      levels = c("compatible_single_candidate_pairs", "compatible_multiple_candidate_pairs",
-        "mass_only_incompatible_pairs"), labels = names(support_colors)),
+    assignment_check = factor(assignment_check, levels = check_columns,
+      labels = names(support_colors)),
     motif = factor(motif, levels = rev(motif_summary$motif))
   )
 support_plot <- ggplot(support_distribution,
@@ -177,24 +210,24 @@ support_plot <- ggplot(support_distribution,
   scale_y_discrete(labels = support_labels) +
   scale_fill_manual(values = support_colors, name = NULL) +
   labs(x = "Distinct mass-matched peak pairs across 44 profiles", y = NULL) +
-  plot_theme + fixed_panels(figure_large_panel_width, 0.2 * nrow(motif_summary)) +
+  plot_theme +
+  fixed_panels(figure_large_panel_width, 0.2 * nrow(motif_summary)) +
   guides(fill = guide_legend(ncol = 1))
-save_figure(support_plot, file.path(figures_dir, "2016_transformation_assignment_summary.pdf"))
+save_figure(support_plot,
+  file.path(figures_dir, "2016_transformation_assignment_summary.pdf"))
 
 rank_plot <- ggplot(filter(catalogue, sample_pair_matches > 0),
   aes(rank, mean_sample_pair_fraction)) +
   geom_point(size = figure_small_point_size, color = "#0072B2", alpha = 0.7) +
   scale_x_log10(labels = scales::label_log()) +
   scale_y_log10(labels = scales::label_percent()) +
-  labs(x = "Published transformation-label rank", y = "Mean fraction\nof matched pairs") +
-  plot_theme + fixed_panels()
-save_figure(rank_plot, file.path(figures_dir, "2016_transformation_label_rank_distribution.pdf"))
+  labs(x = "Published transformation-label rank",
+    y = "Mean fraction\nof matched pairs") +
+  plot_theme +
+  fixed_panels()
+save_figure(rank_plot,
+  file.path(figures_dir, "2016_transformation_label_rank_distribution.pdf"))
 
-# 7. Preserve source identity ---------------------------------------------------
-integrity <- tibble(path = substring(input_paths, nchar(here()) + 2L),
-  md5_before = input_md5, md5_after = unname(tools::md5sum(input_paths))) %>%
-  mutate(unchanged = md5_before == md5_after)
-write_csv(integrity, file.path(results_dir, "summary_input_integrity.csv"))
-stopifnot(all(integrity$unchanged))
 message("Descriptive summary: ", sum(catalogue$sample_pair_matches > 0),
-  " published labels; ", nrow(motif_summary), " interpretable motifs with assignment checks.")
+  " published labels; ", nrow(motif_summary),
+  " interpretable motifs with assignment checks.")
