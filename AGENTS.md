@@ -70,7 +70,7 @@ win. Check in briefly that these project instructions are visible and understood
   Lookout branch and KC tributary) and nearly absent from the north branch. It
   was selected by co-occurrence, so its microbial–molecular concordance is not
   an independent result; a metabolic guild has not been established.
-- Figure 4 (`04_soil_sharing.R`, with Figure 3) shows soil-core ASVs (5+ of 15 soils, defined
+- Figure 4 (`04_soil_sharing.R`, with Figures 3 and 5) shows soil-core ASVs (5+ of 15 soils, defined
   from soils alone) as a diffuse component of sediment across the catchment.
   Say "shared with soil", not "from soil".
 - Solute tracer breakthrough curves are in `data/tracer_2016/`, gitignored and
@@ -92,8 +92,9 @@ win. Check in briefly that these project instructions are visible and understood
 
 Checks against the saved tables. Figure numbers follow the order set on
 November 19: (1) diversity, composition, and iCAMP (`02`); (2) molecular
-gradients (`03`); (3) first detection and (4) soil-shared taxa (both `04_soil_sharing.R`).
-Manuscript PDFs are named `fig1_` to `fig4_` so they sort.
+gradients (`03`); (3) first detection, (4) soil-shared taxa, and (5) soil-core
+lineages (all `04_soil_sharing.R`; Figure 5 was split from Figure 4 on
+November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
 
 - Equal-feature Jaccard dispersion tracks detected feature count (Spearman
   rho = 0.95 across the 33 sites). Thinning binary detections removes more of a
@@ -147,12 +148,12 @@ Manuscript PDFs are named `fig1_` to `fig4_` so they sort.
   is unrelated to plate, depth, feature count, or sampling date. The network's
   association counts do not exceed either profile-shuffle null, so its overlay
   map was retired from the main text (November 16).
-- Figure 4 (rebuilt November 16): map of the soil-core read share, the share
-  against drainage area in sediment and paired porewater, and the 25 soil-core
-  lineages most abundant in soil, ordered from soil-dominant to more abundant in
-  sediment. Most soil-core ASVs are more abundant in soil, but 63% of soil-core
+- Figure 4 (rebuilt November 16): map of the soil-core read share and the share
+  against drainage area in sediment and paired porewater. Figure 5: the 25
+  soil-core lineages most abundant in soil, ordered from soil-dominant to more
+  abundant in sediment. Most soil-core ASVs are more abundant in soil, but 63% of soil-core
   sediment reads come from ASVs more abundant in sediment than in soil: frame the
-  figure as shared taxa, not soil input. The share is higher in sediment than in paired
+  figures as shared taxa, not soil input. The share is higher in sediment than in paired
   porewater, does not co-vary between the two habitats, and shows no
   drainage-area, branch, or clear spatial trend.
 - Tried and not carried forward (November 16; recoverable from commit
@@ -161,7 +162,7 @@ Manuscript PDFs are named `fig1_` to `fig4_` so they sort.
   developed during analysis); a sediment-only class (absent from soil and
   porewater) and its association with cold, isotopically light stream water
   (exploratory, about 40 tests); the 38-ASV group in Figure 4 and its
-  Gemmatimonadia enrichment; a separate taxonomic Figure 5. The 38-ASV group was
+  Gemmatimonadia enrichment; a separate taxonomic figure for that group. The 38-ASV group was
   selected by co-occurrence with molecules; only 14 of its ASVs are absent from
   both soil and porewater, so do not call it sediment-specific.
 - Exploratory, not in a script: in a selection-adjusted check, the network's

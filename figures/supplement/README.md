@@ -1,6 +1,6 @@
 # Supporting figures
 
-Start with the four selected figures in [../manuscript](../manuscript).
+Start with the five selected figures in [../manuscript](../manuscript).
 The retained supporting material provides sampling context, individual panels,
 and checks needed to interpret those results. Presence here does not select a
 figure for the manuscript supplement.
@@ -12,6 +12,7 @@ figure for the manuscript supplement.
 | Distance decay on the matched sediment sites | [Primary views](sediment_comparison/2016_matched_sediment_distance_decay_primary.pdf) against watercourse distance, by flow connection | Supporting 10 |
 | Figure 3: first detection | [Individual panels and paired-habitat checks](first_detection) | `04_soil_sharing.R` |
 | Figure 4: soil-shared taxa in sediment | [Individual panels](soil_affinity) | `04_soil_sharing.R` |
+| Figure 5: soil-core lineages | Single panel; no supporting material | `04_soil_sharing.R` |
 | Stable association group | [Group membership, stability, null diagnostics, and catchment maps](networks) | Supporting 04–07 |
 | Catchment transformation inventory | [Readable assignment summary](transformations/2016_transformation_assignment_summary.pdf) and [label-rank distribution](transformations/2016_transformation_label_rank_distribution.pdf) | Supporting 08 and 09 |
 

@@ -1,9 +1,9 @@
-# Figures 3 and 4: taxa that sediment and porewater share with soil.
+# Figures 3 to 5: taxa that sediment and porewater share with soil.
 # Figure 3 adapts the first-detection inventory of Ruiz-Gonzalez et al. (2015),
 # doi:10.1111/ele.12499, to parallel aquatic compartments; earliest detection is
 # not a demonstrated source. Figure 4 asks where the soil-core share of sediment
-# reads is high, whether porewater carries the same share, and which taxa the
-# soil-core ASVs are. ASVs found in at least five of the 15 soils are soil-core,
+# reads is high and whether porewater carries the same share; Figure 5 asks
+# which taxa the soil-core ASVs are. ASVs found in at least five of the 15 soils are soil-core,
 # defined from the soil samples alone. Run 02_habitat_diversity.R first.
 library(here)
 library(readr)
@@ -72,7 +72,7 @@ rank_nulls <- tibble(
 )
 comparison_labels <- c(same_site = "Same site", other_site_mean = "Other sites (mean)")
 
-# Soil-core share across the network (Figure 4).
+# Soil-core share across the network (Figures 4 and 5).
 n_permutations <- 9999L
 soil_core_seed <- 20261116L
 significance_threshold <- 0.05
@@ -81,8 +81,8 @@ significance_threshold <- 0.05
 north_segment <- 134
 lookout_segment <- 39
 distance_tolerance_m <- 1
-# Number of soil-core lineages shown in the ranked panel: the most abundant in
-# soil, so the panel shows the lineages that dominate soils rather than taxa
+# Number of soil-core lineages shown in Figure 5: the most abundant in
+# soil, so the figure shows the lineages that dominate soils rather than taxa
 # that are rare in soil and common elsewhere.
 n_ranked_lineages <- 25L
 
@@ -95,6 +95,8 @@ habitat_colors <- c(soil = "#D55E00", sediment = "#009E73", hyporheic = "#0072B2
 habitat_shapes <- c(soil = 17, sediment = 16, hyporheic = 15)
 point_alpha <- 0.5
 map_point_size <- 1.5 * figure_point_size
+# Height of one lineage row in Figure 5, in inches.
+lineage_row_height <- 0.16
 plot_theme <- figure_theme
 theme_set(plot_theme)
 
@@ -762,8 +764,9 @@ core_lineages <- core_taxonomy %>%
 write_csv(core_lineages, file.path(soil_core_results_dir, "soil_core_lineages.csv"))
 
 # 11. Figure 4 ------------------------------------------------------------------
-# A: map of the soil-core share of sediment reads. The color scale runs to 50%,
-# above every observed value.
+# A: map of the soil-core share of sediment reads, labeled in the empty top-left
+# corner, with the color bar to the right. The color scale runs to 50%, above
+# every observed value.
 map_lines <- geometry %>%
   group_by(segment) %>%
   filter(row_number() %% 10 == 1 | row_number() == n()) %>%
@@ -774,26 +777,30 @@ map_panel_height <- figure_map_width * diff(range(map_extent_y)) / diff(range(ma
 # A share above the color limit would be drawn gray, without a warning.
 share_limits <- c(0, 50)
 stopifnot(100 * max(sample_shares$soil_core_share) <= share_limits[2])
-soil_core_label <- paste0("Soil-core ASVs (n = ", format(sum(in_core), big.mark = ","),
-  ")\nReads (%)")
 panels <- list()
 panels$map <- ggplot(map_lines, aes(x, y, group = segment)) +
   geom_path(color = "#C0C0C0", linewidth = 0.35) +
   geom_point(data = arrange(sediment_sites, soil_core_share),
     aes(site_utm_x_m, site_utm_y_m, fill = 100 * soil_core_share),
     inherit.aes = FALSE, shape = 21, size = map_point_size, color = "black", stroke = 0.4) +
+  annotate("text", x = min(map_extent_x), y = max(map_extent_y),
+    label = paste0("Soil-core ASVs (n = ", format(sum(in_core), big.mark = ","), ")\nin sediment"),
+    hjust = 0, vjust = 1, size = figure_label_size) +
   scale_fill_viridis_c(option = "D", limits = share_limits, breaks = seq(0, 50, by = 10),
-    name = soil_core_label) +
-  guides(fill = guide_colorbar(title.position = "top", barwidth = grid::unit(3, "cm"),
-    barheight = grid::unit(0.25, "cm"))) +
+    name = "Reads (%)") +
+  guides(fill = guide_colorbar(barwidth = grid::unit(0.25, "cm"),
+    barheight = grid::unit(3, "cm"))) +
   coord_equal() +
   utm_km_scales +
   plot_theme +
+  theme(legend.position = "right") +
   fixed_equal_panels(map_extent_x, map_extent_y)
 
 # B: soil-core share against drainage area in both habitats, with paired
 # sites joined. No line is drawn because neither drainage-area correlation
 # passes the threshold; stop if that changes, so the panel can be revised.
+# The habitats are labeled in their colors in the empty corners above and below
+# the two point clouds, in place of a legend.
 drainage_tests <- filter(site_tests, grepl("vs drainage area", test))
 stopifnot(all(drainage_tests$p_bh > significance_threshold))
 pair_segments <- pairs_file_order %>%
@@ -804,6 +811,12 @@ pair_segments <- pairs_file_order %>%
     porewater = 100 * paired$porewater
   )
 drainage_panel_height <- 2.0
+drainage_labels <- tibble(
+  habitat = factor(c("sediment", "hyporheic"), levels = names(habitat_labels)),
+  x = 6,
+  y = c(48, 2),
+  label = habitat_labels[c("sediment", "hyporheic")]
+)
 drainage_data <- mutate(sample_shares, habitat = factor(habitat, levels = names(habitat_labels)))
 panels$drainage <- ggplot(drainage_data,
     aes(site_drainage_area_ha, 100 * soil_core_share, color = habitat, shape = habitat)) +
@@ -811,21 +824,31 @@ panels$drainage <- ggplot(drainage_data,
     aes(x = site_drainage_area_ha, xend = site_drainage_area_ha, y = porewater, yend = sediment),
     inherit.aes = FALSE, color = "#BBBBBB", linewidth = 0.3) +
   geom_point(size = figure_point_size, alpha = 0.85) +
+  geom_text(data = drainage_labels, aes(x, y, label = label, color = habitat),
+    inherit.aes = FALSE, hjust = 0, size = figure_label_size) +
   scale_x_log10(limits = c(5, 10^4), breaks = 10^(1:4), labels = scales::label_log()) +
   scale_y_continuous(limits = share_limits) +
   scale_color_manual(values = habitat_colors, labels = habitat_labels, name = NULL) +
   scale_shape_manual(values = habitat_shapes, labels = habitat_labels, name = NULL) +
   labs(x = "Drainage area (ha)", y = "Soil-core reads (%)") +
   plot_theme +
+  theme(legend.position = "none") +
   fixed_panels(figure_map_width, drainage_panel_height)
 
-# C: the soil-core lineages most abundant in soil, with their abundance in
+save_figure(panels$map, file.path(soil_core_figures_dir, "2016_sediment_soil_core_map.pdf"))
+save_figure(panels$drainage,
+  file.path(soil_core_figures_dir, "2016_sediment_soil_core_drainage.pdf"))
+figure_4 <- wrap_plots(panels[c("map", "drainage")], design = "A\nB") +
+  plot_annotation(tag_levels = "A")
+save_figure(figure_4, file.path(manuscript_dir, "fig4_soil_affinity.pdf"))
+
+# 12. Figure 5 ------------------------------------------------------------------
+# The soil-core lineages most abundant in soil, with their abundance in
 # sediment and porewater. Rows run from soil-dominant lineages at the top to
 # lineages more abundant in sediment at the bottom, ordered by the ratio of
 # soil to sediment abundance; the dashed line marks where the two are equal.
 # The axis is logarithmic, so a lineage absent from a habitat is not drawn
-# there. The panel spans both rows on the right, so its height is their
-# combined height. Every other row is shaded so each lineage can be followed
+# there. Every other row is shaded so each lineage can be followed
 # across the panel (on the log axis, xmin = 0 maps to the left edge).
 shown_lineages <- core_lineages %>%
   filter(shown) %>%
@@ -839,9 +862,8 @@ ranked <- shown_lineages %>%
   mutate(habitat = factor(habitat, levels = names(habitat_labels))) %>%
   filter(percent > 0)
 equal_abundance_row <- sum(shown_lineages$soil_to_sediment < 1) + 0.5
-lineage_panel_height <- map_panel_height + drainage_panel_height + 1.15
 row_bands <- tibble(row = seq(1, n_ranked_lineages, by = 2))
-panels$lineages <- ggplot(ranked, aes(percent, lineage)) +
+figure_5 <- ggplot(ranked, aes(percent, lineage)) +
   geom_rect(data = row_bands, aes(xmin = 0, xmax = Inf, ymin = row - 0.5, ymax = row + 0.5),
     inherit.aes = FALSE, fill = "#EFEFEF") +
   geom_hline(yintercept = equal_abundance_row, linetype = "dashed", color = "#666666",
@@ -853,18 +875,10 @@ panels$lineages <- ggplot(ranked, aes(percent, lineage)) +
   scale_shape_manual(values = habitat_shapes, labels = habitat_labels, name = NULL) +
   labs(x = "Mean reads from soil-core ASVs (%)", y = NULL) +
   plot_theme +
-  fixed_panels(figure_panel_width, lineage_panel_height)
+  fixed_panels(figure_large_panel_width, lineage_row_height * n_ranked_lineages)
+save_figure(figure_5, file.path(manuscript_dir, "fig5_soil_core_lineages.pdf"))
 
-save_figure(panels$map, file.path(soil_core_figures_dir, "2016_sediment_soil_core_map.pdf"))
-save_figure(panels$drainage,
-  file.path(soil_core_figures_dir, "2016_sediment_soil_core_drainage.pdf"))
-save_figure(panels$lineages,
-  file.path(soil_core_figures_dir, "2016_sediment_soil_core_lineages.pdf"))
-figure_4 <- wrap_plots(panels[c("map", "drainage", "lineages")], design = "AC\nBC") +
-  plot_annotation(tag_levels = "A")
-save_figure(figure_4, file.path(manuscript_dir, "fig4_soil_affinity.pdf"))
-
-# 12. Record the settings --------------------------------------------------------
+# 13. Record the settings --------------------------------------------------------
 settings <- tibble(
   soil_core_min,
   n_permutations,
@@ -882,4 +896,4 @@ writeLines(session, file.path(detection_results_dir, "session_info.txt"))
 writeLines(session, file.path(soil_core_results_dir, "session_info.txt"))
 print(filter(full_summary, category == "Soil"))
 print(filter(balanced_summary, category == "Soil"))
-message("Saved soil-sharing tables, Figure 3, and Figure 4.")
+message("Saved soil-sharing tables and Figures 3 to 5.")

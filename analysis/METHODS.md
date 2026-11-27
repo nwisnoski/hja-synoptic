@@ -272,7 +272,7 @@ soil-core ASVs may be habitat generalists.
 Each soil-core ASV is also classed by whether its mean abundance is higher in
 sediment than in soil, and the share of soil-core sediment reads from ASVs more
 abundant in sediment is recorded. This split does not depend on which lineages
-panel C shows; selecting lineages by soil abundance makes most of them appear
+Figure 5 shows; selecting lineages by soil abundance makes most of them appear
 diluted in sediment by construction.
 
 Sediment and porewater shares are compared at the 18 paired sites by exchanging
@@ -283,7 +283,9 @@ segment 39), or the channels below their fork, from the same stream graph as
 Figure 2. Drainage-area trends use Spearman correlations; the six site tests
 form one BH family.
 
-Panel C shows the 25 soil-core lineages with the highest mean percentage of
+## Figure 5: soil-core lineages in soil, sediment, and porewater
+
+Figure 5 shows the 25 soil-core lineages with the highest mean percentage of
 soil reads, so it shows the lineages that dominate soils rather than taxa rare
 in soil; together they hold 69% of soil-core reads in soil. Each lineage sums
 its ASVs' mean percentages in soil, sediment, and porewater, drawn on a log

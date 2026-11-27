@@ -16,6 +16,7 @@ Run `01_prepare_cohort.R` first, then the figure scripts in order.
 | [03_molecular_gradients.R](analysis/03_molecular_gradients.R) | 2. Sediment molecular richness and richness differences along flow paths on the 33 matched sites | [Richness and richness difference](figures/manuscript/fig2_molecular_richness_difference.pdf) |
 | [04_soil_sharing.R](analysis/04_soil_sharing.R) | 3. First detection of sediment and porewater taxa, with soil-core and non-core soil ASVs | [First detection](figures/manuscript/fig3_first_detection.pdf) |
 | [04_soil_sharing.R](analysis/04_soil_sharing.R) | 4. Soil-shared taxa in sediment across the stream network | [Soil affinity](figures/manuscript/fig4_soil_affinity.pdf) |
+| [04_soil_sharing.R](analysis/04_soil_sharing.R) | 5. Soil-core lineages in soil, sediment, and porewater | [Soil-core lineages](figures/manuscript/fig5_soil_core_lineages.pdf) |
 
 The checkout contains the prepared inputs and completed results used by these
 scripts. Script 02 uses saved UniFrac distances, reuses completed iCAMP
