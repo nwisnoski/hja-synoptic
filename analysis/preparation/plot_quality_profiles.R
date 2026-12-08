@@ -1,14 +1,17 @@
 #!/usr/bin/env Rscript
 
-# Create representative input quality profiles before the long DADA2 run.
-# Samples are spaced across each run so the review is not biased toward the
-# first FASTQ files.
+# Create input quality profiles before the long DADA2 run, as evidence for the
+# truncation lengths in config/dada2_run_config.csv. Two outputs per run:
+# profiles of individual samples spaced across the run (so the review is not
+# biased toward the first FASTQ files) and an aggregate profile over every
+# included library. check_truncation.R tests read retention at candidate
+# truncation lengths.
 
 parse_args <- function(args) {
   values <- list(
     project_root = ".",
     manifest = "data/derived/hja_2016_sample_manifest.csv",
-    output = "results/dada2_2016",
+    output = "results/dada2_2016_inscope",
     samples_per_run = 12L
   )
   flags <- c(
@@ -144,6 +147,62 @@ write.csv(
   row.names = FALSE,
   na = ""
 )
+
+# Aggregate quality over every included library in each run. dada2 sums the
+# base counts by cycle and quality score across files; the mean and quartiles
+# of the score at each cycle are computed from those counts.
+quantile_from_counts <- function(score, count, q) {
+  ordered <- order(score)
+  score <- score[ordered]
+  count <- count[ordered]
+  score[which(cumsum(count) / sum(count) >= q)[1]]
+}
+
+cycle_rows <- list()
+for (run_id in unique(manifest$run_id)) {
+  run_samples <- manifest[manifest$run_id == run_id, , drop = FALSE]
+  run_dir <- file.path(output_dir, "runs", run_id)
+  pdf_path <- file.path(run_dir, "quality_profiles_aggregate.pdf")
+  grDevices::pdf(pdf_path, width = 9, height = 6, onefile = TRUE)
+  for (direction in c("forward", "reverse")) {
+    if (direction == "forward") {
+      files <- run_samples$forward_file
+    } else {
+      files <- run_samples$reverse_file
+    }
+    profile <- dada2::plotQualityProfile(files, aggregate = TRUE) +
+      ggplot2::ggtitle(paste(run_id, direction, "aggregate"))
+    print(profile)
+
+    counts <- profile$data
+    for (cycle in sort(unique(counts$Cycle))) {
+      at_cycle <- counts[counts$Cycle == cycle, , drop = FALSE]
+      cycle_rows[[length(cycle_rows) + 1L]] <- data.frame(
+        run_id = run_id,
+        direction = direction,
+        libraries = length(files),
+        cycle = cycle,
+        bases = sum(at_cycle$Count),
+        mean_quality = sum(at_cycle$Score * at_cycle$Count) / sum(at_cycle$Count),
+        q25_quality = quantile_from_counts(at_cycle$Score, at_cycle$Count, 0.25),
+        median_quality = quantile_from_counts(at_cycle$Score, at_cycle$Count, 0.50),
+        q75_quality = quantile_from_counts(at_cycle$Score, at_cycle$Count, 0.75),
+        share_below_q20 = sum(at_cycle$Count[at_cycle$Score < 20]) /
+          sum(at_cycle$Count),
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+  grDevices::dev.off()
+  message("Wrote ", normalizePath(pdf_path))
+}
+cycle_quality <- do.call(rbind, cycle_rows)
+write.csv(
+  cycle_quality,
+  file.path(output_dir, "quality_by_cycle.csv"),
+  row.names = FALSE
+)
+
 message(
   "\nQuality review is ready. Inspect every PDF before running dada2_pipeline.R."
 )

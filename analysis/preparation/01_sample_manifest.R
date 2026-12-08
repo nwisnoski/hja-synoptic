@@ -25,6 +25,47 @@ sample_type_map <- c(
 presence_columns <- c("planktonic_streamwater", "hyporheic_water", "stream_sediment")
 aquatic_labels <- c("planktonic streamwater", "hyporheic water", "stream sediment")
 
+# DADA2 processes only the habitats in the manuscript's scope.
+in_scope_types <- c("terrestrial soil", "hyporheic water", "stream sediment")
+
+# The 15 libraries flagged in the October 10 review. Their cause
+# (contamination or a sample-identity problem) is unresolved. The 11 planktonic
+# libraries are already out of scope; the 4 porewater libraries are removed
+# before DADA2 so they do not inform the Plate 2 error model. Each row records
+# what the manifest should say about the library, as a check that the right
+# libraries are removed.
+suspect_libraries <- data.frame(
+  sample_id = c(
+    "hja2016_099", "hja2016_100", "hja2016_101", "hja2016_102",
+    "hja2016_103", "hja2016_105", "hja2016_106", "hja2016_107",
+    "hja2016_109", "hja2016_110", "hja2016_111", "hja2016_114",
+    "hja2016_116", "hja2016_119", "hja2016_121"
+  ),
+  site_code = c(
+    "162", "64", "58", "73",
+    "260", "178", "170", "57",
+    "169", "76", "160", "WS1-5",
+    "53", "56", "84"
+  ),
+  sample_type = c(
+    "planktonic streamwater", "planktonic streamwater",
+    "planktonic streamwater", "hyporheic water",
+    "planktonic streamwater", "planktonic streamwater",
+    "planktonic streamwater", "hyporheic water",
+    "planktonic streamwater", "hyporheic water",
+    "planktonic streamwater", "planktonic streamwater",
+    "planktonic streamwater", "planktonic streamwater",
+    "hyporheic water"
+  ),
+  lane_sample = c(
+    "S1", "S2", "S3", "S4",
+    "S5", "S6", "S7", "S8",
+    "S9", "S10", "S11", "S60",
+    "S13", "S14", "S15"
+  ),
+  stringsAsFactors = FALSE
+)
+
 # 2. Shared text and CSV operations, plus legacy launcher path overrides.
 # The DADA2 cluster launcher uses --project-root. These flags change locations,
 # while the sample translation and inclusion rules stay explicit in this file.
@@ -210,13 +251,34 @@ crosswalk$normalization_note[unresolved_200] <-
 
 crosswalk$sample_type <- unname(sample_type_map[crosswalk$sample_type_original])
 crosswalk$sample_year <- 2016L
-crosswalk$include <- TRUE
 crosswalk$is_control <- FALSE
 crosswalk$control_type <- NA_character_
 crosswalk$biosample_accession <- NA_character_
 crosswalk$sra_run_accession <- NA_character_
 crosswalk$biosample_accession[crosswalk$sample_id == "hja2016_200"] <- "SAMN12129905"
 crosswalk$sra_run_accession[crosswalk$sample_id == "hja2016_200"] <- "SRR9592656"
+
+# Decide which libraries DADA2 processes. Excluded libraries keep their row,
+# with the reason, so the manifest is also the exclusion audit. Low-depth
+# in-scope libraries stay in: they inform the error model, and the
+# 10,000-read threshold is applied after DADA2.
+suspect_rows <- match(suspect_libraries$sample_id, crosswalk$sample_id)
+# Stop if a flagged ID no longer points to the library it was flagged for,
+# so a renumbering upstream cannot exclude the wrong libraries.
+stopifnot(isTRUE(all(
+  crosswalk$site_code[suspect_rows] == suspect_libraries$site_code &
+    crosswalk$sample_type[suspect_rows] == suspect_libraries$sample_type &
+    crosswalk$lane_sample[suspect_rows] == suspect_libraries$lane_sample
+)))
+crosswalk$suspect_library <- crosswalk$sample_id %in% suspect_libraries$sample_id
+crosswalk$exclusion_reason <- NA_character_
+out_of_scope <- !crosswalk$sample_type %in% in_scope_types
+crosswalk$exclusion_reason[out_of_scope] <-
+  "Planktonic community outside manuscript scope"
+suspect_in_scope <- crosswalk$suspect_library & !out_of_scope
+crosswalk$exclusion_reason[suspect_in_scope] <-
+  "Suspect library flagged October 10; cause unresolved"
+crosswalk$include <- is.na(crosswalk$exclusion_reason)
 
 # 5. Match aquatic and soil metadata without assigning an unresolved soil site.
 aquatic <- read_csv_preserve(aquatic_path)
@@ -284,7 +346,8 @@ manifest_columns <- c(
   "sample_id", "sample_year", "run_id", "plate", "lane_sample",
   "site_code_raw", "site_code", "sample_type_original", "sample_type",
   "forward_filename", "reverse_filename", "forward_path", "reverse_path",
-  "include", "is_control", "control_type", "metadata_source", "metadata_row",
+  "include", "suspect_library", "exclusion_reason",
+  "is_control", "control_type", "metadata_source", "metadata_row",
   "mapping_status", "normalization_note", "biosample_accession",
   "sra_run_accession"
 )
@@ -423,7 +486,10 @@ summary <- data.frame(
     "hyporheic-water libraries", "stream-sediment libraries",
     "terrestrial-soil libraries", "aquatic sites represented",
     "complete aquatic triplets", "incomplete aquatic sites",
-    "soil metadata rows without sequences"
+    "soil metadata rows without sequences",
+    "libraries excluded as out of scope",
+    "in-scope libraries excluded as suspect",
+    "libraries processed by DADA2"
   ),
   value = c(
     nrow(file_index),
@@ -439,7 +505,10 @@ summary <- data.frame(
     nrow(site_completeness),
     sum(site_completeness$complete_triplet),
     sum(!site_completeness$complete_triplet),
-    length(soil_without_sequences)
+    length(soil_without_sequences),
+    sum(!crosswalk$sample_type %in% in_scope_types),
+    sum(crosswalk$suspect_library & crosswalk$sample_type %in% in_scope_types),
+    sum(crosswalk$include)
   ),
   stringsAsFactors = FALSE
 )
@@ -466,6 +535,7 @@ print(summary, row.names = FALSE)
 if (nrow(crosswalk) != 120L ||
     sum(crosswalk$mapping_status == "MATCHED") != 118L ||
     sum(crosswalk$mapping_status == "MATCHED_NORMALIZED_SITE_CODE") != 1L ||
-    sum(crosswalk$mapping_status == "REVIEW_UNRESOLVED_SITE") != 1L) {
+    sum(crosswalk$mapping_status == "REVIEW_UNRESOLVED_SITE") != 1L ||
+    sum(crosswalk$include) != 92L) {
   stop("Mapping totals differ from the audited expected values.", call. = FALSE)
 }

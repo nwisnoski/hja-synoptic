@@ -13,3 +13,6 @@
 "complete aquatic triplets",10
 "incomplete aquatic sites",49
 "soil metadata rows without sequences",3
+"libraries excluded as out of scope",24
+"in-scope libraries excluded as suspect",4
+"libraries processed by DADA2",92
