@@ -8,7 +8,7 @@ interpretation. Consult the actual checkout before relying on historical status.
 
 Read the current synced Dropbox files under `work/style_notes/` when available:
 `programming_style.md`, `nathan_writing_style_guide.md`,
-`claude_working_notes.md`, and `agents_notes.md`. New explicit user instructions
+`claude_working_notes.md`, and `agent_notes.md`. New explicit user instructions
 win. Check in briefly that these project instructions are visible and understood.
 
 - Write clear, mostly linear R with established packages, one package per line,
