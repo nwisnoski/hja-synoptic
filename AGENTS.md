@@ -186,8 +186,11 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
 ## Cluster continuity and authorization
 
 Host: `niw7@lugh`. Checkout: `/mnt/home/niw7/scratch/GitHub/hja-synoptic`
-(`scratch` resolves to `/mnt/scratch/wisnoskilab`). Cluster R is 4.4.0; user
-packages are under `~/R/x86_64-pc-linux-gnu-library/4.4`. FastTree 2.2.0 is at
+(`scratch` resolves to `/mnt/scratch/wisnoskilab`). New jobs use cluster R
+4.6.1 (`module load R/4.6.1`, the default) with dada2 1.40; user packages are
+under `~/R/x86_64-pc-linux-gnu-library/4.6`. The completed jobs and their
+launchers (iCAMP, phylogeny, the August DADA2 run, the December 8 truncation
+check) used R 4.4.0. FastTree 2.2.0 is at
 `~/scratch/shared/bioinformatics/FastTree/FastTree`; its job loads `openmpi4`.
 
 Before **every** remote action, show the exact command, host, and effect and

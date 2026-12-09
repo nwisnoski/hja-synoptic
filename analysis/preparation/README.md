@@ -11,16 +11,19 @@ Run these stages in numerical order when regenerating from raw reads:
 | Script | Purpose and output |
 | --- | --- |
 | `01_sample_manifest.R` | Join the sequence index, environmental metadata, and soils; audit identity in `data/derived/hja_2016_mapping_issues.csv`. |
-| `02_dada2.R` | Infer ASVs using `config/dada2_run_config.csv`; completed outputs in `results/dada2_2016/`. |
-| `03_dada2_summary.R` | Read retention and taxonomy QC. |
+| `02_dada2.R` | Infer ASVs and assign SILVA taxonomy for the 92 in-scope libraries using `config/dada2_run_config.csv`; output in `results/dada2_2016_inscope/`. |
+| `03_dada2_summary.R` | Read retention by library and run, and ASV lengths. |
 | `04_microbial_tables.R` | Screen Bacteria/Archaea, remove organelles, and construct fixed-10K tables in `data/derived/microbial_diversity_2016/`. |
 | `05_phylogeny.R` | DECIPHER alignment and FastTree of the screened catalog; completed tree in `results/phylogeny_2016/`. |
 | `06_unifrac.R` | Prune/root that tree in memory; save normalized weighted and unweighted distance tables in `results/diversity_2016/tables/`. |
 
 DADA2 learns errors by technical sequencing plate and merges sequence tables
-before chimera removal. `check_dada2_setup.R` and `plot_quality_profiles.R`
-are QC utilities. Large reads under `sequences/` and SILVA reference files under
-`reference/` are untracked; see [taxonomy references](../../reference/README.md).
+before chimera removal. `plot_quality_profiles.R` and `check_truncation.R`
+support the truncation lengths; `analysis/cluster/run_dada2.sh` runs the
+quality profiles, 02, and 03 on the cluster. The completed 120-library run in
+`results/dada2_2016/` still feeds 04 until the in-scope run replaces it.
+Large reads under `sequences/` and SILVA reference files under `reference/`
+are untracked; see [taxonomy references](../../reference/README.md).
 The master tree has 74,782 tips. Do not reconstruct it for individual figures.
 The original 100-sample 10K table remains the frozen source for the reviewed
 cohort and deployed iCAMP inputs; it is not the current manuscript cohort.
