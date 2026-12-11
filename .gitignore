@@ -76,9 +76,8 @@ reference/*
 /figures/supplement/networks/pilot_2016_sediment_bipartite_association_matrix.png
 /figures/supplement/networks/pilot_2016_sediment_bipartite_stable_group.pdf
 
-# Regenerable phylogeny alignment and verbose log; retain the tree and provenance.
+# Regenerable phylogeny alignment; retain the tree and provenance.
 /results/phylogeny_2016/asv_alignment_screened.fasta
-/results/phylogeny_2016/fasttree_screened.log
 
 # iCAMP distance caches, pilot, checkpoint, and duplicate package exports.
 # Keep the canonical detailed RDS, analysis CSVs, diagnostics, and figures.

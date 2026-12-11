@@ -15,7 +15,7 @@ Run these stages in numerical order when regenerating from raw reads:
 | `02_dada2.R` | Infer ASVs and assign SILVA taxonomy for the 92 soil, sediment, and porewater libraries using `config/dada2_run_config.csv`; output in `results/dada2_2016/`. |
 | `03_dada2_summary.R` | Read retention by library and run, and ASV lengths. |
 | `04_microbial_tables.R` | Screen Bacteria/Archaea, remove organelles, and construct fixed-10K tables in `data/derived/microbial_diversity_2016/`. |
-| `05_phylogeny.R` | DECIPHER alignment and FastTree of the screened catalog; completed tree in `results/phylogeny_2016/`. |
+| `05_align_asvs.R` | DECIPHER alignment of the screened catalog; `analysis/cluster/run_phylogeny.sh` runs it and then FastTree. Tree in `results/phylogeny_2016/`. |
 | `06_unifrac.R` | Prune/root that tree in memory; save normalized weighted and unweighted distance tables in `results/diversity_2016/tables/`. |
 
 DADA2 learns errors by technical sequencing plate and merges sequence tables
