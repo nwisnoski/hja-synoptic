@@ -91,8 +91,7 @@ tables rather than duplicated reports.
 ## Completed iCAMP results
 
 [The iCAMP result guide](results/icamp_2016/README.md) distinguishes the completed
-reviewed-pool run used by Figure 1, the sediment-only sensitivity, and the
-historical four-habitat run that includes excluded libraries. Reuse completed
+reviewed-pool run used by Figure 1 and the supplementary iCAMP figures. Reuse completed
 assignments when plotting. The reviewed-pool script can start expensive inference
 if its completed result is absent; do not rerun inference for this cleanup.
 

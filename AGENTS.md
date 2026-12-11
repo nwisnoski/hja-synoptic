@@ -206,10 +206,10 @@ approved synchronization, preserve unrelated files, and never use destructive sy
 
 DADA2 job **473451** (commit fa17cb2, R 4.6.1; 8 CPUs, 128 GB) completed
 December 10 in 36.4 h with a peak of about 73 GB; its outputs are
-`results/dada2_2016/`. The tree (`run_phylogeny.sh`) and both iCAMP runs
-(`run_icamp_reviewed_pool.sh`, `run_icamp_sediment.sh`) must be rebuilt from
-it; the previous tree took 4.3 h on 8 CPUs for 74,782 ASVs and the
-sediment-only iCAMP run 6.3 h on 16 CPUs. iCAMP scripts live in
+`results/dada2_2016/`. Tree job 474272 (commit 3b720ed) rebuilt the master
+tree from it in 1.7 h; the pooled iCAMP run (`run_icamp_reviewed_pool.sh`)
+must be rebuilt on that tree. The sediment-only iCAMP run was retired on
+December 11; the pooled run supplies the sediment maps. iCAMP scripts live in
 `analysis/supporting/icamp/`. Never edit a script while it is running. Create
 `logs/` before submissions. Distance caches and checkpoints from runs on the
 previous ASV catalog must not be reused: ASV IDs were renumbered, so old caches

@@ -101,8 +101,8 @@ lines show arithmetic means. Both panels use the same
 Pairwise rows share sites, and the intermediate group is sparse. These
 assignments depend on the null model and regional-pool definition; they do not
 measure dispersal or selection rates or establish soil-to-stream transport.
-The full process composition, balancing sensitivities, and sediment-only run
-remain supplementary; the iCAMP methods are given below.
+The full process composition and balancing sensitivities remain
+supplementary; the iCAMP methods are given below.
 
 Habitat PERMANOVA and median-based, bias-adjusted PERMDISP use the plotted
 weighted UniFrac distances, with Hellinger as a companion that ignores
@@ -323,12 +323,12 @@ so its microbial–molecular concordance is not an independent result, and no
 selection-adjusted test establishes direct interaction, production,
 consumption, or a metabolic guild.
 
-## Supplementary sediment iCAMP maps and network comparisons
+## Supplementary iCAMP maps and network comparisons
 
-`analysis/supporting/icamp/03_sediment_sensitivity_figures.R` summarizes the
-completed sediment-only iCAMP sensitivity
-(34 fixed-10K samples, 1,000 null randomizations). The 561 sample-pair assignments
-are relative process importance under the [iCAMP framework](https://doi.org/10.1038/s41467-020-18560-z).
+`analysis/supporting/icamp/01_reviewed_pool.R` maps and compares the
+sediment-sediment and porewater-porewater assignments of the pooled iCAMP run
+(described below). For sediment, the 561 sample-pair assignments among the 34
+samples are relative process importance under the [iCAMP framework](https://doi.org/10.1038/s41467-020-18560-z).
 The residual category includes drift and other processes; these assignments
 are not measured local rates or evidence of transport direction.
 
@@ -350,7 +350,7 @@ types use the same selection. Points and ranges show draw medians and middle
 ranges differ. All five mainstem sites enter every draw, so their draw range is
 zero. These ranges describe sampling sensitivity, not confidence intervals.
 Selections and draw-level contrasts are retained in
-`results/icamp_2016/sediment_castor/network_figures/`.
+`results/icamp_2016/reviewed_pool_castor/network_figures/`.
 
 Segment weighting and balanced selection address unequal representation and
 repeated sampling within segments. They do not model flow connectivity,
@@ -367,28 +367,25 @@ beyond the whiskers. The stacked figure shows the same arithmetic means.
 Panel y-axis ranges differ. Pair counts are not independent sample sizes, and
 these figures carry no significance tests or confidence intervals.
 
-## Regional-pool iCAMP sensitivity
+## iCAMP inference
 
 `analysis/supporting/icamp/01_reviewed_pool.R` contains the pooled analysis of
 the 76-sample cohort: soil, hyporheic porewater, and sediment. It uses the
 fixed-10K counts and 1,000 randomizations (seed 2016), Archaea
 outgroup rooting after pruning, bMPD/Confidence, within-bin phylogenetic randomization,
 across-all taxonomic randomization, minimum bin size 24, and ds = 0.2. It
-requires iCAMP 1.9.1 and a distinct, validated distance cache. This analysis
-is the primary exploratory iCAMP view; the sediment-only run remains a sensitivity
-to the regional-pool definition. Saved assignments are reused when plotting.
+requires iCAMP 1.9.1 and a distinct, validated distance cache. Saved
+assignments are reused when plotting.
 
 The regional abundance weights are mean relative abundances across all 76
 samples, following the iCAMP default; habitats receive weights proportional
-to their sample counts. Adding soils and porewater changes the ASV pool, bins,
-and null reference. This is a sensitivity to the regional-pool definition,
-not source attribution or a test of directional soil-to-stream dispersal.
+to their sample counts. Including soils and porewater in the regional pool
+sets the ASV pool, bins, and null reference; it is not source attribution or a
+test of directional soil-to-stream dispersal.
 All soils remain in the regional pool, including unresolved identity/GPS flags.
 
 Figures use only sediment-sediment or porewater-porewater assignments from
-the completed pooled run. Within each habitat, maps, segment-pair means, five-segment
-balanced draws, and all-within-position pair distributions follow the
-sediment-only figure script.
+the completed pooled run, summarized within each habitat as described above.
 Map color scales vary by process and habitat; compare numerical legends rather
 than color alone. Sediment and porewater have different spatial coverage. A
 separate sensitivity retains their 18 shared sites (11 headwater, three

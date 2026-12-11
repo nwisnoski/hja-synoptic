@@ -2,8 +2,7 @@
 
 | Directory | Role | Samples |
 | --- | --- | --- |
-| `reviewed_pool_castor/` | Primary exploratory view using the regional pool | 76 soil, porewater, and sediment libraries |
-| `sediment_castor/` | Sediment-only regional-pool sensitivity | 34 sediment libraries |
+| `reviewed_pool_castor/` | Pooled run used by Figure 1 and the supplementary iCAMP figures | 76 soil, porewater, and sediment libraries |
 
 Keep canonical `icamp_result.rds` files, manifests/settings, sample identities,
 inference diagnostics, and recovery checkpoints. Network-figure tables retain
