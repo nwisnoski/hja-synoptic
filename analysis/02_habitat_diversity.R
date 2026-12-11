@@ -195,7 +195,7 @@ weighted_summary <- tibble(
   correction_constant = weighted_pcoa$ac,
   axis1_percent = weighted_percent[1],
   axis2_percent = weighted_percent[2],
-  distance_reference = "Original fixed-10K table; tree midpoint-rooted after pruning"
+  distance_reference = "Fixed-10K table; tree rooted on Archaea after pruning"
 )
 write_csv(weighted_summary, file.path(results_dir, "weighted_unifrac_summary.csv"))
 

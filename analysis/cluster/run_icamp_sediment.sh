@@ -45,7 +45,7 @@ fi
 module load R/4.6.1
 
 Rscript --vanilla -e '
-required <- c("ape", "phangorn", "iCAMP", "bigmemory", "vegan", "castor", "here")
+required <- c("ape", "iCAMP", "bigmemory", "vegan", "castor", "here")
 missing <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) stop("Missing R packages: ", paste(missing, collapse = ", "))
 '

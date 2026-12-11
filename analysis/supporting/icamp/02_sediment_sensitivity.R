@@ -2,7 +2,6 @@
 # Run from the repository root. This is intended for the computing cluster.
 
 library(ape)
-library(phangorn)
 library(iCAMP)
 library(here)
 library(castor)
@@ -77,7 +76,10 @@ if (!all(colnames(community) %in% tree$tip.label)) {
   stop("Some sediment ASVs are absent from the phylogeny.")
 }
 tree <- keep.tip(tree, colnames(community))
-tree <- midpoint(tree)
+# Root between Archaea and Bacteria; rare divergent ASVs attract a midpoint
+# root. root() stops if the Archaea do not form one clade.
+archaea <- intersect(taxonomy$asv_id[taxonomy$Kingdom == "Archaea"], tree$tip.label)
+tree <- root(tree, outgroup = archaea, resolve.root = TRUE)
 tree$node.label <- NULL
 
 # 3. Calculate tip distances once and save a validated disk-backed matrix.
@@ -171,7 +173,7 @@ write.csv(
     value = c(
       nrow(community), ncol(community), 10000, rand_time, random_seed,
       nworker, "bMPD", "Confidence", "within.bin", "across.all",
-      24, 0.2, "midpoint root after pruning to sediment ASVs"
+      24, 0.2, "Archaea outgroup root after pruning to sediment ASVs"
     )
   ),
   file.path(output_dir, "icamp_settings.csv"),

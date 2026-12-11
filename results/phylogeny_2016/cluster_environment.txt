@@ -1,0 +1,14 @@
+job_id=474272
+host=lughc4
+start_time=2026-12-11T13:39:36-06:00
+git_commit=3b720ed9f0db80c10a285f38b6df000f6b77b605
+allocated_cpus=9
+
+Currently Loaded Modules:
+  1) autotools      4) ohpc           7) libfabric/1.18.0
+  2) prun/2.2       5) hwloc/2.12.0   8) openmpi4/4.1.5
+  3) gnu12/12.2.0   6) ucx/1.18.0     9) R/4.6.1
+
+ 
+
+end_time=2026-12-11T15:23:19-06:00

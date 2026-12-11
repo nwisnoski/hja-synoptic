@@ -84,7 +84,7 @@ regional inventory. Maps use equal coordinate scales.
 The main alpha-diversity panel shows Hill q = 1, the exponential of Shannon
 entropy; q = 0 and 2 remain supplementary. Weighted UniFrac PCoA subsets the completed normalized
 distance matrix to the 76 samples and refits with a Lingoes correction. The
-underlying master tree was pruned and midpoint-rooted in memory for UniFrac.
+underlying master tree was pruned and rooted on the Archaea in memory for UniFrac.
 Supplementary Hellinger PCA is also refitted on the 76-sample cohort. Panel A
 shows Hill diversity and panel B shows individual libraries in the weighted
 UniFrac ordination, without centroid ellipses.
@@ -371,8 +371,8 @@ these figures carry no significance tests or confidence intervals.
 
 `analysis/supporting/icamp/01_reviewed_pool.R` contains the pooled analysis of
 the 76-sample cohort: soil, hyporheic porewater, and sediment. It uses the
-fixed-10K counts and 1,000 randomizations (seed 2016), midpoint
-rooting after pruning, bMPD/Confidence, within-bin phylogenetic randomization,
+fixed-10K counts and 1,000 randomizations (seed 2016), Archaea
+outgroup rooting after pruning, bMPD/Confidence, within-bin phylogenetic randomization,
 across-all taxonomic randomization, minimum bin size 24, and ds = 0.2. It
 requires iCAMP 1.9.1 and a distinct, validated distance cache. This analysis
 is the primary exploratory iCAMP view; the sediment-only run remains a sensitivity

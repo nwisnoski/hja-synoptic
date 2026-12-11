@@ -3,7 +3,6 @@
 # within their own habitat. Reopening a completed run regenerates exports and
 # figures without rerunning inference.
 library(ape)
-library(phangorn)
 library(iCAMP)
 library(here)
 library(castor)
@@ -88,9 +87,13 @@ rm(counts_table)
 
 # Missing soil GPS and identity flags stay in the manifest; soils are a
 # regional pool. keep.tip() would silently drop an ASV missing from the tree.
+# Root between Archaea and Bacteria; rare divergent ASVs attract a midpoint
+# root. root() stops if the Archaea do not form one clade.
 tree <- read.tree(tree_file)
 stopifnot(all(colnames(community) %in% tree$tip.label))
-tree <- midpoint(keep.tip(tree, colnames(community)))
+tree <- keep.tip(tree, colnames(community))
+archaea <- intersect(taxonomy$asv_id[taxonomy$Kingdom == "Archaea"], tree$tip.label)
+tree <- root(tree, outgroup = archaea, resolve.root = TRUE)
 tree$node.label <- NULL
 message("Read ", nrow(community), " samples and ", ncol(community),
   " ASVs in ", round(proc.time()[["elapsed"]] - preparation_start, 2),
@@ -114,11 +117,11 @@ analysis_identity <- list(
   taxo_metric = "bray",
   bin_size = 24L,
   ds = 0.2,
-  rooting = "midpoint after pruning",
+  rooting = "Archaea outgroup after pruning",
   pool_weighting = "mean relative abundance across all 76 samples",
   icamp_version = required_icamp_version
 )
-inference_packages <- c("ape", "phangorn", "iCAMP", "castor", "bigmemory",
+inference_packages <- c("ape", "iCAMP", "castor", "bigmemory",
   "vegan", "parallel")
 package_versions <- character(length(inference_packages))
 names(package_versions) <- inference_packages
@@ -156,8 +159,8 @@ if (!file.exists(result_file)) {
   distance_inputs <- data.frame(
     input = c("asv_counts_10k.csv", basename(tree_file)),
     md5 = unname(tools::md5sum(c(counts_file, tree_file))),
-    method = "castor branch-length tip distances; midpoint after pruning v1",
-    versions = paste(inference_versions[c("ape", "phangorn", "castor", "bigmemory")], collapse = ";")
+    method = "castor branch-length tip distances; Archaea outgroup after pruning v1",
+    versions = paste(inference_versions[c("ape", "castor", "bigmemory")], collapse = ";")
   )
   completion_file <- file.path(pd_dir, "distance_complete.csv")
   descriptor_file <- file.path(pd_dir, "pd.desc")
@@ -234,7 +237,7 @@ if (!file.exists(result_file)) {
       value = c(
         nrow(community), ncol(community), 10000, rand_time, random_seed,
         nworker, "bMPD", "Confidence", "within.bin", "across.all",
-        24, 0.2, "midpoint root after pruning to reviewed-cohort ASVs",
+        24, 0.2, "Archaea outgroup root after pruning to reviewed-cohort ASVs",
         "sample-weighted mean relative abundance across 76 samples", required_icamp_version
       )
     ),
