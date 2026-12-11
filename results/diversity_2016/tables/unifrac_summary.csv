@@ -1,2 +1,2 @@
 "samples","asvs","reads_per_sample","rooting","unweighted_pcoa1_percent","unweighted_pcoa2_percent","weighted_pcoa1_percent","weighted_pcoa2_percent"
-76,33602,10000,"Archaea outgroup after pruning to the 10K table",17.6513932097676,8.47331192981231,28.117520781583,14.2868157058963
+76,33602,10000,"midpoint root applied after pruning to the 10K table",17.6362696651403,8.48050583989273,28.1187090757264,14.5446512885507

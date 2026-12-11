@@ -61,6 +61,9 @@ win. Check in briefly that these project instructions are visible and understood
   76 samples and 33,602 ASVs (15 soil, 27 porewater, 34 sediment); the screened
   catalog (Bacteria and Archaea, no organelles, 250-256 bp) has 48,421 ASVs. `01_prepare_cohort.R` labels the cohort and audits
   the pairs; it removes no samples.
+- UniFrac and iCAMP use a midpoint root applied after pruning. iCAMP sets its
+  bins by cutting the tree at (largest tip distance - ds) / 2 from the root, so
+  another root breaks the ds limit. Only the tree figure is rooted on Archaea.
 - There are 18 sediment–porewater pairs and 33 microbial–molecular sediment
   matches. Site 43 lacks FT-ICR; retain it in sediment-only microbial analyses.
 - FT-ICR ecological analyses use presence/absence. Intensity and feature counts

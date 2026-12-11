@@ -47,7 +47,7 @@ rownames(counts) <- counts_table$asv_id
 sample_habitat <- metadata$habitat[match(colnames(counts), metadata$sample_id)]
 
 # 3. Prune the master tree and root it on the Archaea --------------------------------
-# The same rooting as the UniFrac and iCAMP analyses.
+# This root is for display; UniFrac and iCAMP use a midpoint root.
 tree <- read.tree(tree_file)
 tree <- keep.tip(tree, rownames(counts))
 archaea <- intersect(catalog$asv_id[catalog$Kingdom == "Archaea"], tree$tip.label)

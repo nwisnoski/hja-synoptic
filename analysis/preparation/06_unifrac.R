@@ -2,6 +2,7 @@
 # Use the completed master tree; this script does not rebuild the phylogeny.
 
 library(ape)
+library(phangorn)
 library(phyloseq)
 library(here)
 library(vegan)
@@ -9,7 +10,6 @@ library(vegan)
 # 1. Settings for the preserved source distance matrices.
 data_dir <- here("data", "derived", "microbial_diversity_2016")
 tree_file <- here("results", "phylogeny_2016", "asv_tree_screened_fasttree.nwk")
-catalog_file <- file.path(data_dir, "asv_metadata_screened.csv")
 results_dir <- here("results", "diversity_2016", "tables")
 rarefaction_depth <- 10000L
 
@@ -35,19 +35,16 @@ if (anyNA(metadata$sample_id) || !all(rowSums(counts) == rarefaction_depth)) {
   stop("The 10K count table and sample metadata are not aligned.")
 }
 
-# 3. Prune the completed tree and root it on the Archaea in memory.
-# FastTree estimates an unrooted tree, whereas UniFrac requires a root. Rooting
-# between Archaea and Bacteria does not depend on rare divergent ASVs, which
-# attract a midpoint root. root() stops if the Archaea do not form one clade.
-# The full tree on disk remains unchanged and is retained for iCAMP.
+# 3. Prune and midpoint-root the completed tree in memory.
+# FastTree estimates an unrooted tree, whereas UniFrac requires a root. Prune
+# to the ASVs in the 10K table and apply a midpoint root in memory. The full
+# tree on disk remains unchanged and is retained for later iCAMP analyses.
 tree <- read.tree(tree_file)
 if (!all(colnames(counts) %in% tree$tip.label)) {
   stop("Some ASVs in the 10K table are absent from the phylogeny.")
 }
 tree <- keep.tip(tree, colnames(counts))
-catalog <- read.csv(catalog_file, stringsAsFactors = FALSE)
-archaea <- intersect(catalog$asv_id[catalog$Kingdom == "Archaea"], tree$tip.label)
-tree <- root(tree, outgroup = archaea, resolve.root = TRUE)
+tree <- midpoint(tree)
 
 # 4. Calculate weighted and unweighted UniFrac.
 physeq <- phyloseq(
@@ -115,7 +112,7 @@ write.csv(
     samples = nrow(counts),
     asvs = ncol(counts),
     reads_per_sample = rarefaction_depth,
-    rooting = "Archaea outgroup after pruning to the 10K table",
+    rooting = "midpoint root applied after pruning to the 10K table",
     unweighted_pcoa1_percent = 100 * unweighted_variance[1],
     unweighted_pcoa2_percent = 100 * unweighted_variance[2],
     weighted_pcoa1_percent = 100 * weighted_variance[1],
