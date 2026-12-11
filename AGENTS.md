@@ -51,13 +51,16 @@ win. Check in briefly that these project instructions are visible and understood
 
 ## Current analytical decisions
 
-- `analysis/01_prepare_cohort.R` encodes the exact 15 suspect water libraries.
-  Their cause remains unresolved; do not call contamination confirmed or exclude
-  all Plate 2 libraries. Plate is technical QC, never an ecological covariate.
-- Preserve the original 10K draw. The reviewed cohort is 76 samples and 33,974
-  ASVs: 15 soil, 27 porewater, 34 sediment. Audits distinguish QC, depth, and scope.
-- The original 100-sample source table remains intact for reproducibility and
-  deployed iCAMP hashes. New pooled analyses use the reviewed cohort.
+- DADA2 processes only the 92 soil, sediment, and porewater libraries
+  (`results/dada2_2016/`). Planktonic libraries (scope) and four suspect
+  porewater libraries are excluded in `preparation/01_sample_manifest.R`, which
+  records why. The suspect libraries' cause is unresolved; do not call
+  contamination confirmed or exclude all Plate 2 libraries. Plate is technical
+  QC, never an ecological covariate.
+- `preparation/04_microbial_tables.R` draws the single 10K table (seed 2016):
+  76 samples and 33,833 ASVs (15 soil, 27 porewater, 34 sediment); the screened
+  catalog has 48,574 ASVs. `01_prepare_cohort.R` labels the cohort and audits
+  the pairs; it removes no samples.
 - There are 18 sediment–porewater pairs and 33 microbial–molecular sediment
   matches. Site 43 lacks FT-ICR; retain it in sediment-only microbial analyses.
 - FT-ICR ecological analyses use presence/absence. Intensity and feature counts
@@ -201,18 +204,13 @@ expected runtime or state that it is unknown. Prefer `sbatch` for substantial
 work; cap arrays at five concurrent tasks. Inspect local/remote status before
 approved synchronization, preserve unrelated files, and never use destructive sync.
 
-Sediment job **432228** has completed results in the local checkout; its saved
-environment record ends October 11, 2026. iCAMP scripts are now grouped under
-`analysis/supporting/icamp/`: `01_reviewed_pool.R`, `02_sediment_sensitivity.R`,
-and `03_sediment_sensitivity_figures.R`. Their contents were preserved during
-relocation; local launchers use the new paths. The remote checkout was not
-checked or synchronized during this cleanup. Never edit a script while it is running.
-Resources: normal, 16 CPUs, 192 GB, 96 hours; runtime unknown. Logs:
-`logs/hja2016_icamp_sediment-432228.out` and `.err`; results:
-`results/icamp_2016/sediment_castor/`. Create `logs/` before future submissions.
-
-Catchment job **432103** completed October 9 using the original four-habitat
-pool, including now-excluded libraries. It is historical, not a reviewed-cohort
-analysis. Earlier incomplete distance matrices must not be reused. Require
-matching hashes/tip order, a completion record, and numerical distance checks;
-resume checkpoints only from the same run with unchanged settings and versions.
+DADA2 job **473451** (commit fa17cb2, R 4.6.1; 8 CPUs, 128 GB) completed
+December 10 in 36.4 h with a peak of about 73 GB; its outputs are
+`results/dada2_2016/`. The tree (`run_phylogeny.sh`) and both iCAMP runs
+(`run_icamp_reviewed_pool.sh`, `run_icamp_sediment.sh`) must be rebuilt from
+it; the previous tree took 4.3 h on 8 CPUs for 74,782 ASVs and the
+sediment-only iCAMP run 6.3 h on 16 CPUs. iCAMP scripts live in
+`analysis/supporting/icamp/`. Never edit a script while it is running. Create
+`logs/` before submissions. Distance caches and checkpoints from runs on the
+previous ASV catalog must not be reused: ASV IDs were renumbered, so old caches
+can match IDs while describing different sequences.

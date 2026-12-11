@@ -42,7 +42,7 @@ if [[ -f "${HJA_OUTPUT_DIR}/icamp_result.rds" ]]; then
   exit 2
 fi
 
-module load R/4.4.0
+module load R/4.6.1
 
 Rscript --vanilla -e '
 required <- c("ape", "phangorn", "iCAMP", "bigmemory", "vegan", "castor", "here")

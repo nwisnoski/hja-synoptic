@@ -8,12 +8,11 @@ in the scripts and result tables. This guide defines what the figures measure.
 Figures distinguish soil, sediment, and hyporheic porewater (hereafter porewater).
 Source metadata retain the original habitat code `hyporheic` for porewater samples.
 
-`01_prepare_cohort.R` validates each suspect library against its site, habitat,
-lane ID, and technical plate metadata before excluding it. The 76 retained
-libraries preserve the existing 10,000-read draw; only ASVs absent from this
-cohort are removed. The full 120-library audit distinguishes low read depth,
-suspect-library QC, and plankton outside the manuscript scope. Plate is never
-an ecological predictor. Contamination remains a hypothesis, not a diagnosis.
+DADA2 processes the 92 soil, sediment, and porewater libraries; four suspect
+porewater libraries are excluded beforehand, with the reason recorded in the
+sample manifest. The 76 libraries with at least 10,000 bacterial and archaeal
+reads are rarefied once to 10,000 (seed 2016). Plate is never an ecological
+predictor. Contamination remains a hypothesis, not a diagnosis.
 
 Sediment analyses retain all 34 eligible samples. Molecular analyses use
 44 sediment profiles; direct comparisons refit on the identical 33-site
@@ -84,7 +83,7 @@ The main alpha-diversity panel shows Hill q = 1, the exponential of Shannon
 entropy; q = 0 and 2 remain supplementary. Weighted UniFrac PCoA subsets the completed normalized
 distance matrix to the 76 samples and refits with a Lingoes correction. The
 underlying master tree was pruned and midpoint-rooted in memory for UniFrac.
-Supplementary Hellinger PCA is also refitted on the reviewed cohort. Panel A
+Supplementary Hellinger PCA is also refitted on the 76-sample cohort. Panel A
 shows Hill diversity and panel B shows individual libraries in the weighted
 UniFrac ordination, without centroid ellipses.
 
@@ -366,12 +365,11 @@ beyond the whiskers. The stacked figure shows the same arithmetic means.
 Panel y-axis ranges differ. Pair counts are not independent sample sizes, and
 these figures carry no significance tests or confidence intervals.
 
-## Reviewed-cohort regional-pool iCAMP sensitivity
+## Regional-pool iCAMP sensitivity
 
-`analysis/supporting/icamp/01_reviewed_pool.R` contains the completed pooled
-analysis of the reviewed 76-sample,
-33,974-ASV cohort: soil, hyporheic porewater, and sediment. It preserves the
-original fixed-10K counts and uses 1,000 randomizations (seed 2016), midpoint
+`analysis/supporting/icamp/01_reviewed_pool.R` contains the pooled analysis of
+the 76-sample cohort: soil, hyporheic porewater, and sediment. It uses the
+fixed-10K counts and 1,000 randomizations (seed 2016), midpoint
 rooting after pruning, bMPD/Confidence, within-bin phylogenetic randomization,
 across-all taxonomic randomization, minimum bin size 24, and ds = 0.2. It
 requires iCAMP 1.9.1 and a distinct, validated distance cache. This analysis

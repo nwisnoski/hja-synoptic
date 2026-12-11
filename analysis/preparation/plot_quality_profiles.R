@@ -9,7 +9,7 @@ library(ggplot2)
 
 # 1. Settings ------------------------------------------------------------------
 manifest_path <- here("data", "derived", "hja_2016_sample_manifest.csv")
-output_dir <- here("results", "dada2_2016_inscope")
+output_dir <- here("results", "dada2_2016")
 
 # Libraries drawn individually per run, spaced through the run in sample-ID
 # order so the review is not limited to the first files.

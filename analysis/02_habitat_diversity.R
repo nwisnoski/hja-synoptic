@@ -101,7 +101,7 @@ dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(manuscript_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 
-counts_path <- file.path(data_dir, "asv_counts_10k.csv")
+counts_path <- here("data", "derived", "microbial_diversity_2016", "asv_counts_10k.csv")
 metadata_path <- file.path(data_dir, "sample_metadata.csv")
 pair_audit_path <- file.path(data_dir, "sediment_porewater_pair_audit.csv")
 weighted_unifrac_path <- here("results", "diversity_2016", "tables",

@@ -10,10 +10,10 @@ random_seed <- 2016L
 target_kingdoms <- c("Bacteria", "Archaea")
 organelle_ranks <- c("Class", "Order", "Family", "Genus")
 organelle_pattern <- "mitochond|chloroplast"
+dada2_dir <- here("results", "dada2_2016")
 output_dir <- here("data", "derived", "microbial_diversity_2016")
-# Give the four sample types short habitat names.
+# Give the three sample types short habitat names.
 habitat_names <- c(
-  "planktonic streamwater" = "planktonic",
   "hyporheic water" = "hyporheic",
   "stream sediment" = "sediment",
   "terrestrial soil" = "soil"
@@ -24,7 +24,7 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Read the DADA2 counts and sample information.
 count_table <- read.csv(
-  here("results", "dada2_2016", "asv_count_table.csv"),
+  file.path(dada2_dir, "asv_count_table.csv"),
   check.names = FALSE
 )
 rownames(count_table) <- count_table$sample_id
@@ -35,7 +35,7 @@ storage.mode(raw_counts) <- "integer"
 # Keep bacterial and archaeal 16S sequences only. SILVA places chloroplast and
 # mitochondrial sequences within Bacteria, so remove those assignments too.
 taxonomy <- read.csv(
-  here("results", "dada2_2016", "asv_taxonomy.csv"),
+  file.path(dada2_dir, "asv_taxonomy.csv"),
   stringsAsFactors = FALSE,
   na.strings = c("", "NA", "NaN")
 )
@@ -52,7 +52,7 @@ target_counts <- raw_counts[, target_asvs, drop = FALSE]
 # Save the full screened ASV catalog for the master phylogeny. This catalog is
 # independent of sample-depth thresholds and rarefaction.
 sequences <- read.csv(
-  here("results", "dada2_2016", "asv_sequences.csv"),
+  file.path(dada2_dir, "asv_sequences.csv"),
   stringsAsFactors = FALSE
 )
 sequences <- sequences[match(colnames(raw_counts), sequences$asv_id), ]
@@ -65,7 +65,7 @@ screened_asvs <- cbind(
 )
 
 metadata <- read.csv(
-  here("results", "dada2_2016", "sample_metadata_and_read_tracking.csv"),
+  file.path(dada2_dir, "sample_metadata_and_read_tracking.csv"),
   stringsAsFactors = FALSE,
   na.strings = c("", "NA", "NaN")
 )
@@ -76,7 +76,7 @@ metadata <- metadata[match(rownames(raw_counts), metadata$sample_id), ]
 
 # Add the DADA2 quality summaries.
 qc <- read.csv(
-  here("results", "dada2_2016", "qc", "sample_qc_flags.csv"),
+  file.path(dada2_dir, "qc", "sample_qc_flags.csv"),
   stringsAsFactors = FALSE,
   na.strings = c("", "NA", "NaN")
 )

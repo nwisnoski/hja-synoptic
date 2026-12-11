@@ -37,9 +37,10 @@ log_file <- file.path(output_dir, "fasttree_screened.log")
 
 writeXStringSet(dna, unaligned_file, format = "fasta")
 
-# Align the short 16S V4 sequences before estimating the tree. For this
-# 74,782-sequence catalog, skip DECIPHER's optional global refinement passes:
-# they require a new all-by-all distance matrix after the progressive alignment.
+# Align the short 16S V4 sequences before estimating the tree. For a catalog
+# of tens of thousands of sequences, skip DECIPHER's optional global refinement
+# passes: they require a new all-by-all distance matrix after the progressive
+# alignment.
 alignment <- AlignSeqs(
   dna,
   iterations = 0,

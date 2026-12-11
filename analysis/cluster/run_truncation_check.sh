@@ -1,7 +1,7 @@
 #!/bin/bash -l
 
-# Read retention at candidate DADA2 truncation lengths for the in-scope
-# libraries (analysis/preparation/check_truncation.R).
+# Read retention at candidate DADA2 truncation lengths for the soil, sediment,
+# and porewater libraries (analysis/preparation/check_truncation.R).
 #
 # Submit from the repository root with:
 #   sbatch analysis/cluster/run_truncation_check.sh

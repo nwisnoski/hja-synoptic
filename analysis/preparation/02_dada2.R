@@ -13,7 +13,7 @@ manifest_path <- here("data", "derived", "hja_2016_sample_manifest.csv")
 run_config_path <- here("config", "dada2_run_config.csv")
 genus_reference <- here("reference", "silva_nr99_v138.2_toGenus_trainset.fa.gz")
 species_reference <- here("reference", "silva_v138.2_assignSpecies.fa.gz")
-output_dir <- here("results", "dada2_2016_inscope")
+output_dir <- here("results", "dada2_2016")
 seed <- 2016
 
 # The worker count describes the machine, not the analysis.
@@ -35,7 +35,7 @@ if (test_run) {
     test_ids <- c(test_ids, in_run[round(seq(1, length(in_run), length.out = 4))])
   }
   manifest <- manifest[manifest$sample_id %in% test_ids, ]
-  output_dir <- here("results", "dada2_2016_inscope_test")
+  output_dir <- here("results", "dada2_2016_test")
 }
 
 # A run without a row in the configuration would otherwise get NA settings.

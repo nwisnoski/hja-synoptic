@@ -11,7 +11,7 @@ Run `01_prepare_cohort.R` first, then the figure scripts in order.
 
 | Script | Figure | Main output |
 | --- | --- | --- |
-| [01_prepare_cohort.R](analysis/01_prepare_cohort.R) | Reviewed sample set and exclusion audit | `data/derived/soil_porewater_sediment_2016/` |
+| [01_prepare_cohort.R](analysis/01_prepare_cohort.R) | Cohort labels and sediment–porewater pair audit | `data/derived/soil_porewater_sediment_2016/` |
 | [02_habitat_diversity.R](analysis/02_habitat_diversity.R) | 1. Hill diversity (q = 1), weighted UniFrac, and matched-habitat iCAMP contrasts | [Diversity and assembly](figures/manuscript/fig1_habitat_diversity_assembly.pdf) |
 | [03_molecular_gradients.R](analysis/03_molecular_gradients.R) | 2. Sediment molecular richness and richness differences along flow paths on the 33 matched sites | [Richness and richness difference](figures/manuscript/fig2_molecular_richness_difference.pdf) |
 | [04_soil_sharing.R](analysis/04_soil_sharing.R) | 3. First detection of sediment and porewater taxa, with soil-core and non-core soil ASVs | [First detection](figures/manuscript/fig3_first_detection.pdf) |
@@ -77,10 +77,10 @@ sequence processing, the master phylogeny, and inference checkpoints are intact.
 
 ## Sample set and interpretation
 
-The reviewed fixed-10K cohort has **76 samples: 15 soil, 27 porewater, and
-34 sediment**. Script 01 records the 15 suspect water-library exclusions
-individually, preserves the original rarefaction, and separates QC exclusions
-from the decision to omit plankton. The cause of the anomalies is unresolved.
+The fixed-10K cohort has **76 samples: 15 soil, 27 porewater, and
+34 sediment**. Only soil, sediment, and porewater libraries are processed;
+four suspect porewater libraries are excluded before DADA2, and the sample
+manifest records the reason. The cause of the anomalies is unresolved.
 There are 18 sediment–porewater pairs and 33 sediment microbial–molecular
 matches; sediment site 43 has no molecular profile. Soils form a regional pool.
 

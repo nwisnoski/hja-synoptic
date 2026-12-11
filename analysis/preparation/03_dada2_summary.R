@@ -5,7 +5,7 @@
 library(here)
 
 # 1. Settings ------------------------------------------------------------------
-input_dir <- here("results", "dada2_2016_inscope")
+input_dir <- here("results", "dada2_2016")
 qc_dir <- file.path(input_dir, "qc")
 
 # Libraries that keep less than this share of their input reads are flagged.

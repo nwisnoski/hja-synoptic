@@ -105,7 +105,7 @@ for (directory in c(manuscript_dir, detection_figures_dir, soil_core_figures_dir
     detection_results_dir, soil_core_results_dir)) {
   dir.create(directory, recursive = TRUE, showWarnings = FALSE)
 }
-counts_path <- file.path(data_dir, "asv_counts_10k.csv")
+counts_path <- here("data", "derived", "microbial_diversity_2016", "asv_counts_10k.csv")
 metadata_path <- file.path(data_dir, "sample_metadata.csv")
 pair_audit_path <- file.path(data_dir, "sediment_porewater_pair_audit.csv")
 sharing_path <- file.path(habitat_results_dir, "soil_sharing_by_sample.csv")

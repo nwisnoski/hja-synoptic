@@ -17,6 +17,7 @@ source(here("analysis", "figure_style.R"))
 
 # 1. Settings ------------------------------------------------------------------
 data_dir <- here("data", "derived", "soil_porewater_sediment_2016")
+counts_file <- here("data", "derived", "microbial_diversity_2016", "asv_counts_10k.csv")
 taxonomy_file <- here("data", "derived", "microbial_diversity_2016",
   "asv_metadata_screened.csv")
 tree_file <- here("results", "phylogeny_2016", "asv_tree_screened_fasttree.nwk")
@@ -65,7 +66,7 @@ plot_theme <- figure_theme
 # 2. Read the reviewed fixed-10K cohort and prune the master tree to it ---------
 preparation_start <- proc.time()[["elapsed"]]
 input_paths <- c(
-  file.path(data_dir, "asv_counts_10k.csv"),
+  counts_file,
   file.path(data_dir, "sample_metadata.csv"),
   taxonomy_file,
   tree_file
@@ -154,7 +155,7 @@ if (!file.exists(result_file)) {
   writeLines(capture.output(sessionInfo()), file.path(output_dir, "inference_session_info.txt"))
   distance_inputs <- data.frame(
     input = c("asv_counts_10k.csv", basename(tree_file)),
-    md5 = unname(tools::md5sum(c(file.path(data_dir, "asv_counts_10k.csv"), tree_file))),
+    md5 = unname(tools::md5sum(c(counts_file, tree_file))),
     method = "castor branch-length tip distances; midpoint after pruning v1",
     versions = paste(inference_versions[c("ape", "phangorn", "castor", "bigmemory")], collapse = ";")
   )

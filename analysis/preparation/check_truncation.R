@@ -14,7 +14,7 @@ library(parallel)
 test_run <- FALSE
 manifest_path <- here("data", "derived", "hja_2016_sample_manifest.csv")
 run_config_path <- here("config", "dada2_run_config.csv")
-output_dir <- here("results", "dada2_2016_inscope")
+output_dir <- here("results", "dada2_2016")
 
 # The merged V4 amplicon is about 253 bp, so every pair here overlaps by at
 # least 107 bp and merging does not constrain the choice.

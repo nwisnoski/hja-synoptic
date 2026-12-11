@@ -27,7 +27,7 @@ mkdir -p logs "${HJA_OUTPUT_DIR}"
 
 required_inputs=(
   "analysis/supporting/icamp/01_reviewed_pool.R"
-  "data/derived/soil_porewater_sediment_2016/asv_counts_10k.csv"
+  "data/derived/microbial_diversity_2016/asv_counts_10k.csv"
   "data/derived/microbial_diversity_2016/asv_metadata_screened.csv"
   "data/derived/soil_porewater_sediment_2016/sample_metadata.csv"
   "results/phylogeny_2016/asv_tree_screened_fasttree.nwk"
@@ -45,7 +45,7 @@ if [[ -f "${HJA_OUTPUT_DIR}/icamp_result.rds" ]]; then
   exit 2
 fi
 
-module load R/4.4.0
+module load R/4.6.1
 
 Rscript --vanilla -e '
 required <- c("ape", "phangorn", "iCAMP", "bigmemory", "vegan", "castor", "here",

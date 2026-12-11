@@ -33,7 +33,7 @@ if [[ ! -x "${FASTTREE_BIN}" ]]; then
 fi
 
 module load openmpi4
-module load R/4.4.0
+module load R/4.6.1
 
 export FASTTREE_BIN
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
