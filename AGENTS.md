@@ -58,8 +58,8 @@ win. Check in briefly that these project instructions are visible and understood
   contamination confirmed or exclude all Plate 2 libraries. Plate is technical
   QC, never an ecological covariate.
 - `preparation/04_microbial_tables.R` draws the single 10K table (seed 2016):
-  76 samples and 33,833 ASVs (15 soil, 27 porewater, 34 sediment); the screened
-  catalog has 48,574 ASVs. `01_prepare_cohort.R` labels the cohort and audits
+  76 samples and 33,602 ASVs (15 soil, 27 porewater, 34 sediment); the screened
+  catalog (Bacteria and Archaea, no organelles, 250-256 bp) has 48,421 ASVs. `01_prepare_cohort.R` labels the cohort and audits
   the pairs; it removes no samples.
 - There are 18 sediment–porewater pairs and 33 microbial–molecular sediment
   matches. Site 43 lacks FT-ICR; retain it in sediment-only microbial analyses.

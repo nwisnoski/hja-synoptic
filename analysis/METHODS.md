@@ -10,8 +10,10 @@ Source metadata retain the original habitat code `hyporheic` for porewater sampl
 
 DADA2 processes the 92 soil, sediment, and porewater libraries; four suspect
 porewater libraries are excluded beforehand, with the reason recorded in the
-sample manifest. The 76 libraries with at least 10,000 bacterial and archaeal
-reads are rarefied once to 10,000 (seed 2016). Plate is never an ecological
+sample manifest. ASVs are kept if SILVA assigns them to Bacteria or Archaea,
+not to mitochondria or chloroplasts, and they are 250-256 bp long (the V4
+amplicon is 253 bp). The 76 libraries with at least 10,000 such reads are
+rarefied once to 10,000 (seed 2016). Plate is never an ecological
 predictor. Contamination remains a hypothesis, not a diagnosis.
 
 Sediment analyses retain all 34 eligible samples. Molecular analyses use

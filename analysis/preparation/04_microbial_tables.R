@@ -10,6 +10,9 @@ random_seed <- 2016L
 target_kingdoms <- c("Bacteria", "Archaea")
 organelle_ranks <- c("Class", "Order", "Family", "Genus")
 organelle_pattern <- "mitochond|chloroplast"
+# The 515F/806R V4 amplicon is 253 bp after primer removal. Sequences outside
+# this window are off-target products that align poorly and form long branches.
+amplicon_length_range <- c(250L, 256L)
 dada2_dir <- here("results", "dada2_2016")
 output_dir <- here("data", "derived", "microbial_diversity_2016")
 # Give the three sample types short habitat names.
@@ -46,11 +49,8 @@ organelle <- rep(FALSE, nrow(taxonomy))
 for (rank in organelle_ranks) {
   organelle <- organelle | grepl(organelle_pattern, taxonomy[[rank]], ignore.case = TRUE)
 }
-target_asvs <- taxonomy$Kingdom %in% target_kingdoms & !organelle
-target_counts <- raw_counts[, target_asvs, drop = FALSE]
 
-# Save the full screened ASV catalog for the master phylogeny. This catalog is
-# independent of sample-depth thresholds and rarefaction.
+# Keep sequences within the expected amplicon length.
 sequences <- read.csv(
   file.path(dada2_dir, "asv_sequences.csv"),
   stringsAsFactors = FALSE
@@ -59,6 +59,15 @@ sequences <- sequences[match(colnames(raw_counts), sequences$asv_id), ]
 if (anyNA(sequences$asv_id) || anyDuplicated(sequences$asv_id)) {
   stop("Some ASVs are missing sequences or have duplicate sequence records.")
 }
+amplicon_length <- nchar(sequences$sequence)
+expected_length <- amplicon_length >= amplicon_length_range[1] &
+  amplicon_length <= amplicon_length_range[2]
+
+target_asvs <- taxonomy$Kingdom %in% target_kingdoms & !organelle & expected_length
+target_counts <- raw_counts[, target_asvs, drop = FALSE]
+
+# Save the full screened ASV catalog for the master phylogeny. This catalog is
+# independent of sample-depth thresholds and rarefaction.
 screened_asvs <- cbind(
   sequences[target_asvs, ],
   taxonomy[target_asvs, setdiff(names(taxonomy), "asv_id")]

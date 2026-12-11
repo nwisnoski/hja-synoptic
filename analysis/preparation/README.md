@@ -24,7 +24,7 @@ support the truncation lengths; `analysis/cluster/run_dada2.sh` runs the
 quality profiles, 02, and 03 on the cluster.
 Large reads under `sequences/` and SILVA reference files under `reference/`
 are untracked; see [taxonomy references](../../reference/README.md).
-The master tree covers the 48,574-ASV screened catalog. Do not reconstruct it
+The master tree covers the 48,421-ASV screened catalog. Do not reconstruct it
 for individual figures.
 
 ## Environment and molecular inputs
