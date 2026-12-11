@@ -91,7 +91,7 @@ if (anyNA(metadata$habitat)) stop("An unexpected sample type was found.")
 
 # 3. Join aquatic and soil metadata, preserving unresolved identities.
 environment <- read.csv(
-  here("data", "derived", "analysis_inputs", "environment", "aquatic_59_site_environment.csv"),
+  here("data", "derived", "analysis_inputs", "environment", "aquatic_site_environment.csv"),
   stringsAsFactors = FALSE,
   na.strings = c("", "NA", "NaN")
 )
@@ -102,7 +102,7 @@ if (anyNA(environment_rows[aquatic])) {
 }
 environment_columns <- setdiff(
   names(environment),
-  c("site_code", "planktonic_sample_id", "hyporheic_sample_id", "sediment_sample_id")
+  c("site_code", "hyporheic_sample_id", "sediment_sample_id")
 )
 environment_values <- environment[environment_rows, environment_columns]
 environment_values[!aquatic, ] <- NA

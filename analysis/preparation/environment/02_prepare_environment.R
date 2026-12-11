@@ -44,9 +44,7 @@ build_environment_table <- function(site_codes) {
   result
 }
 
-aquatic_sample_types <- c(
-  "planktonic streamwater", "hyporheic water", "stream sediment"
-)
+aquatic_sample_types <- c("hyporheic water", "stream sediment")
 aquatic_manifest <- manifest[
   manifest$include & !manifest$is_control &
     manifest$sample_type %in% aquatic_sample_types,
@@ -59,7 +57,7 @@ aquatic_site_codes <- unique(aquatic_manifest$site_code)
 aquatic_key <- paste(aquatic_manifest$site_code, aquatic_manifest$sample_type, sep = "::")
 assert_unique_key(aquatic_key, "included aquatic site/sample-type rows")
 aquatic_index <- data.frame(site_code = aquatic_site_codes, stringsAsFactors = FALSE)
-sample_columns <- c("planktonic_sample_id", "hyporheic_sample_id", "sediment_sample_id")
+sample_columns <- c("hyporheic_sample_id", "sediment_sample_id")
 for (i in seq_along(aquatic_sample_types)) {
   target_key <- paste(aquatic_site_codes, aquatic_sample_types[i], sep = "::")
   matched <- match(target_key, aquatic_key)
@@ -81,7 +79,7 @@ environment_60 <- build_environment_table(crosswalk$site_code)
 environment_60 <- cbind(
   crosswalk[c(
     "site_code", "fticr_source_column", "sediment_sample_id",
-    "planktonic_sample_id", "hyporheic_sample_id",
+    "hyporheic_sample_id",
     "stream_master_row", "hyporheic_master_row", "sediment_master_row",
     "include_sediment_multiblock"
   )],
@@ -99,7 +97,7 @@ write_audit_csv(
 )
 write_audit_csv(
   environment_aquatic,
-  file.path(environment_dir, "aquatic_59_site_environment.csv")
+  file.path(environment_dir, "aquatic_site_environment.csv")
 )
 write_audit_csv(
   environment_44,
@@ -145,12 +143,12 @@ write_audit_csv(
 )
 write_audit_csv(
   aquatic_missingness,
-  file.path(audit_dir, "environment_missingness_aquatic_59_sites.csv")
+  file.path(audit_dir, "environment_missingness_aquatic_sites.csv")
 )
 
 # 6. Verify site coverage and record package versions.
 stopifnot(
-  nrow(environment_aquatic) == 59L,
+  nrow(environment_aquatic) == 52L,
   nrow(environment_60) == 60L,
   nrow(environment_44) == 44L,
   !anyDuplicated(environment_aquatic$site_code),
@@ -163,6 +161,6 @@ stopifnot(
 )
 capture_session(file.path(audit_dir, "session_info_environment.txt"))
 message(
-  "Environment preparation complete: 59 sequenced aquatic sites, ",
+  "Environment preparation complete: 52 sequenced aquatic sites, ",
   "60 FT-ICR sites, and 44 paired sediment sites."
 )

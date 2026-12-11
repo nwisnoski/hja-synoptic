@@ -14,12 +14,12 @@ steps <- c(
   "02_prepare_environment.R",
   "03_prepare_fticr.R",
   "04_build_sediment_multiblock.R",
-  "05_build_source_pool_tables.R"
+  "05_build_soil_pool_tables.R"
 )
 status <- data.frame(
   stage = c(
     "inventory_and_crosswalk", "environment", "fticr",
-    "sediment_multiblock", "source_pool_tables"
+    "sediment_multiblock", "soil_pool_tables"
   ),
   status = "pending",
   prerequisite = c(rep("", 3L), rep("results/dada2_2016/session_info.txt", 2L)),

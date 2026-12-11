@@ -95,8 +95,8 @@ crosswalk <- data.frame(
   stringsAsFactors = FALSE
 )
 sequence_matches <- data.frame(
-  sample_type = c("stream sediment", "planktonic streamwater", "hyporheic water"),
-  output_column = c("sediment_sample_id", "planktonic_sample_id", "hyporheic_sample_id")
+  sample_type = c("stream sediment", "hyporheic water"),
+  output_column = c("sediment_sample_id", "hyporheic_sample_id")
 )
 for (i in seq_len(nrow(sequence_matches))) {
   target_key <- paste(ft_site_codes, sequence_matches$sample_type[i], sep = "::")
@@ -113,7 +113,6 @@ for (i in seq_len(nrow(master_matches))) {
   crosswalk[[master_matches$output_column[i]]] <- master_records$.source_workbook_row[matched]
 }
 crosswalk$has_sediment_sequence <- !is.na(crosswalk$sediment_sample_id)
-crosswalk$has_planktonic_sequence <- !is.na(crosswalk$planktonic_sample_id)
 crosswalk$has_hyporheic_sequence <- !is.na(crosswalk$hyporheic_sample_id)
 crosswalk$has_all_master_rows <- with(
   crosswalk,
@@ -162,11 +161,7 @@ write_audit_csv(issues, file.path(audit_dir, "crosswalk_issues.csv"))
 stopifnot(
   length(ft_site_codes) == 60L,
   sum(crosswalk$include_sediment_multiblock) == 44L,
-  sum(crosswalk$include_sediment_multiblock & crosswalk$has_planktonic_sequence) == 15L,
-  sum(crosswalk$include_sediment_multiblock & crosswalk$has_hyporheic_sequence) == 26L,
-  sum(crosswalk$include_sediment_multiblock &
-        crosswalk$has_planktonic_sequence &
-        crosswalk$has_hyporheic_sequence) == 10L
+  sum(crosswalk$include_sediment_multiblock & crosswalk$has_hyporheic_sequence) == 24L
 )
 capture_session(file.path(audit_dir, "session_info_inventory.txt"))
 message("Inventory complete: 60 FT-ICR sites; 44 paired sediment sites.")

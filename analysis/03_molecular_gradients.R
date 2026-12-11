@@ -130,8 +130,7 @@ environment_path <- here("data", "derived", "analysis_inputs", "environment",
   "sediment_44_environment.csv")
 centerline_path <- here("data", "StreamCenterline.csv")
 
-# Sediment samples retained at 10K reads (the microbial cohort here is the
-# original fixed-10K table; no reviewed-cohort exclusion is a sediment sample).
+# Sediment samples retained at 10K reads.
 metadata <- read_csv(metadata_path, col_types = cols(site_code = col_character())) %>%
   filter(included_10k, habitat == "sediment") %>%
   select(sample_id, site_code, site_stream_order, site_segment_number,

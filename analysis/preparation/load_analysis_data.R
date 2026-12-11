@@ -132,11 +132,11 @@ load_hja_analysis_data <- function(
     variable_dictionary = file.path(audit_root, "environment_variable_dictionary.csv"),
     missingness = file.path(audit_root, "environment_missingness_44_sites.csv"),
     aquatic_missingness = file.path(
-      audit_root, "environment_missingness_aquatic_59_sites.csv"
+      audit_root, "environment_missingness_aquatic_sites.csv"
     ),
     fticr_filter_log = file.path(audit_root, "fticr_filter_log.csv"),
     environment_aquatic = file.path(
-      environment_root, "aquatic_59_site_environment.csv"
+      environment_root, "aquatic_site_environment.csv"
     ),
     environment_60 = file.path(environment_root, "fticr_60_site_environment.csv"),
     environment_44 = file.path(environment_root, "sediment_44_environment.csv"),
@@ -179,7 +179,7 @@ load_hja_analysis_data <- function(
 
   assert_unique_ids(crosswalk$site_code, "FT-ICR site crosswalk")
   assert_unique_ids(
-    environment_aquatic$site_code, "59-site aquatic environmental table"
+    environment_aquatic$site_code, "aquatic site environmental table"
   )
   assert_unique_ids(environment_60$site_code, "60-site environmental table")
   assert_unique_ids(environment_44$site_code, "44-site environmental table")
@@ -237,13 +237,13 @@ load_hja_analysis_data <- function(
       source_inventory = inventory,
       site_crosswalk = crosswalk,
       environmental_variables = variable_dictionary,
-      environmental_missingness_aquatic_59 =
+      environmental_missingness_aquatic =
         aquatic_environmental_missingness,
       environmental_missingness_44 = environmental_missingness,
       fticr_filter_log = read_analysis_csv(base_paths[["fticr_filter_log"]])
     ),
     environment = list(
-      aquatic_59_sites = environment_aquatic,
+      aquatic_sites = environment_aquatic,
       fticr_60_sites = environment_60,
       sediment_44_sites = environment_44,
       sediment_44_declared_primary_predictors = environment_44[
@@ -298,9 +298,6 @@ load_hja_analysis_data <- function(
     sediment_asv = file.path(sediment_root, "sediment_44_asv_counts.rds"),
     sediment_fticr = file.path(sediment_root, "sediment_44_fticr_intensity.rds"),
     sediment_fticr_pa = file.path(sediment_root, "sediment_44_fticr_presence_absence.rds"),
-    source_map = file.path(source_root, "sediment_44_same_site_source_map.csv"),
-    aquatic_metadata = file.path(source_root, "same_site_aquatic_sample_metadata.csv"),
-    aquatic_asv = file.path(source_root, "same_site_aquatic_asv_counts.rds"),
     soil_metadata = file.path(source_root, "regional_soil_sample_metadata.csv"),
     soil_asv = file.path(source_root, "regional_soil_asv_counts.rds")
   )
@@ -345,17 +342,12 @@ load_hja_analysis_data <- function(
     stop("The 44-site sediment data blocks are not aligned.", call. = FALSE)
   }
 
-  aquatic_asv <- readRDS(microbial_paths[["aquatic_asv"]])
   soil_asv <- readRDS(microbial_paths[["soil_asv"]])
-  aquatic_metadata <- read_analysis_csv(microbial_paths[["aquatic_metadata"]])
   soil_metadata <- read_analysis_csv(microbial_paths[["soil_metadata"]])
-  aquatic_metadata <- aquatic_metadata[
-    match(rownames(aquatic_asv), aquatic_metadata$sample_id), , drop = FALSE
-  ]
   soil_metadata <- soil_metadata[
     match(rownames(soil_asv), soil_metadata$sample_id), , drop = FALSE
   ]
-  if (anyNA(aquatic_metadata$sample_id) || anyNA(soil_metadata$sample_id)) {
+  if (anyNA(soil_metadata$sample_id)) {
     stop("Source-pool ASV rows are absent from their metadata.", call. = FALSE)
   }
   result$microbes <- list(
@@ -376,9 +368,6 @@ load_hja_analysis_data <- function(
     fticr_presence_absence = sediment_fticr_pa
   )
   result$source_pools <- list(
-    paired_site_map = read_analysis_csv(microbial_paths[["source_map"]]),
-    aquatic_sample_metadata = aquatic_metadata,
-    aquatic_asv_counts = aquatic_asv,
     regional_soil_metadata = soil_metadata,
     regional_soil_asv_counts = soil_asv
   )
@@ -394,16 +383,12 @@ load_hja_analysis_data <- function(
     result$views$sediment_fticr <- make_compositional_views(
       sediment_fticr, "FT-ICR-MS peak intensity"
     )
-    result$views$source_aquatic_asv <- make_compositional_views(
-      aquatic_asv, "16S V4 ASV count"
-    )
     result$views$source_soil_asv <- make_compositional_views(
       soil_asv, "16S V4 ASV count"
     )
     new_log <- do.call(rbind, lapply(
       c(
-        "microbes_all", "sediment_asv", "sediment_fticr",
-        "source_aquatic_asv", "source_soil_asv"
+        "microbes_all", "sediment_asv", "sediment_fticr", "source_soil_asv"
       ),
       function(object) {
         data.frame(
@@ -432,7 +417,7 @@ print.hja_analysis_data <- function(x, ...) {
   cat("HJA analysis data\n")
   cat(
     "  Sequenced aquatic sites: ",
-    nrow(x$environment$aquatic_59_sites), "\n", sep = ""
+    nrow(x$environment$aquatic_sites), "\n", sep = ""
   )
   cat("  FT-ICR sites: ", nrow(x$environment$fticr_60_sites), "\n", sep = "")
   cat(

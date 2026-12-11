@@ -59,7 +59,6 @@ sample_metadata <- manifest[manifest_rows, c(
   "mapping_status", "normalization_note"
 ), drop = FALSE]
 sample_metadata$fticr_source_column <- crosswalk$fticr_source_column
-sample_metadata$planktonic_sample_id <- crosswalk$planktonic_sample_id
 sample_metadata$hyporheic_sample_id <- crosswalk$hyporheic_sample_id
 
 enzyme_columns <- c(

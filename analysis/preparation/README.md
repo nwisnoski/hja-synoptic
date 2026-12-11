@@ -34,7 +34,7 @@ source(here::here("analysis", "preparation", "environment", "run_data_preparatio
 ```
 
 The five numbered steps inventory sources, prepare environment, filter FT-ICR,
-align sediment blocks, and build source-pool tables. `environment/config.R`
+align sediment blocks, and build the regional soil-pool tables. `environment/config.R`
 defines source columns, units, mappings, and filters; `helpers.R` contains shared
 preparation checks. Outputs and audits go to `data/derived/analysis_inputs/`.
 The last two steps require the completed DADA2 marker. The FT-ICR primary table
