@@ -261,6 +261,21 @@ across pairs and relates the pairwise difference to each distance. Flow-connecte
 and unconnected pairs are tested as for Figure 2. Figures show watercourse
 distance only, with a line for a pair set only where adjusted P <= 0.05.
 
+## Supporting figure: phylogenetic overview
+
+`supporting/11_asv_tree.R` draws the master tree pruned to the 33,602 ASVs of
+the 10K table and rooted on the Archaea. Lineages are phyla, with
+Pseudomonadota split into classes and the Archaea kept together. Labeled clades
+are the largest with at least 200 ASVs and at least 95% of them from one
+lineage; the 28 clades do not overlap and hold 88% of the ASVs. When a lineage
+forms several clades, a clade is named for its class if that class makes up at
+least 90% of it. Rings show the share of each clade's ASVs detected in any
+sample of a habitat; shares can sum to more than 100%, and they depend on
+sampling effort (15 soil, 27 porewater, and 34 sediment samples), so compare
+clades within a ring. Short V4 reads do not resolve deep branching order. The
+figure is descriptive and carries no tests. Clade values are in
+`results/diversity_2016/tables/asv_tree_clades.csv`.
+
 ## Figure 4: soil-shared taxa in sediment across the stream network
 
 `04_soil_sharing.R` calls an ASV soil-core when it occurs in at least five of

@@ -14,6 +14,7 @@ figure for the manuscript supplement.
 | Figure 4: soil-shared taxa in sediment | [Individual panels](soil_affinity) | `04_soil_sharing.R` |
 | Figure 5: soil-core lineages | Single panel; no supporting material | `04_soil_sharing.R` |
 | Stable association group | [Group membership, stability, null diagnostics, and catchment maps](networks) | Supporting 04–07 |
+| Phylogenetic overview of the 10K-table ASVs | [Circular tree](asv_tree/2016_asv_tree_circular.png) with major clades labeled and rings showing the share of each clade's ASVs detected in soil, porewater, and sediment | Supporting 11 |
 | Catchment transformation inventory | [Readable assignment summary](transformations/2016_transformation_assignment_summary.pdf) and [label-rank distribution](transformations/2016_transformation_label_rank_distribution.pdf) | Supporting 08 and 09 |
 
 [molecular/](molecular) retains full-site composition and detection diagnostics
