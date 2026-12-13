@@ -7,8 +7,8 @@ stream network. Start with the five figures in [figures/manuscript](figures/manu
 
 Every script is in `analysis/` and numbered in the order it runs. Open a script
 in Positron and run it; paths use `here()`, settings are at the top, and nothing
-needs arguments. All inputs and completed results are in the repository, so any
-figure script (08 to 12) runs on its own, except that 10 reads a table from 08.
+needs arguments. The repository holds the inputs and completed results the figures
+need, so you can start at any figure script (08 to 12).
 
 | Script | What it does | Where and how long | Main output |
 | --- | --- | --- | --- |
@@ -53,7 +53,3 @@ four suspect porewater libraries are excluded before DADA2, and the sample
 manifest records the reason. The cause of the anomalies is unresolved.
 There are 18 sediment–porewater pairs and 33 sediment microbial–molecular
 matches; sediment site 43 has no molecular profile. Soils form a regional pool.
-
-[Methods](analysis/METHODS.md) gives the definitions and interpretation limits
-needed for the figures. Numerical results and diagnostics belong in the saved
-tables rather than duplicated reports.
