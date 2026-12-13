@@ -40,7 +40,7 @@ soil_core_min <- 5L
 balanced_draws <- 1000
 balanced_samples_per_cell <- 3
 detection_seed <- 20261005
-network_groups <- c("Headwater", "Intermediate", "Mainstem")
+network_groups <- c("Headwater", "Downstream")
 category_labels <- c("Soil", "Sediment", "Hyporheic", "Sediment + Hyporheic")
 display_levels <- c("Soil core", "Soil non-core", "Sediment", "Hyporheic",
   "Sediment + Hyporheic")
@@ -129,12 +129,7 @@ stopifnot(identical(metadata$sample_id, colnames(counts)))
 # single cell.
 metadata <- metadata %>%
   mutate(
-    network_group = case_when(
-      habitat == "soil" ~ "Soil",
-      site_stream_order %in% 1:2 ~ "Headwater",
-      site_stream_order %in% 3:4 ~ "Intermediate",
-      site_stream_order == 5 ~ "Mainstem"
-    ),
+    network_group = if_else(habitat == "soil", "Soil", network_group),
     cell = paste(habitat, network_group, sep = "_")
   )
 cell_indices <- split(seq_len(nrow(metadata)), metadata$cell)
@@ -151,12 +146,12 @@ pairs <- arrange(pairs_file_order, site_code)
 
 # 3. First-detection inventory, with all samples and with balanced draws -------
 # Soils come first: an ASV detected in any soil is assigned to soil. Each
-# remaining ASV is assigned to the earliest network group (headwater,
-# intermediate, mainstem) in which it is detected, and within that group to
+# remaining ASV is assigned to the earliest network group (headwater, then
+# downstream) in which it is detected, and within that group to
 # sediment, porewater, or both. Sediment and porewater are parallel pools with
 # no assumed flow order between them.
 # Draw 0 uses every sample. Draws 1 to 1000 keep three samples from each of the
-# seven habitat-group cells (21 libraries), rebuild the inventory, and describe
+# five habitat-group cells (15 libraries), rebuild the inventory, and describe
 # the selected stream samples. This is a sampling sensitivity, not a confidence
 # interval; equal sample counts do not establish equal detection completeness.
 draw_summary_rows <- list()
@@ -509,8 +504,8 @@ for (metric in names(inventory_y_labels)) {
       name = "First detection pool", guide = guide_legend(nrow = 2, byrow = TRUE)) +
     scale_y_continuous(breaks = seq(0, 100, 25), limits = c(0, 114),
       expand = expansion(mult = c(0, 0))) +
-    scale_x_discrete(labels = c("Headwater\n(order 1-2)", "Intermediate\n(order 3-4)",
-      "Mainstem\n(order 5)")) +
+    scale_x_discrete(labels = c(Headwater = "Headwater\n(order 1-2)",
+      Downstream = "Downstream\n(order 3-5)")) +
     labs(x = NULL, y = inventory_y_labels[[metric]]) +
     fixed_panels(n_col = 2)
   save_figure(plots[[metric]],

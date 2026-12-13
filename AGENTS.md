@@ -145,14 +145,16 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
   figures as shared taxa, not soil input. The share is higher in sediment than in paired
   porewater, does not co-vary between the two habitats, and shows no
   drainage-area, branch, or clear spatial trend.
-- Network position shows no clear effect in first detection, microbial
-  dispersion, porewater composition, or soil sharing. In iCAMP, porewater
-  dispersal limitation is 7.5 points higher among headwater than mainstem pairs
-  (site-jackknife 95% interval 0.5 to 14.4; not in a script). It is the only one
-  of 12 group contrasts whose interval excludes zero and rests on five mainstem
-  sites, so do not build on it. The supported results are
-  habitat contrasts on the 18 paired sites. Five mainstem sites limit power; a
-  null here does not establish equivalence.
+- Stream sites form two network groups, headwater (orders 1–2) and downstream
+  (orders 3–5), defined only in `01_prepare_cohort.R` (December 12; previously
+  headwater, intermediate, and mainstem).
+- Network position shows no clear effect in first detection, porewater
+  composition, soil sharing, or iCAMP. The iCAMP habitat contrast is nearly the
+  same in both groups (dispersal limitation, porewater minus sediment: 26.1
+  points headwater, 26.3 downstream). Porewater dispersal limitation does depend
+  on the grouping; METHODS gives the sensitivity. Report it with any claim about
+  network position. The supported results are habitat contrasts on the 18 paired
+  sites; a null here does not establish equivalence.
 - Porewater uses the same square marker and blue in Figures 1, 3, and 4. Figure 3
   splits the soil first detections into soil-core (5+ of 15 soils)
   and non-core ASVs; the total soil share grows with the number of soils

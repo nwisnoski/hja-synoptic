@@ -36,7 +36,7 @@ required_icamp_version <- "1.9.1"
 # sediment-only, or pilot checkpoints. Same-run recovery requires a separate
 # audit.
 temp_saved_file <- NULL
-group_levels <- c("Headwater", "Intermediate", "Mainstem")
+group_levels <- c("Headwater", "Downstream")
 process_design <- tribble(
   ~process, ~code, ~label,
   "Heterogeneous.Selection", "HeS", "Heterogeneous selection",
@@ -51,17 +51,12 @@ plot_theme <- figure_theme
 
 # 2. Read the reviewed fixed-10K cohort and prune the master tree to it ---------
 preparation_start <- proc.time()[["elapsed"]]
-input_paths <- c(
-  counts_file,
-  file.path(data_dir, "sample_metadata.csv"),
-  taxonomy_file,
-  tree_file
-)
+input_paths <- c(counts_file, taxonomy_file, tree_file)
 input_checksums <- data.frame(
   input = sub(paste0(here(), "/"), "", input_paths, fixed = TRUE),
   md5 = unname(tools::md5sum(input_paths))
 )
-metadata <- read_csv(input_paths[2],
+metadata <- read_csv(file.path(data_dir, "sample_metadata.csv"),
   col_types = cols(site_code = col_character()))
 counts_table <- read_csv(input_paths[1], show_col_types = FALSE)
 taxonomy <- read_csv(taxonomy_file, show_col_types = FALSE)
@@ -88,6 +83,8 @@ message("Read ", nrow(community), " samples and ", ncol(community),
 # Record the analytical identity before any expensive work. A completed run
 # is reused only if this identity matches its manifest. Completed runs may be
 # plotted with newer local packages; unfinished runs require matching versions.
+# The null model uses only the sample IDs from the sample table, and those are
+# listed under samples, so its other columns (such as network group) can change.
 analysis_identity <- list(
   inputs = input_checksums,
   samples = rownames(community),
@@ -118,7 +115,10 @@ result_file <- file.path(output_dir, "icamp_result.rds")
 manifest_file <- file.path(output_dir, "run_manifest.rds")
 if (file.exists(manifest_file)) {
   saved_manifest <- readRDS(manifest_file)
-  stopifnot(identical(saved_manifest$analysis, analysis_identity))
+  # The December 2026 manifest also holds a checksum of the whole sample table.
+  saved_analysis <- saved_manifest$analysis
+  saved_analysis$inputs <- filter(saved_analysis$inputs, input %in% input_checksums$input)
+  stopifnot(identical(saved_analysis, analysis_identity))
   if (!file.exists(result_file)) {
     stopifnot(identical(saved_manifest$versions, inference_versions))
   }
@@ -336,10 +336,10 @@ for (h in seq_len(nrow(habitat_design))) {
 matched_pairs <- bind_rows(matched_rows) %>%
   pivot_wider(names_from = habitat, values_from = importance) %>%
   mutate(porewater_minus_sediment = Porewater - Sediment)
-# The x-axis labels below state 11, 3, and 4 sites (55, 3, and 6 pairs); a pair
-# missing from one habitat would leave an NA in the contrast.
+# The x-axis labels below state 11 and 7 sites (55 and 21 pairs); a pair missing
+# from one habitat would leave an NA in the contrast.
 stopifnot(length(shared_sites) == 18L,
-  nrow(matched_pairs) == (55 + 3 + 6) * nrow(process_design),
+  nrow(matched_pairs) == (55 + 21) * nrow(process_design),
   !anyNA(matched_pairs))
 write_csv(matched_pairs,
   file.path(output_dir, "matched_within_group_pair_contrasts.csv"))
@@ -364,8 +364,8 @@ matched_plot_data <- matched_summary %>%
   )
 
 # Habitat colors and markers match Figures 1 and 2.
-matched_group_labels <- c("Headwater\n11 sites\n55 pairs",
-  "Intermediate\n3 sites\n3 pairs", "Mainstem\n4 sites\n6 pairs")
+matched_group_labels <- c(Headwater = "Headwater\n11 sites\n55 pairs",
+  Downstream = "Downstream\n7 sites\n21 pairs")
 matched_panels <- vector("list", nrow(process_design))
 for (i in seq_len(nrow(process_design))) {
   panel <- filter(matched_plot_data, process == process_design$process[i])

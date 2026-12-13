@@ -2,57 +2,57 @@ sample_id,site_code,habitat,network_group,cell,category,asvs_detected,observed_a
 hja2016_008,WS3-1,hyporheic,Headwater,hyporheic_Headwater,Soil,296,799,37.04630788485607,4244,42.44
 hja2016_009,60,hyporheic,Headwater,hyporheic_Headwater,Soil,255,719,35.46592489568846,4182,41.82
 hja2016_014,WS1-6,hyporheic,Headwater,hyporheic_Headwater,Soil,215,742,28.975741239892184,3403,34.03
-hja2016_015,47,hyporheic,Intermediate,hyporheic_Intermediate,Soil,128,406,31.527093596059114,3092,30.92
+hja2016_015,47,hyporheic,Downstream,hyporheic_Downstream,Soil,128,406,31.527093596059114,3092,30.92
 hja2016_016,74,hyporheic,Headwater,hyporheic_Headwater,Soil,78,262,29.770992366412212,1366,13.66
 hja2016_018,WS1-5,hyporheic,Headwater,hyporheic_Headwater,Soil,306,1160,26.379310344827587,1770,17.7
 hja2016_019,155,hyporheic,Headwater,hyporheic_Headwater,Soil,270,657,41.0958904109589,4271,42.71
 hja2016_020,WS1-2,hyporheic,Headwater,hyporheic_Headwater,Soil,549,1622,33.847102342786684,3736,37.36
-hja2016_021,156,hyporheic,Mainstem,hyporheic_Mainstem,Soil,136,361,37.67313019390582,3390,33.9
-hja2016_065,68,hyporheic,Mainstem,hyporheic_Mainstem,Soil,375,889,42.1822272215973,4241,42.41
-hja2016_066,49,hyporheic,Mainstem,hyporheic_Mainstem,Soil,402,1320,30.454545454545453,3384,33.84
-hja2016_070,56,hyporheic,Intermediate,hyporheic_Intermediate,Soil,164,640,25.625,2303,23.03
-hja2016_071,164,hyporheic,Intermediate,hyporheic_Intermediate,Soil,553,1500,36.86666666666667,4160,41.6
-hja2016_075,260,hyporheic,Intermediate,hyporheic_Intermediate,Soil,255,682,37.3900293255132,3933,39.33
+hja2016_021,156,hyporheic,Downstream,hyporheic_Downstream,Soil,136,361,37.67313019390582,3390,33.9
+hja2016_065,68,hyporheic,Downstream,hyporheic_Downstream,Soil,375,889,42.1822272215973,4241,42.41
+hja2016_066,49,hyporheic,Downstream,hyporheic_Downstream,Soil,402,1320,30.454545454545453,3384,33.84
+hja2016_070,56,hyporheic,Downstream,hyporheic_Downstream,Soil,164,640,25.625,2303,23.03
+hja2016_071,164,hyporheic,Downstream,hyporheic_Downstream,Soil,553,1500,36.86666666666667,4160,41.6
+hja2016_075,260,hyporheic,Downstream,hyporheic_Downstream,Soil,255,682,37.3900293255132,3933,39.33
 hja2016_078,CC-1,hyporheic,Headwater,hyporheic_Headwater,Soil,260,760,34.21052631578947,3476,34.76
 hja2016_079,64,hyporheic,Headwater,hyporheic_Headwater,Soil,330,858,38.46153846153846,3808,38.08
 hja2016_084,177,hyporheic,Headwater,hyporheic_Headwater,Soil,225,673,33.43239227340268,3819,38.19
 hja2016_127,60,sediment,Headwater,sediment_Headwater,Soil,1468,2828,51.909476661951906,6630,66.3
-hja2016_129,72,sediment,Intermediate,sediment_Intermediate,Soil,1727,3142,54.96499045194144,7112,71.12
+hja2016_129,72,sediment,Downstream,sediment_Downstream,Soil,1727,3142,54.96499045194144,7112,71.12
 hja2016_131,74,sediment,Headwater,sediment_Headwater,Soil,1935,3805,50.85413929040736,6820,68.2
-hja2016_132,84,sediment,Intermediate,sediment_Intermediate,Soil,1942,3326,58.38845460012026,7495,74.95
-hja2016_133,161,sediment,Mainstem,sediment_Mainstem,Soil,1864,2719,68.55461566752483,7954,79.54
+hja2016_132,84,sediment,Downstream,sediment_Downstream,Soil,1942,3326,58.38845460012026,7495,74.95
+hja2016_133,161,sediment,Downstream,sediment_Downstream,Soil,1864,2719,68.55461566752483,7954,79.54
 hja2016_135,169,sediment,Headwater,sediment_Headwater,Soil,1786,2800,63.785714285714285,7827,78.27
 hja2016_136,190,sediment,Headwater,sediment_Headwater,Soil,1437,2668,53.86056971514243,6564,65.64
 hja2016_139,CC-2,sediment,Headwater,sediment_Headwater,Soil,1959,3181,61.58440741905061,7637,76.37
 hja2016_140,CC-3,sediment,Headwater,sediment_Headwater,Soil,1508,2865,52.63525305410122,6686,66.86
 hja2016_141,CC-4,sediment,Headwater,sediment_Headwater,Soil,1462,2655,55.06591337099812,6748,67.48
-hja2016_142,KC-1,sediment,Intermediate,sediment_Intermediate,Soil,1498,3108,48.1981981981982,6446,64.46
-hja2016_144,KC-3,sediment,Intermediate,sediment_Intermediate,Soil,1357,2917,46.520397668837845,6308,63.08
+hja2016_142,KC-1,sediment,Downstream,sediment_Downstream,Soil,1498,3108,48.1981981981982,6446,64.46
+hja2016_144,KC-3,sediment,Downstream,sediment_Downstream,Soil,1357,2917,46.520397668837845,6308,63.08
 hja2016_145,155,sediment,Headwater,sediment_Headwater,Soil,1742,3231,53.91519653358093,7002,70.02
-hja2016_146,156,sediment,Mainstem,sediment_Mainstem,Soil,1351,2722,49.63262307127113,6307,63.07
-hja2016_147,163,sediment,Mainstem,sediment_Mainstem,Soil,1962,2895,67.7720207253886,7874,78.74
+hja2016_146,156,sediment,Downstream,sediment_Downstream,Soil,1351,2722,49.63262307127113,6307,63.07
+hja2016_147,163,sediment,Downstream,sediment_Downstream,Soil,1962,2895,67.7720207253886,7874,78.74
 hja2016_148,165,sediment,Headwater,sediment_Headwater,Soil,1946,3118,62.41180243745991,7635,76.35
-hja2016_150,53,sediment,Intermediate,sediment_Intermediate,Soil,1561,3062,50.97975179621162,6612,66.12
+hja2016_150,53,sediment,Downstream,sediment_Downstream,Soil,1561,3062,50.97975179621162,6612,66.12
 hja2016_151,64,sediment,Headwater,sediment_Headwater,Soil,2227,3612,61.65559246954596,7491,74.91
-hja2016_152,66,sediment,Intermediate,sediment_Intermediate,Soil,1424,2988,47.65729585006694,6065,60.65
+hja2016_152,66,sediment,Downstream,sediment_Downstream,Soil,1424,2988,47.65729585006694,6065,60.65
 hja2016_155,82,sediment,Headwater,sediment_Headwater,Soil,1952,3109,62.785461563203604,7657,76.57
 hja2016_157,43,sediment,Headwater,sediment_Headwater,Soil,1599,2843,56.24340485402744,6971,69.71
-hja2016_159,49,sediment,Mainstem,sediment_Mainstem,Soil,1537,2832,54.2725988700565,7016,70.16
-hja2016_160,50,sediment,Mainstem,sediment_Mainstem,Soil,1161,2503,46.38433879344786,5668,56.68
-hja2016_031,161,hyporheic,Mainstem,hyporheic_Mainstem,Soil,79,234,33.76068376068376,2647,26.47
-hja2016_032,54,hyporheic,Intermediate,hyporheic_Intermediate,Soil,144,373,38.605898123324394,3473,34.73
+hja2016_159,49,sediment,Downstream,sediment_Downstream,Soil,1537,2832,54.2725988700565,7016,70.16
+hja2016_160,50,sediment,Downstream,sediment_Downstream,Soil,1161,2503,46.38433879344786,5668,56.68
+hja2016_031,161,hyporheic,Downstream,hyporheic_Downstream,Soil,79,234,33.76068376068376,2647,26.47
+hja2016_032,54,hyporheic,Downstream,hyporheic_Downstream,Soil,144,373,38.605898123324394,3473,34.73
 hja2016_035,192,hyporheic,Headwater,hyporheic_Headwater,Soil,141,539,26.159554730983302,2732,27.32
 hja2016_037,43,hyporheic,Headwater,hyporheic_Headwater,Soil,115,368,31.25,3143,31.43
-hja2016_043,KC-2,hyporheic,Intermediate,hyporheic_Intermediate,Soil,175,411,42.579075425790755,4035,40.35
+hja2016_043,KC-2,hyporheic,Downstream,hyporheic_Downstream,Soil,175,411,42.579075425790755,4035,40.35
 hja2016_050,165,hyporheic,Headwater,hyporheic_Headwater,Soil,313,817,38.3108935128519,3455,34.55
-hja2016_052,163,hyporheic,Mainstem,hyporheic_Mainstem,Soil,374,1269,29.47202521670607,3421,34.21
-hja2016_056,KC-1,hyporheic,Intermediate,hyporheic_Intermediate,Soil,395,992,39.818548387096776,2706,27.06
-hja2016_057,71,hyporheic,Intermediate,hyporheic_Intermediate,Soil,118,448,26.339285714285715,2299,22.99
+hja2016_052,163,hyporheic,Downstream,hyporheic_Downstream,Soil,374,1269,29.47202521670607,3421,34.21
+hja2016_056,KC-1,hyporheic,Downstream,hyporheic_Downstream,Soil,395,992,39.818548387096776,2706,27.06
+hja2016_057,71,hyporheic,Downstream,hyporheic_Downstream,Soil,118,448,26.339285714285715,2299,22.99
 hja2016_062,WS3-3,hyporheic,Headwater,hyporheic_Headwater,Soil,492,1464,33.60655737704918,2960,29.6
-hja2016_122,45,sediment,Intermediate,sediment_Intermediate,Soil,1708,2795,61.10912343470483,7392,73.92
-hja2016_125,56,sediment,Intermediate,sediment_Intermediate,Soil,1726,2710,63.690036900369,7510,75.1
-hja2016_164,260,sediment,Intermediate,sediment_Intermediate,Soil,1715,2818,60.858765081618166,7039,70.39
-hja2016_166,57,sediment,Intermediate,sediment_Intermediate,Soil,1268,2683,47.260529258292955,5620,56.2
+hja2016_122,45,sediment,Downstream,sediment_Downstream,Soil,1708,2795,61.10912343470483,7392,73.92
+hja2016_125,56,sediment,Downstream,sediment_Downstream,Soil,1726,2710,63.690036900369,7510,75.1
+hja2016_164,260,sediment,Downstream,sediment_Downstream,Soil,1715,2818,60.858765081618166,7039,70.39
+hja2016_166,57,sediment,Downstream,sediment_Downstream,Soil,1268,2683,47.260529258292955,5620,56.2
 hja2016_167,WS3-1,sediment,Headwater,sediment_Headwater,Soil,1828,2481,73.67996775493752,8200,82
 hja2016_169,WS3-2,sediment,Headwater,sediment_Headwater,Soil,1935,2601,74.39446366782006,8283,82.83
 hja2016_170,WS3-3,sediment,Headwater,sediment_Headwater,Soil,1805,2795,64.57960644007156,7015,70.15
@@ -63,57 +63,57 @@ hja2016_181,177,sediment,Headwater,sediment_Headwater,Soil,1836,2878,63.79430159
 hja2016_008,WS3-1,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,799,0,0,0
 hja2016_009,60,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,719,0,0,0
 hja2016_014,WS1-6,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,742,0,0,0
-hja2016_015,47,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,47,406,11.576354679802956,1063,10.63
+hja2016_015,47,hyporheic,Downstream,hyporheic_Downstream,Sediment,47,406,11.576354679802956,1063,10.63
 hja2016_016,74,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,262,0,0,0
 hja2016_018,WS1-5,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,1160,0,0,0
 hja2016_019,155,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,657,0,0,0
 hja2016_020,WS1-2,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,1622,0,0,0
-hja2016_021,156,hyporheic,Mainstem,hyporheic_Mainstem,Sediment,56,361,15.512465373961218,1546,15.46
-hja2016_065,68,hyporheic,Mainstem,hyporheic_Mainstem,Sediment,92,889,10.348706411698538,849,8.49
-hja2016_066,49,hyporheic,Mainstem,hyporheic_Mainstem,Sediment,115,1320,8.712121212121213,731,7.31
-hja2016_070,56,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,43,640,6.71875,602,6.02
-hja2016_071,164,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,166,1500,11.066666666666666,814,8.14
-hja2016_075,260,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,99,682,14.516129032258064,1182,11.82
+hja2016_021,156,hyporheic,Downstream,hyporheic_Downstream,Sediment,48,361,13.296398891966758,1317,13.17
+hja2016_065,68,hyporheic,Downstream,hyporheic_Downstream,Sediment,84,889,9.448818897637794,798,7.98
+hja2016_066,49,hyporheic,Downstream,hyporheic_Downstream,Sediment,103,1320,7.803030303030303,669,6.69
+hja2016_070,56,hyporheic,Downstream,hyporheic_Downstream,Sediment,43,640,6.71875,602,6.02
+hja2016_071,164,hyporheic,Downstream,hyporheic_Downstream,Sediment,166,1500,11.066666666666666,814,8.14
+hja2016_075,260,hyporheic,Downstream,hyporheic_Downstream,Sediment,99,682,14.516129032258064,1182,11.82
 hja2016_078,CC-1,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,760,0,0,0
 hja2016_079,64,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,858,0,0,0
 hja2016_084,177,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,673,0,0,0
 hja2016_127,60,sediment,Headwater,sediment_Headwater,Sediment,943,2828,33.345120226308346,2016,20.16
-hja2016_129,72,sediment,Intermediate,sediment_Intermediate,Sediment,1012,3142,32.20878421387651,1885,18.85
+hja2016_129,72,sediment,Downstream,sediment_Downstream,Sediment,1007,3142,32.04964990451941,1878,18.78
 hja2016_131,74,sediment,Headwater,sediment_Headwater,Sediment,1405,3805,36.925098554533506,2163,21.63
-hja2016_132,84,sediment,Intermediate,sediment_Intermediate,Sediment,1099,3326,33.042693926638606,1932,19.32
-hja2016_133,161,sediment,Mainstem,sediment_Mainstem,Sediment,604,2719,22.21404928282457,1288,12.88
+hja2016_132,84,sediment,Downstream,sediment_Downstream,Sediment,1092,3326,32.8322309079976,1921,19.21
+hja2016_133,161,sediment,Downstream,sediment_Downstream,Sediment,603,2719,22.177271055535122,1286,12.86
 hja2016_135,169,sediment,Headwater,sediment_Headwater,Sediment,764,2800,27.285714285714285,1596,15.96
 hja2016_136,190,sediment,Headwater,sediment_Headwater,Sediment,926,2668,34.707646176911545,2352,23.52
 hja2016_139,CC-2,sediment,Headwater,sediment_Headwater,Sediment,803,3181,25.24363407733417,1315,13.15
 hja2016_140,CC-3,sediment,Headwater,sediment_Headwater,Sediment,987,2865,34.45026178010471,2150,21.5
 hja2016_141,CC-4,sediment,Headwater,sediment_Headwater,Sediment,911,2655,34.31261770244821,2308,23.08
-hja2016_142,KC-1,sediment,Intermediate,sediment_Intermediate,Sediment,1264,3108,40.66924066924067,2529,25.29
-hja2016_144,KC-3,sediment,Intermediate,sediment_Intermediate,Sediment,1207,2917,41.37812821391841,2602,26.02
+hja2016_142,KC-1,sediment,Downstream,sediment_Downstream,Sediment,1256,3108,40.41184041184041,2514,25.14
+hja2016_144,KC-3,sediment,Downstream,sediment_Downstream,Sediment,1195,2917,40.96674665752485,2587,25.87
 hja2016_145,155,sediment,Headwater,sediment_Headwater,Sediment,1059,3231,32.77623026926648,1930,19.3
-hja2016_146,156,sediment,Mainstem,sediment_Mainstem,Sediment,1014,2722,37.252020573108005,2338,23.38
-hja2016_147,163,sediment,Mainstem,sediment_Mainstem,Sediment,686,2895,23.696027633851468,1396,13.96
+hja2016_146,156,sediment,Downstream,sediment_Downstream,Sediment,1010,2722,37.10506980161646,2327,23.27
+hja2016_147,163,sediment,Downstream,sediment_Downstream,Sediment,685,2895,23.66148531951641,1395,13.95
 hja2016_148,165,sediment,Headwater,sediment_Headwater,Sediment,770,3118,24.695317511225145,1359,13.59
-hja2016_150,53,sediment,Intermediate,sediment_Intermediate,Sediment,1092,3062,35.6629653821032,2216,22.16
+hja2016_150,53,sediment,Downstream,sediment_Downstream,Sediment,1084,3062,35.40169823644677,2205,22.05
 hja2016_151,64,sediment,Headwater,sediment_Headwater,Sediment,1124,3612,31.118493909191585,1841,18.41
-hja2016_152,66,sediment,Intermediate,sediment_Intermediate,Sediment,1122,2988,37.55020080321285,2458,24.58
+hja2016_152,66,sediment,Downstream,sediment_Downstream,Sediment,1108,2988,37.08165997322624,2433,24.33
 hja2016_155,82,sediment,Headwater,sediment_Headwater,Sediment,741,3109,23.83403023480219,1307,13.07
 hja2016_157,43,sediment,Headwater,sediment_Headwater,Sediment,866,2843,30.46078086528315,1754,17.54
-hja2016_159,49,sediment,Mainstem,sediment_Mainstem,Sediment,916,2832,32.344632768361585,1898,18.98
-hja2016_160,50,sediment,Mainstem,sediment_Mainstem,Sediment,973,2503,38.87335197762685,2753,27.53
-hja2016_031,161,hyporheic,Mainstem,hyporheic_Mainstem,Sediment,12,234,5.128205128205129,268,2.68
-hja2016_032,54,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,24,373,6.434316353887399,806,8.06
+hja2016_159,49,sediment,Downstream,sediment_Downstream,Sediment,911,2832,32.1680790960452,1890,18.9
+hja2016_160,50,sediment,Downstream,sediment_Downstream,Sediment,972,2503,38.833399920095886,2752,27.52
+hja2016_031,161,hyporheic,Downstream,hyporheic_Downstream,Sediment,9,234,3.8461538461538463,235,2.35
+hja2016_032,54,hyporheic,Downstream,hyporheic_Downstream,Sediment,24,373,6.434316353887399,806,8.06
 hja2016_035,192,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,539,0,0,0
 hja2016_037,43,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,368,0,0,0
-hja2016_043,KC-2,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,41,411,9.975669099756692,925,9.25
+hja2016_043,KC-2,hyporheic,Downstream,hyporheic_Downstream,Sediment,41,411,9.975669099756692,925,9.25
 hja2016_050,165,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,817,0,0,0
-hja2016_052,163,hyporheic,Mainstem,hyporheic_Mainstem,Sediment,78,1269,6.1465721040189125,513,5.13
-hja2016_056,KC-1,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,84,992,8.46774193548387,400,4
-hja2016_057,71,hyporheic,Intermediate,hyporheic_Intermediate,Sediment,22,448,4.910714285714286,290,2.9
+hja2016_052,163,hyporheic,Downstream,hyporheic_Downstream,Sediment,55,1269,4.334121355397951,335,3.35
+hja2016_056,KC-1,hyporheic,Downstream,hyporheic_Downstream,Sediment,84,992,8.46774193548387,400,4
+hja2016_057,71,hyporheic,Downstream,hyporheic_Downstream,Sediment,22,448,4.910714285714286,290,2.9
 hja2016_062,WS3-3,hyporheic,Headwater,hyporheic_Headwater,Sediment,0,1464,0,0,0
-hja2016_122,45,sediment,Intermediate,sediment_Intermediate,Sediment,745,2795,26.65474060822898,1590,15.9
-hja2016_125,56,sediment,Intermediate,sediment_Intermediate,Sediment,641,2710,23.653136531365313,1463,14.63
-hja2016_164,260,sediment,Intermediate,sediment_Intermediate,Sediment,835,2818,29.63094393186657,2062,20.62
-hja2016_166,57,sediment,Intermediate,sediment_Intermediate,Sediment,1102,2683,41.0734252702199,3021,30.21
+hja2016_122,45,sediment,Downstream,sediment_Downstream,Sediment,740,2795,26.475849731663686,1577,15.77
+hja2016_125,56,sediment,Downstream,sediment_Downstream,Sediment,635,2710,23.431734317343174,1449,14.49
+hja2016_164,260,sediment,Downstream,sediment_Downstream,Sediment,829,2818,29.4180269694819,2052,20.52
+hja2016_166,57,sediment,Downstream,sediment_Downstream,Sediment,1098,2683,40.924338427133804,3016,30.16
 hja2016_167,WS3-1,sediment,Headwater,sediment_Headwater,Sediment,458,2481,18.46029826682789,1162,11.62
 hja2016_169,WS3-2,sediment,Headwater,sediment_Headwater,Sediment,485,2601,18.646674356016916,1130,11.3
 hja2016_170,WS3-3,sediment,Headwater,sediment_Headwater,Sediment,633,2795,22.647584973166367,1420,14.2
@@ -124,57 +124,57 @@ hja2016_181,177,sediment,Headwater,sediment_Headwater,Sediment,661,2878,22.96733
 hja2016_008,WS3-1,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,307,799,38.42302878598248,3480,34.8
 hja2016_009,60,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,321,719,44.645340751043115,4016,40.16
 hja2016_014,WS1-6,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,423,742,57.00808625336927,5315,53.15
-hja2016_015,47,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,173,406,42.610837438423644,4178,41.78
+hja2016_015,47,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,170,406,41.87192118226601,4122,41.22
 hja2016_016,74,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,136,262,51.908396946564885,7664,76.64
 hja2016_018,WS1-5,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,662,1160,57.06896551724138,7265,72.65
 hja2016_019,155,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,260,657,39.5738203957382,4023,40.23
 hja2016_020,WS1-2,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,709,1622,43.711467324291,3880,38.8
-hja2016_021,156,hyporheic,Mainstem,hyporheic_Mainstem,Hyporheic,117,361,32.40997229916898,3340,33.4
-hja2016_065,68,hyporheic,Mainstem,hyporheic_Mainstem,Hyporheic,317,889,35.65804274465692,3533,35.33
-hja2016_066,49,hyporheic,Mainstem,hyporheic_Mainstem,Hyporheic,650,1320,49.24242424242424,4543,45.43
-hja2016_070,56,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,372,640,58.125,6270,62.7
-hja2016_071,164,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,568,1500,37.86666666666667,3315,33.15
-hja2016_075,260,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,223,682,32.697947214076244,3239,32.39
+hja2016_021,156,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,117,361,32.40997229916898,3340,33.4
+hja2016_065,68,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,317,889,35.65804274465692,3533,35.33
+hja2016_066,49,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,650,1320,49.24242424242424,4543,45.43
+hja2016_070,56,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,369,640,57.65625,6218,62.18
+hja2016_071,164,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,561,1500,37.4,3289,32.89
+hja2016_075,260,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,221,682,32.40469208211144,3215,32.15
 hja2016_078,CC-1,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,291,760,38.28947368421053,3808,38.08
 hja2016_079,64,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,361,858,42.074592074592076,4128,41.28
 hja2016_084,177,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,346,673,51.411589895988115,4597,45.97
 hja2016_127,60,sediment,Headwater,sediment_Headwater,Hyporheic,0,2828,0,0,0
-hja2016_129,72,sediment,Intermediate,sediment_Intermediate,Hyporheic,18,3142,0.5728835136855506,24,0.24
+hja2016_129,72,sediment,Downstream,sediment_Downstream,Hyporheic,18,3142,0.5728835136855506,24,0.24
 hja2016_131,74,sediment,Headwater,sediment_Headwater,Hyporheic,0,3805,0,0,0
-hja2016_132,84,sediment,Intermediate,sediment_Intermediate,Hyporheic,21,3326,0.6313890559230306,26,0.26
-hja2016_133,161,sediment,Mainstem,sediment_Mainstem,Hyporheic,23,2719,0.8458992276572269,35,0.35
+hja2016_132,84,sediment,Downstream,sediment_Downstream,Hyporheic,21,3326,0.6313890559230306,26,0.26
+hja2016_133,161,sediment,Downstream,sediment_Downstream,Hyporheic,21,2719,0.7723427730783377,33,0.33
 hja2016_135,169,sediment,Headwater,sediment_Headwater,Hyporheic,0,2800,0,0,0
 hja2016_136,190,sediment,Headwater,sediment_Headwater,Hyporheic,0,2668,0,0,0
 hja2016_139,CC-2,sediment,Headwater,sediment_Headwater,Hyporheic,0,3181,0,0,0
 hja2016_140,CC-3,sediment,Headwater,sediment_Headwater,Hyporheic,0,2865,0,0,0
 hja2016_141,CC-4,sediment,Headwater,sediment_Headwater,Hyporheic,0,2655,0,0,0
-hja2016_142,KC-1,sediment,Intermediate,sediment_Intermediate,Hyporheic,36,3108,1.1583011583011582,65,0.65
-hja2016_144,KC-3,sediment,Intermediate,sediment_Intermediate,Hyporheic,42,2917,1.4398354473774426,78,0.78
+hja2016_142,KC-1,sediment,Downstream,sediment_Downstream,Hyporheic,36,3108,1.1583011583011582,65,0.65
+hja2016_144,KC-3,sediment,Downstream,sediment_Downstream,Hyporheic,42,2917,1.4398354473774426,78,0.78
 hja2016_145,155,sediment,Headwater,sediment_Headwater,Hyporheic,0,3231,0,0,0
-hja2016_146,156,sediment,Mainstem,sediment_Mainstem,Hyporheic,18,2722,0.6612784717119765,27,0.27
-hja2016_147,163,sediment,Mainstem,sediment_Mainstem,Hyporheic,16,2895,0.5526770293609672,24,0.24
+hja2016_146,156,sediment,Downstream,sediment_Downstream,Hyporheic,12,2722,0.440852314474651,16,0.16
+hja2016_147,163,sediment,Downstream,sediment_Downstream,Hyporheic,13,2895,0.44905008635578586,20,0.2
 hja2016_148,165,sediment,Headwater,sediment_Headwater,Hyporheic,0,3118,0,0,0
-hja2016_150,53,sediment,Intermediate,sediment_Intermediate,Hyporheic,17,3062,0.5551926845199217,22,0.22
+hja2016_150,53,sediment,Downstream,sediment_Downstream,Hyporheic,17,3062,0.5551926845199217,22,0.22
 hja2016_151,64,sediment,Headwater,sediment_Headwater,Hyporheic,0,3612,0,0,0
-hja2016_152,66,sediment,Intermediate,sediment_Intermediate,Hyporheic,35,2988,1.1713520749665327,52,0.52
+hja2016_152,66,sediment,Downstream,sediment_Downstream,Hyporheic,35,2988,1.1713520749665327,52,0.52
 hja2016_155,82,sediment,Headwater,sediment_Headwater,Hyporheic,0,3109,0,0,0
 hja2016_157,43,sediment,Headwater,sediment_Headwater,Hyporheic,0,2843,0,0,0
-hja2016_159,49,sediment,Mainstem,sediment_Mainstem,Hyporheic,33,2832,1.1652542372881356,56,0.56
-hja2016_160,50,sediment,Mainstem,sediment_Mainstem,Hyporheic,26,2503,1.038753495805034,45,0.45
-hja2016_031,161,hyporheic,Mainstem,hyporheic_Mainstem,Hyporheic,120,234,51.282051282051285,6072,60.72
-hja2016_032,54,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,156,373,41.8230563002681,4196,41.96
+hja2016_159,49,sediment,Downstream,sediment_Downstream,Hyporheic,25,2832,0.882768361581921,45,0.45
+hja2016_160,50,sediment,Downstream,sediment_Downstream,Hyporheic,23,2503,0.9188973232121455,41,0.41
+hja2016_031,161,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,120,234,51.282051282051285,6072,60.72
+hja2016_032,54,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,156,373,41.8230563002681,4196,41.96
 hja2016_035,192,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,348,539,64.56400742115028,6198,61.98
 hja2016_037,43,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,186,368,50.54347826086956,5017,50.17
-hja2016_043,KC-2,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,137,411,33.333333333333336,3621,36.21
+hja2016_043,KC-2,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,135,411,32.846715328467155,3610,36.1
 hja2016_050,165,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,372,817,45.532435740514074,3888,38.88
-hja2016_052,163,hyporheic,Mainstem,hyporheic_Mainstem,Hyporheic,720,1269,56.737588652482266,5343,53.43
-hja2016_056,KC-1,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,408,992,41.12903225806452,3107,31.07
-hja2016_057,71,hyporheic,Intermediate,hyporheic_Intermediate,Hyporheic,273,448,60.9375,5850,58.5
+hja2016_052,163,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,720,1269,56.737588652482266,5343,53.43
+hja2016_056,KC-1,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,405,992,40.82661290322581,3097,30.97
+hja2016_057,71,hyporheic,Downstream,hyporheic_Downstream,Hyporheic,273,448,60.9375,5850,58.5
 hja2016_062,WS3-3,hyporheic,Headwater,hyporheic_Headwater,Hyporheic,702,1464,47.950819672131146,3715,37.15
-hja2016_122,45,sediment,Intermediate,sediment_Intermediate,Hyporheic,25,2795,0.8944543828264758,44,0.44
-hja2016_125,56,sediment,Intermediate,sediment_Intermediate,Hyporheic,23,2710,0.8487084870848709,37,0.37
-hja2016_164,260,sediment,Intermediate,sediment_Intermediate,Hyporheic,14,2818,0.49680624556423,27,0.27
-hja2016_166,57,sediment,Intermediate,sediment_Intermediate,Hyporheic,16,2683,0.5963473723443906,23,0.23
+hja2016_122,45,sediment,Downstream,sediment_Downstream,Hyporheic,25,2795,0.8944543828264758,44,0.44
+hja2016_125,56,sediment,Downstream,sediment_Downstream,Hyporheic,23,2710,0.8487084870848709,37,0.37
+hja2016_164,260,sediment,Downstream,sediment_Downstream,Hyporheic,14,2818,0.49680624556423,27,0.27
+hja2016_166,57,sediment,Downstream,sediment_Downstream,Hyporheic,16,2683,0.5963473723443906,23,0.23
 hja2016_167,WS3-1,sediment,Headwater,sediment_Headwater,Hyporheic,0,2481,0,0,0
 hja2016_169,WS3-2,sediment,Headwater,sediment_Headwater,Hyporheic,0,2601,0,0,0
 hja2016_170,WS3-3,sediment,Headwater,sediment_Headwater,Hyporheic,0,2795,0,0,0
@@ -185,57 +185,57 @@ hja2016_181,177,sediment,Headwater,sediment_Headwater,Hyporheic,0,2878,0,0,0
 hja2016_008,WS3-1,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,196,799,24.530663329161452,2276,22.76
 hja2016_009,60,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,143,719,19.88873435326843,1802,18.02
 hja2016_014,WS1-6,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,104,742,14.016172506738544,1282,12.82
-hja2016_015,47,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,58,406,14.285714285714286,1667,16.67
+hja2016_015,47,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,61,406,15.024630541871922,1723,17.23
 hja2016_016,74,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,48,262,18.3206106870229,970,9.7
 hja2016_018,WS1-5,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,192,1160,16.551724137931036,965,9.65
 hja2016_019,155,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,127,657,19.330289193302892,1706,17.06
 hja2016_020,WS1-2,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,364,1622,22.44143033292232,2384,23.84
-hja2016_021,156,hyporheic,Mainstem,hyporheic_Mainstem,Sediment + Hyporheic,52,361,14.404432132963988,1724,17.24
-hja2016_065,68,hyporheic,Mainstem,hyporheic_Mainstem,Sediment + Hyporheic,105,889,11.811023622047244,1377,13.77
-hja2016_066,49,hyporheic,Mainstem,hyporheic_Mainstem,Sediment + Hyporheic,153,1320,11.590909090909092,1342,13.42
-hja2016_070,56,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,61,640,9.53125,825,8.25
-hja2016_071,164,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,213,1500,14.2,1711,17.11
-hja2016_075,260,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,105,682,15.395894428152493,1646,16.46
+hja2016_021,156,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,60,361,16.62049861495845,1953,19.53
+hja2016_065,68,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,113,889,12.710911136107987,1428,14.28
+hja2016_066,49,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,165,1320,12.5,1404,14.04
+hja2016_070,56,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,64,640,10,877,8.77
+hja2016_071,164,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,220,1500,14.666666666666666,1737,17.37
+hja2016_075,260,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,107,682,15.689149560117302,1670,16.7
 hja2016_078,CC-1,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,209,760,27.5,2716,27.16
 hja2016_079,64,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,167,858,19.463869463869464,2064,20.64
 hja2016_084,177,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,102,673,15.156017830609212,1584,15.84
 hja2016_127,60,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,417,2828,14.745403111739746,1354,13.54
-hja2016_129,72,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,385,3142,12.2533418204965,979,9.79
+hja2016_129,72,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,390,3142,12.412476129853596,986,9.86
 hja2016_131,74,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,465,3805,12.220762155059132,1017,10.17
-hja2016_132,84,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,264,3326,7.9374624173181,547,5.47
-hja2016_133,161,sediment,Mainstem,sediment_Mainstem,Sediment + Hyporheic,228,2719,8.38543582199338,723,7.23
+hja2016_132,84,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,271,3326,8.14792543595911,558,5.58
+hja2016_133,161,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,231,2719,8.495770503861714,727,7.27
 hja2016_135,169,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,250,2800,8.928571428571429,577,5.77
 hja2016_136,190,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,305,2668,11.431784107946028,1084,10.84
 hja2016_139,CC-2,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,419,3181,13.171958503615215,1048,10.48
 hja2016_140,CC-3,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,370,2865,12.914485165794066,1164,11.64
 hja2016_141,CC-4,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,282,2655,10.621468926553673,944,9.44
-hja2016_142,KC-1,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,310,3108,9.974259974259974,960,9.6
-hja2016_144,KC-3,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,311,2917,10.661638669866301,1012,10.12
+hja2016_142,KC-1,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,318,3108,10.231660231660232,975,9.75
+hja2016_144,KC-3,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,323,2917,11.073020226259857,1027,10.27
 hja2016_145,155,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,430,3231,13.308573197152585,1068,10.68
-hja2016_146,156,sediment,Mainstem,sediment_Mainstem,Sediment + Hyporheic,339,2722,12.45407788390889,1328,13.28
-hja2016_147,163,sediment,Mainstem,sediment_Mainstem,Sediment + Hyporheic,231,2895,7.979274611398964,706,7.06
+hja2016_146,156,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,349,2722,12.821454812637766,1350,13.5
+hja2016_147,163,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,235,2895,8.117443868739205,711,7.11
 hja2016_148,165,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,402,3118,12.892880051314945,1006,10.06
-hja2016_150,53,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,392,3062,12.802090137165251,1150,11.5
+hja2016_150,53,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,400,3062,13.063357282821686,1161,11.61
 hja2016_151,64,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,261,3612,7.225913621262459,668,6.68
-hja2016_152,66,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,407,2988,13.621151271753682,1425,14.25
+hja2016_152,66,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,421,2988,14.089692101740294,1450,14.5
 hja2016_155,82,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,416,3109,13.38050820199421,1036,10.36
 hja2016_157,43,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,378,2843,13.295814280689413,1275,12.75
-hja2016_159,49,sediment,Mainstem,sediment_Mainstem,Sediment + Hyporheic,346,2832,12.217514124293785,1030,10.3
-hja2016_160,50,sediment,Mainstem,sediment_Mainstem,Sediment + Hyporheic,343,2503,13.703555733120256,1534,15.34
-hja2016_031,161,hyporheic,Mainstem,hyporheic_Mainstem,Sediment + Hyporheic,23,234,9.82905982905983,1013,10.13
-hja2016_032,54,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,49,373,13.136729222520108,1525,15.25
+hja2016_159,49,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,359,2832,12.676553672316384,1049,10.49
+hja2016_160,50,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,347,2503,13.863363963244106,1539,15.39
+hja2016_031,161,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,26,234,11.11111111111111,1046,10.46
+hja2016_032,54,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,49,373,13.136729222520108,1525,15.25
 hja2016_035,192,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,50,539,9.276437847866418,1070,10.7
 hja2016_037,43,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,67,368,18.206521739130434,1840,18.4
-hja2016_043,KC-2,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,58,411,14.111922141119221,1419,14.19
+hja2016_043,KC-2,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,60,411,14.598540145985401,1430,14.3
 hja2016_050,165,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,132,817,16.156670746634028,2657,26.57
-hja2016_052,163,hyporheic,Mainstem,hyporheic_Mainstem,Sediment + Hyporheic,97,1269,7.64381402679275,723,7.23
-hja2016_056,KC-1,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,105,992,10.584677419354838,3787,37.87
-hja2016_057,71,hyporheic,Intermediate,hyporheic_Intermediate,Sediment + Hyporheic,35,448,7.8125,1561,15.61
+hja2016_052,163,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,120,1269,9.456264775413711,901,9.01
+hja2016_056,KC-1,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,108,992,10.887096774193548,3797,37.97
+hja2016_057,71,hyporheic,Downstream,hyporheic_Downstream,Sediment + Hyporheic,35,448,7.8125,1561,15.61
 hja2016_062,WS3-3,hyporheic,Headwater,hyporheic_Headwater,Sediment + Hyporheic,270,1464,18.442622950819672,3325,33.25
-hja2016_122,45,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,317,2795,11.341681574239713,974,9.74
-hja2016_125,56,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,320,2710,11.808118081180812,990,9.9
-hja2016_164,260,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,254,2818,9.013484740951029,872,8.72
-hja2016_166,57,sediment,Intermediate,sediment_Intermediate,Sediment + Hyporheic,297,2683,11.06969809914275,1336,13.36
+hja2016_122,45,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,322,2795,11.520572450805009,987,9.87
+hja2016_125,56,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,326,2710,12.029520295202952,1004,10.04
+hja2016_164,260,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,260,2818,9.226401703335698,882,8.82
+hja2016_166,57,sediment,Downstream,sediment_Downstream,Sediment + Hyporheic,301,2683,11.218784942228849,1341,13.41
 hja2016_167,WS3-1,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,195,2481,7.8597339782345825,638,6.38
 hja2016_169,WS3-2,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,181,2601,6.958861976163014,587,5.87
 hja2016_170,WS3-3,sediment,Headwater,sediment_Headwater,Sediment + Hyporheic,357,2795,12.772808586762075,1565,15.65

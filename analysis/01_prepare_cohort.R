@@ -2,16 +2,22 @@
 # 10,000-read threshold in 04_microbial_tables.R. Planktonic libraries and the
 # four suspect porewater libraries were excluded before DADA2
 # (analysis/preparation/01_sample_manifest.R records why), so no sample is
-# removed here. This script labels the samples and audits the sediment-porewater
-# pairs, including pairs lost to exclusion or depth.
+# removed here. This script assigns every stream site to a network group, labels
+# the samples, and audits the sediment-porewater pairs, including pairs lost to
+# exclusion or depth.
 library(here)
 library(readr)
 library(dplyr)
 
 # 1. Settings ------------------------------------------------------------------
 target_depth <- 10000L
+# Two network groups split the sites about evenly: stream orders 1-2 and 3-5.
+headwater_orders <- 1:2
+downstream_orders <- 3:5
 input_dir <- here("data", "derived", "microbial_diversity_2016")
 manifest_path <- here("data", "derived", "hja_2016_sample_manifest.csv")
+site_path <- here("data", "derived", "analysis_inputs", "environment",
+  "aquatic_site_environment.csv")
 output_dir <- here("data", "derived", "soil_porewater_sediment_2016")
 
 # 2. Read the libraries --------------------------------------------------------
@@ -24,19 +30,31 @@ manifest <- read_csv(manifest_path, col_types = cols(site_code = col_character()
 # Every read percentage downstream assumes each sample has exactly 10,000 reads.
 stopifnot(all(colSums(counts[, -1]) == target_depth))
 
-# 3. Label the cohort ----------------------------------------------------------
+# 3. Assign each stream site to a network group --------------------------------
+# This is the only place the groups are defined. The table covers every sampled
+# stream site, including those with a molecular profile and no microbial sample.
+stream_groups <- read_csv(site_path, col_types = cols(site_code = col_character())) %>%
+  transmute(
+    site_code,
+    site_stream_order,
+    network_group = case_when(
+      site_stream_order %in% headwater_orders ~ "Headwater",
+      site_stream_order %in% downstream_orders ~ "Downstream"
+    )
+  )
+write_csv(stream_groups, file.path(output_dir, "stream_groups.csv"))
+
+# 4. Label the cohort ----------------------------------------------------------
+# Soils belong to no network group.
 metadata <- libraries %>%
   filter(included_10k) %>%
   mutate(
     habitat_label = recode(habitat,
       soil = "Soil", hyporheic = "Porewater", sediment = "Sediment"),
-    network_group = case_when(
-      habitat == "soil" ~ NA_character_,
-      site_stream_order %in% 1:2 ~ "Headwater",
-      site_stream_order %in% 3:4 ~ "Intermediate",
-      site_stream_order == 5 ~ "Mainstem"
-    )
+    network_group = stream_groups$network_group[match(site_code, stream_groups$site_code)]
   )
+# An unmatched site would silently drop out of every group comparison.
+stopifnot(identical(is.na(metadata$network_group), metadata$habitat == "soil"))
 # Put the samples in the column order of the count table.
 metadata <- metadata[match(names(counts)[-1], metadata$sample_id), ]
 stopifnot(identical(metadata$sample_id, names(counts)[-1]))
@@ -50,7 +68,7 @@ write_csv(metadata, file.path(output_dir, "sample_metadata.csv"))
 write_csv(count(metadata, habitat, name = "samples"),
   file.path(output_dir, "cohort_summary.csv"))
 
-# 4. Audit every sediment-porewater pair, including those lost along the way ---
+# 5. Audit every sediment-porewater pair, including those lost along the way ---
 # Porewater libraries excluded before DADA2 appear only in the manifest.
 sediment <- libraries %>%
   filter(habitat == "sediment") %>%

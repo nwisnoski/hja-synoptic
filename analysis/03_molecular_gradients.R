@@ -22,11 +22,8 @@ n_permutations <- 9999
 permutation_seed <- 20261015
 significance_threshold <- 0.05
 
-# Network groups by stream order.
-group_levels <- c("Headwater", "Intermediate", "Mainstem")
-headwater_orders <- c(1, 2)
-intermediate_orders <- c(3, 4)
-mainstem_order <- 5
+# Network groups, assigned to sites by 01_prepare_cohort.R.
+group_levels <- c("Headwater", "Downstream")
 
 # Site-level models of the downstream decline. All variables are log10, so
 # slopes are scaling exponents. The joint model asks whether drainage area
@@ -82,6 +79,7 @@ dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 
 metadata_path <- here("data", "derived", "microbial_diversity_2016", "sample_metadata.csv")
 counts_path <- here("data", "derived", "microbial_diversity_2016", "asv_counts_10k.csv")
+groups_path <- here("data", "derived", "soil_porewater_sediment_2016", "stream_groups.csv")
 molecular_path <- here("data", "derived", "fticr_2016", "sediment_44_presence_absence.csv")
 environment_path <- here("data", "derived", "analysis_inputs", "environment",
   "sediment_44_environment.csv")
@@ -94,6 +92,8 @@ metadata <- read_csv(metadata_path, col_types = cols(site_code = col_character()
   select(sample_id, site_code, site_stream_order, site_segment_number,
     site_utm_x_m, site_utm_y_m)
 molecular <- read_csv(molecular_path, col_types = cols(site_code = col_character()))
+stream_groups <- read_csv(groups_path, col_types = cols(site_code = col_character())) %>%
+  transmute(site_code, network_group = factor(network_group, levels = group_levels))
 
 # Record which sites have both profiles, and why the others are left out.
 overlap <- full_join(
@@ -117,19 +117,12 @@ write_csv(overlap, file.path(results_dir, "site_inclusion_audit.csv"))
 site <- metadata %>%
   filter(site_code %in% molecular$site_code) %>%
   arrange(site_code) %>%
-  mutate(network_group = case_when(
-    site_stream_order %in% headwater_orders ~ "Headwater",
-    site_stream_order %in% intermediate_orders ~ "Intermediate",
-    site_stream_order == mainstem_order ~ "Mainstem"
-  )) %>%
-  mutate(network_group = factor(network_group, levels = group_levels))
+  left_join(stream_groups, by = "site_code")
 stopifnot(nrow(site) == 33)
 
-# Stream order, drainage area, and sediment organic content for all 44
-# molecular sites.
+# Drainage area and sediment organic content for all 44 molecular sites.
 environment <- read_csv(environment_path, col_types = cols(site_code = col_character())) %>%
-  select(site_code, site_stream_order, site_drainage_area_ha,
-    sediment_organic_content_percent)
+  select(site_code, site_drainage_area_ha, sediment_organic_content_percent)
 
 # 3. Community tables on the matched sites --------------------------------------
 # Microbial counts: sites as rows, ASVs present at these sites as columns.
@@ -549,12 +542,7 @@ save_figure(figure_2, file.path(manuscript_dir, "fig2_molecular_richness_differe
 # ordered by network group, then drainage area.
 class_table <- read_csv(class_path, col_types = cols(site_code = col_character()))
 class_site_order <- environment %>%
-  mutate(network_group = case_when(
-    site_stream_order %in% headwater_orders ~ "Headwater",
-    site_stream_order %in% intermediate_orders ~ "Intermediate",
-    site_stream_order == mainstem_order ~ "Mainstem"
-  )) %>%
-  mutate(network_group = factor(network_group, levels = group_levels)) %>%
+  left_join(stream_groups, by = "site_code") %>%
   arrange(network_group, site_drainage_area_ha, site_code)
 class_table$network_group <-
   class_site_order$network_group[match(class_table$site_code, class_site_order$site_code)]
@@ -591,7 +579,7 @@ save_figure(group_plot, file.path(figures_dir, "2016_fticr_network_group_class_m
 # One bar per site, for all 44 sites, the 33 matched sites, and each group.
 # Bottom facet labels name the groups, and every site's bar has the same width.
 site_class_views <- c(All = "by_network_group", Matched = "matched_sites",
-  Headwater = "headwater", Intermediate = "intermediate", Mainstem = "mainstem")
+  Headwater = "headwater", Downstream = "downstream")
 for (view in names(site_class_views)) {
   if (view == "All") {
     current <- class_table

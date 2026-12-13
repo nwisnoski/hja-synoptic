@@ -22,6 +22,15 @@ intersection. Site 43 lacks a molecular profile. Missing profiles remain
 distinct from nondetections. Thirteen soils have resolved locations; soil 04
 lacks GPS and `hja2016_200` has unresolved identity. All 15 enter regional sharing.
 
+Stream sites form two network groups: headwater (stream orders 1–2) and
+downstream (orders 3–5). `01_prepare_cohort.R` assigns them, and every script
+reads its table. The split was chosen for balance: 19 and 15 sediment samples, 14
+and 13 porewater samples, 11 and seven paired sites, and 24 and 20 molecular
+profiles. Where the line falls matters for one quantity, porewater dispersal
+limitation in iCAMP. On the paired sites it is 1.8 points higher among headwater
+than downstream pairs (site-jackknife 95% interval -7.8 to 11.3), but 9.1 points
+higher (3.3 to 15.0) if order 3 is grouped with the headwaters.
+
 The [2016 preparation methods](https://doi.org/10.5194/essd-11-1567-2019)
 describe three sequential water extractions of 500 mg sediment, pooled to 5 mL,
 followed by PPL extraction and fixed acquisition settings. They do not report
@@ -51,14 +60,14 @@ UniFrac ordination, without centroid ellipses.
 
 Panels C–D show inferred dispersal limitation and homogeneous selection,
 respectively, from the completed reviewed soil–porewater–sediment iCAMP pool.
-Both habitats use the same 18 sites: 11 headwater, three intermediate, and four
-mainstem. Small translucent points show all unordered within-position site
-pairs in each habitat (55, three, and six pairs), including same-segment pairs.
+Both habitats use the same 18 sites: 11 headwater and seven downstream. Small
+translucent points show all unordered within-group site pairs in each habitat (55
+and 21 pairs), including same-segment pairs.
 Each site pair receives the same horizontal jitter in both habitats and both
 process panels; there is no vertical jitter. Large opaque points and connecting
 lines show arithmetic means. Both panels use the same
 0–60% scale; no significance tests or confidence intervals are attached.
-Pairwise rows share sites, and the intermediate group is sparse. These
+Pairwise rows share sites. These
 assignments depend on the null model and regional-pool definition; they do not
 measure dispersal or selection rates or establish soil-to-stream transport.
 A supplementary figure shows all five processes for the same sites; the iCAMP
@@ -130,7 +139,7 @@ distances of the pairs they were fitted to.
 Replacement cannot exceed one minus richness difference, so the two components
 are not independent: where richness difference rises, replacement must fall.
 Richness difference does not imply that the poorer site holds a subset of the
-richer one. Flow-connected pairs are not independent either: each mainstem site
+richer one. Flow-connected pairs are not independent either: each order-5 site
 is connected to 13–29 others. The same detection limit applies as for feature
 count, since lower-carbon extracts could lose rare features without any change in
 the underlying molecular pool. The pattern is consistent with downstream loss of
@@ -146,8 +155,8 @@ confirmed metabolites.
 ## Figure 3: first detection
 
 A single read establishes detection. Soil detections have precedence; remaining
-ASVs are assigned at the first surveyed stream-order group containing them:
-orders 1–2, 3–4, then 5. Sediment and porewater pools are parallel; ties remain
+ASVs are assigned at the first network group containing them: headwater, then
+downstream. Sediment and porewater pools are parallel; ties remain
 shared. The figure has sediment and porewater facets; bars summarize
 percentages of ASV reads per library. Percentages of detected ASVs remain
 supplementary. Soil first detections are split into soil-core ASVs, found in at
@@ -155,7 +164,7 @@ least five of the 15 soils (the Figure 4 definition), and non-core soil ASVs,
 found in one to four. The total soil share grows with the number of soils in the
 inventory; the soil-core part depends less on that effort. The split applies to
 the full inventory only, since three soils per draw are too few for the same rule.
-The 1,000 balanced draws select three libraries in each of six stream
+The 1,000 balanced draws select three libraries in each of four stream
 habitat–network cells and three soils, rebuilding the inventory each time.
 Draw quantiles describe sampling sensitivity, not confidence intervals.
 This inventory does not establish contributing drainage, transport direction,
@@ -263,7 +272,7 @@ test of directional soil-to-stream dispersal.
 All soils remain in the regional pool, including unresolved identity/GPS flags.
 
 Figures use only sediment-sediment or porewater-porewater pairs from the pooled
-run, on the 18 shared sites (11 headwater, three intermediate, four mainstem),
+run, on the 18 shared sites (11 headwater and seven downstream),
 and compare the same within-group site pairs in both habitats. Lines connect
 descriptive group means; no significance tests or confidence intervals are
 attached. The residual category includes drift and other processes. These

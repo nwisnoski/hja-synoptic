@@ -1,13 +1,9 @@
 habitat,network_group,category,samples,richness_percent,read_percent
+hyporheic,Downstream,Soil core,13,13.091191579715767,13.722307692307693
+hyporheic,Downstream,Soil non-core,13,21.700670657682313,19.41923076923077
 hyporheic,Headwater,Soil core,14,12.691399465128157,14.10142857142857
 hyporheic,Headwater,Soil non-core,14,20.738081403231636,19.016428571428573
-hyporheic,Intermediate,Soil core,8,13.106108854914815,13.3625
-hyporheic,Intermediate,Soil non-core,8,21.737840799927262,19.138749999999998
-hyporheic,Mainstem,Soil core,5,13.067323939397287,14.298
-hyporheic,Mainstem,Soil non-core,5,21.64119843009039,19.868
+sediment,Downstream,Soil core,15,20.193434498838158,33.266
+sediment,Downstream,Soil non-core,15,34.88948152569852,35.01266666666667
 sediment,Headwater,Soil core,19,22.681016402741864,35.52473684210526
 sediment,Headwater,Soil non-core,19,37.603887527076544,36.7
-sediment,Intermediate,Soil core,10,19.1463266014699,32.301
-sediment,Intermediate,Soil non-core,10,34.816427722566225,35.298
-sediment,Mainstem,Soil core,5,22.287650293574664,35.196
-sediment,Mainstem,Soil non-core,5,35.035589131963114,34.442

@@ -1,25 +1,17 @@
 draw_id,habitat,network_group,category,samples,richness_percent,read_percent
+0,hyporheic,Downstream,Hyporheic,13,43.930525155163245,43.40615384615385
+0,hyporheic,Downstream,Sediment,13,8.645758872904352,7.258461538461539
+0,hyporheic,Downstream,Sediment + Hyporheic,13,12.631853734534323,16.193846153846152
+0,hyporheic,Downstream,Soil,13,34.79186223739808,33.14153846153846
 0,hyporheic,Headwater,Hyporheic,14,48.05039305169186,47.85285714285714
 0,hyporheic,Headwater,Sediment,14,0,0
 0,hyporheic,Headwater,Sediment + Hyporheic,14,18.520126079948344,19.029285714285713
 0,hyporheic,Headwater,Soil,14,33.42948086835979,33.11785714285714
-0,hyporheic,Intermediate,Hyporheic,8,43.565421651354065,42.22
-0,hyporheic,Intermediate,Sediment,8,9.208292756696242,7.6025
-0,hyporheic,Intermediate,Sediment + Hyporheic,8,12.382335937107618,17.67625
-0,hyporheic,Intermediate,Soil,8,34.84394965484208,32.50125
-0,hyporheic,Mainstem,Hyporheic,5,45.06601584415674,45.662
-0,hyporheic,Mainstem,Sediment,5,9.169614046001001,7.814
-0,hyporheic,Mainstem,Sediment + Hyporheic,5,11.055847740354581,12.358
-0,hyporheic,Mainstem,Soil,5,34.70852236948768,34.166
+0,sediment,Downstream,Hyporheic,15,0.788612085419763,0.3686666666666667
+0,sediment,Downstream,Sediment,15,32.86260538199913,20.854666666666667
+0,sediment,Downstream,Sediment + Hyporheic,15,11.26586650804443,10.498
+0,sediment,Downstream,Soil,15,55.08291602453668,68.27866666666667
 0,sediment,Headwater,Hyporheic,19,0,0
 0,sediment,Headwater,Sediment,19,28.290934714555725,17.326315789473686
 0,sediment,Headwater,Sediment + Hyporheic,19,11.424161355625868,10.448947368421052
 0,sediment,Headwater,Soil,19,60.284903929818405,72.22473684210526
-0,sediment,Intermediate,Hyporheic,10,0.8365270422593604,0.398
-0,sediment,Intermediate,Sediment,10,34.1524259550671,21.758
-0,sediment,Intermediate,Sediment + Hyporheic,10,11.048292678637411,10.245
-0,sediment,Intermediate,Soil,10,53.962754324036126,67.599
-0,sediment,Mainstem,Hyporheic,5,0.852772492364668,0.374
-0,sediment,Mainstem,Sediment,5,30.876016447154495,19.346
-0,sediment,Mainstem,Sediment + Hyporheic,5,10.947971634943055,10.642
-0,sediment,Mainstem,Soil,5,57.323239425537786,69.638

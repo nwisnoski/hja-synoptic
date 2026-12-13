@@ -34,7 +34,7 @@ habitat_levels <- c("soil", "sediment", "hyporheic")
 habitat_labels <- c(soil = "Soil", sediment = "Sediment", hyporheic = "Porewater")
 habitat_colors <- c(soil = "#D55E00", sediment = "#009E73", hyporheic = "#0072B2")
 habitat_shapes <- c(soil = 17, sediment = 16, hyporheic = 15)
-group_levels <- c("Headwater", "Intermediate", "Mainstem")
+group_levels <- c("Headwater", "Downstream")
 diversity_labels <- c(
   q0 = "ASV richness (q = 0)",
   q1 = "Hill diversity (q = 1)",
@@ -592,9 +592,11 @@ icamp_pairs <- read_csv(icamp_pairs_path,
 icamp_summary <- read_csv(icamp_summary_path, show_col_types = FALSE)
 icamp_summary <- arrange(icamp_summary, network_group, process)
 
-# iCAMP is too slow to rerun with each figure, so stop if the cohort table,
-# metadata, taxonomy, or tree has changed since the completed run.
-icamp_checks <- read_csv(icamp_checks_path, show_col_types = FALSE)
+# iCAMP is too slow to rerun with each figure, so stop if the counts, taxonomy,
+# or tree has changed since the completed run. The sample table's labels may
+# change; iCAMP used only its sample IDs, which supporting/icamp/ checks.
+icamp_checks <- read_csv(icamp_checks_path, show_col_types = FALSE) %>%
+  filter(basename(input) != "sample_metadata.csv")
 stopifnot(all(unname(tools::md5sum(here(icamp_checks$input))) == icamp_checks$md5))
 
 # Number of paired sites in each network group, for the axis labels.
@@ -605,7 +607,7 @@ icamp_group_sizes <- icamp_samples %>%
   arrange(network_group)
 
 # Group means for the plotted processes, one row per habitat. The x position
-# is the network group's number (1 to 3).
+# is the network group's number (1 or 2).
 icamp_plot_data <- icamp_summary %>%
   filter(process %in% icamp_processes$process) %>%
   pivot_longer(c(sediment_mean, porewater_mean), names_to = "habitat",
@@ -845,10 +847,10 @@ save_figure(plots$weighted_unifrac,
 
 # iCAMP process importance by network group (Figure 1 C-D). Large points and
 # lines are group means (descriptive, not fitted); small points are site pairs.
-# Each line is named above it, midway between the intermediate and mainstem
-# means where no pair points fall, clearing the higher of the two means.
+# Each line is named above it, midway between the two groups where no pair
+# points fall, clearing the higher of the two means.
 icamp_x_labels <- paste0(group_levels, "\n(n = ", icamp_group_sizes$sites, ")")
-icamp_label_x <- 2.5
+icamp_label_x <- 1.5
 icamp_label_offset <- 4
 icamp_facet_labels <- as_labeller(setNames(icamp_processes$label, icamp_processes$process))
 for (i in seq_len(nrow(icamp_processes))) {
@@ -857,7 +859,6 @@ for (i in seq_len(nrow(icamp_processes))) {
   means <- filter(icamp_plot_data, process == process_name)
   pair_points <- filter(icamp_pair_points, process == process_name)
   line_labels <- means %>%
-    filter(plot_x %in% c(2, 3)) %>%
     group_by(habitat) %>%
     summarize(y = 100 * max(importance) + icamp_label_offset, .groups = "drop") %>%
     mutate(x = icamp_label_x, label = habitat_labels[as.character(habitat)])
@@ -874,7 +875,7 @@ for (i in seq_len(nrow(icamp_processes))) {
       labels = habitat_labels[icamp_habitats], name = "Habitat") +
     scale_shape_manual(values = habitat_shapes[icamp_habitats],
       labels = habitat_labels[icamp_habitats], name = "Habitat") +
-    scale_x_continuous(breaks = seq_along(group_levels), limits = c(0.5, 3.5),
+    scale_x_continuous(breaks = seq_along(group_levels), limits = c(0.5, 2.5),
       labels = icamp_x_labels) +
     scale_y_continuous(limits = c(0, icamp_axis_max), breaks = seq(0, icamp_axis_max, 20),
       expand = expansion(mult = c(0.02, 0.04))) +

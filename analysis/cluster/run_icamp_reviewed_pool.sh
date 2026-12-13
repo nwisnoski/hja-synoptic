@@ -31,7 +31,6 @@ required_inputs=(
   "data/derived/microbial_diversity_2016/asv_metadata_screened.csv"
   "data/derived/soil_porewater_sediment_2016/sample_metadata.csv"
   "results/phylogeny_2016/asv_tree_screened_fasttree.nwk"
-  "data/StreamCenterline.csv"
 )
 for required_input in "${required_inputs[@]}"; do
   if [[ ! -f "${required_input}" ]]; then
