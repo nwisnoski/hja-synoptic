@@ -1,153 +1,153 @@
 sample_id,metric,habitat,distance_to_median
-hja2016_008,Hellinger,hyporheic,0.9350324535509297
-hja2016_009,Hellinger,hyporheic,0.9309410802305652
-hja2016_014,Hellinger,hyporheic,0.9552937092733635
-hja2016_015,Hellinger,hyporheic,0.9645850688540306
-hja2016_016,Hellinger,hyporheic,0.9962439473650941
-hja2016_018,Hellinger,hyporheic,0.974758190916635
-hja2016_019,Hellinger,hyporheic,0.938690905216675
-hja2016_020,Hellinger,hyporheic,0.9330185503696025
-hja2016_021,Hellinger,hyporheic,0.9614726580097497
-hja2016_065,Hellinger,hyporheic,0.9339266637958328
-hja2016_066,Hellinger,hyporheic,0.9135580044125329
-hja2016_070,Hellinger,hyporheic,0.9784218915740045
-hja2016_071,Hellinger,hyporheic,0.9132912021993593
-hja2016_075,Hellinger,hyporheic,0.9309987484753169
-hja2016_078,Hellinger,hyporheic,0.9216022473248459
-hja2016_079,Hellinger,hyporheic,0.940255684613136
-hja2016_084,Hellinger,hyporheic,0.943172188297735
-hja2016_127,Hellinger,sediment,0.6597461064001573
-hja2016_129,Hellinger,sediment,0.627902595045101
-hja2016_131,Hellinger,sediment,0.6411482810172024
-hja2016_132,Hellinger,sediment,0.7387773506372796
-hja2016_133,Hellinger,sediment,0.7780322406536097
-hja2016_135,Hellinger,sediment,0.7207051942125953
-hja2016_136,Hellinger,sediment,0.6440440155449381
-hja2016_139,Hellinger,sediment,0.6524897911604003
-hja2016_140,Hellinger,sediment,0.6192371532793488
-hja2016_141,Hellinger,sediment,0.6414191263089186
-hja2016_142,Hellinger,sediment,0.7435613934962431
-hja2016_144,Hellinger,sediment,0.789508190899861
-hja2016_145,Hellinger,sediment,0.6281518831164338
-hja2016_146,Hellinger,sediment,0.6328297722326595
-hja2016_147,Hellinger,sediment,0.7635611013002701
-hja2016_148,Hellinger,sediment,0.6537663055646542
-hja2016_150,Hellinger,sediment,0.60377185573068
-hja2016_151,Hellinger,sediment,0.7904929666161502
-hja2016_152,Hellinger,sediment,0.6686539680212029
-hja2016_155,Hellinger,sediment,0.6578887771922914
-hja2016_157,Hellinger,sediment,0.687720044954008
-hja2016_159,Hellinger,sediment,0.6298421135557014
-hja2016_160,Hellinger,sediment,0.8003843145695974
-hja2016_183,Hellinger,soil,0.7345850295095433
-hja2016_184,Hellinger,soil,0.6927567921839812
-hja2016_185,Hellinger,soil,0.8118531941828414
-hja2016_188,Hellinger,soil,0.8629864192783597
-hja2016_189,Hellinger,soil,0.853940970249195
-hja2016_190,Hellinger,soil,0.7020353191037236
-hja2016_191,Hellinger,soil,1.021209002544114
-hja2016_031,Hellinger,hyporheic,0.963933223542117
-hja2016_032,Hellinger,hyporheic,0.9514724345827847
-hja2016_035,Hellinger,hyporheic,0.9525624057509029
-hja2016_037,Hellinger,hyporheic,0.9551361568416764
-hja2016_043,Hellinger,hyporheic,0.9362384307269545
-hja2016_050,Hellinger,hyporheic,0.933019798774443
-hja2016_052,Hellinger,hyporheic,0.9320085462059965
-hja2016_056,Hellinger,hyporheic,0.909967261995062
-hja2016_057,Hellinger,hyporheic,0.9510790878678689
-hja2016_062,Hellinger,hyporheic,0.901296917071872
-hja2016_122,Hellinger,sediment,0.6292446963373233
-hja2016_125,Hellinger,sediment,0.6120354357118953
-hja2016_164,Hellinger,sediment,0.6586211106979892
-hja2016_166,Hellinger,sediment,0.8091778766595303
-hja2016_167,Hellinger,sediment,0.7742597207262001
-hja2016_169,Hellinger,sediment,0.7685862993164019
-hja2016_170,Hellinger,sediment,0.6974763067550551
-hja2016_177,Hellinger,sediment,0.7247102090909231
-hja2016_179,Hellinger,sediment,0.6144836472632971
-hja2016_180,Hellinger,sediment,0.7883189191016261
-hja2016_181,Hellinger,sediment,0.692351150429725
-hja2016_193,Hellinger,soil,0.8047513567898297
-hja2016_194,Hellinger,soil,0.8371094111850935
-hja2016_195,Hellinger,soil,0.6888208219260036
-hja2016_196,Hellinger,soil,0.7498264337845986
-hja2016_197,Hellinger,soil,1.023039180341968
-hja2016_198,Hellinger,soil,0.763000616694825
-hja2016_199,Hellinger,soil,0.6644892343817507
-hja2016_200,Hellinger,soil,0.7194855565650687
-hja2016_008,Weighted UniFrac,hyporheic,0.2030416748968672
-hja2016_009,Weighted UniFrac,hyporheic,0.22344722794477787
-hja2016_014,Weighted UniFrac,hyporheic,0.23269650057333258
-hja2016_015,Weighted UniFrac,hyporheic,0.22969802465984648
-hja2016_016,Weighted UniFrac,hyporheic,0.32324974261980627
-hja2016_018,Weighted UniFrac,hyporheic,0.2912850579237287
-hja2016_019,Weighted UniFrac,hyporheic,0.18685030396042968
-hja2016_020,Weighted UniFrac,hyporheic,0.15673787687774252
-hja2016_021,Weighted UniFrac,hyporheic,0.28086771536572835
-hja2016_065,Weighted UniFrac,hyporheic,0.18126244148918944
-hja2016_066,Weighted UniFrac,hyporheic,0.19291130620790778
-hja2016_070,Weighted UniFrac,hyporheic,0.2594478977197544
-hja2016_071,Weighted UniFrac,hyporheic,0.17956895256178362
-hja2016_075,Weighted UniFrac,hyporheic,0.20205573264254947
-hja2016_078,Weighted UniFrac,hyporheic,0.18827626851254978
-hja2016_079,Weighted UniFrac,hyporheic,0.23989438688799114
-hja2016_084,Weighted UniFrac,hyporheic,0.27145110546257656
-hja2016_127,Weighted UniFrac,sediment,0.10592076348524215
-hja2016_129,Weighted UniFrac,sediment,0.06781633441223449
-hja2016_131,Weighted UniFrac,sediment,0.07300577372920239
-hja2016_132,Weighted UniFrac,sediment,0.11411499957263846
-hja2016_133,Weighted UniFrac,sediment,0.1376263216124899
-hja2016_135,Weighted UniFrac,sediment,0.0982104998337674
-hja2016_136,Weighted UniFrac,sediment,0.0968255466507609
-hja2016_139,Weighted UniFrac,sediment,0.08640096338151657
-hja2016_140,Weighted UniFrac,sediment,0.07019882034747528
-hja2016_141,Weighted UniFrac,sediment,0.09137554363829792
-hja2016_142,Weighted UniFrac,sediment,0.12698232019390207
-hja2016_144,Weighted UniFrac,sediment,0.16787003659096955
-hja2016_145,Weighted UniFrac,sediment,0.07576060736218593
-hja2016_146,Weighted UniFrac,sediment,0.09182202777654618
-hja2016_147,Weighted UniFrac,sediment,0.12350215150206906
-hja2016_148,Weighted UniFrac,sediment,0.0871923761501863
-hja2016_150,Weighted UniFrac,sediment,0.08758049086031561
-hja2016_151,Weighted UniFrac,sediment,0.13187644759476105
-hja2016_152,Weighted UniFrac,sediment,0.12815627967943222
-hja2016_155,Weighted UniFrac,sediment,0.0865081636811035
-hja2016_157,Weighted UniFrac,sediment,0.10740777854712648
-hja2016_159,Weighted UniFrac,sediment,0.08651649168925604
-hja2016_160,Weighted UniFrac,sediment,0.18581562076702726
-hja2016_183,Weighted UniFrac,soil,0.0925299164699272
-hja2016_184,Weighted UniFrac,soil,0.10440254188018956
-hja2016_185,Weighted UniFrac,soil,0.1538219064058824
-hja2016_188,Weighted UniFrac,soil,0.2284119015985942
-hja2016_189,Weighted UniFrac,soil,0.22468820362153263
-hja2016_190,Weighted UniFrac,soil,0.13440916487336413
-hja2016_191,Weighted UniFrac,soil,0.2999008252207653
-hja2016_031,Weighted UniFrac,hyporheic,0.27670875577231846
-hja2016_032,Weighted UniFrac,hyporheic,0.212377596077377
-hja2016_035,Weighted UniFrac,hyporheic,0.2643465628324666
-hja2016_037,Weighted UniFrac,hyporheic,0.24854944443871083
-hja2016_043,Weighted UniFrac,hyporheic,0.2357310681744896
-hja2016_050,Weighted UniFrac,hyporheic,0.2116461381099437
-hja2016_052,Weighted UniFrac,hyporheic,0.21109689152403968
-hja2016_056,Weighted UniFrac,hyporheic,0.27718340260235846
-hja2016_057,Weighted UniFrac,hyporheic,0.2450788892648706
-hja2016_062,Weighted UniFrac,hyporheic,0.19626505243435424
-hja2016_122,Weighted UniFrac,sediment,0.09220409084527824
-hja2016_125,Weighted UniFrac,sediment,0.09492187981054233
-hja2016_164,Weighted UniFrac,sediment,0.12482766971468238
-hja2016_166,Weighted UniFrac,sediment,0.17056869874347672
-hja2016_167,Weighted UniFrac,sediment,0.13040039128454994
-hja2016_169,Weighted UniFrac,sediment,0.1415174354128319
-hja2016_170,Weighted UniFrac,sediment,0.1344109121923112
-hja2016_177,Weighted UniFrac,sediment,0.11272150374159648
-hja2016_179,Weighted UniFrac,sediment,0.08596498581114294
-hja2016_180,Weighted UniFrac,sediment,0.17466822528305417
-hja2016_181,Weighted UniFrac,sediment,0.13585983984856534
-hja2016_193,Weighted UniFrac,soil,0.14770875020047922
-hja2016_194,Weighted UniFrac,soil,0.15965004644490863
-hja2016_195,Weighted UniFrac,soil,0.0997556264928708
-hja2016_196,Weighted UniFrac,soil,0.12816760727483617
-hja2016_197,Weighted UniFrac,soil,0.2501299225508131
-hja2016_198,Weighted UniFrac,soil,0.12703213678084532
-hja2016_199,Weighted UniFrac,soil,0.0911558685047936
-hja2016_200,Weighted UniFrac,soil,0.14390355022142015
+hja2016_008,Hellinger,hyporheic,0.9333672659167547
+hja2016_009,Hellinger,hyporheic,0.9270382736211699
+hja2016_014,Hellinger,hyporheic,0.9534324042171675
+hja2016_015,Hellinger,hyporheic,0.9640044392073315
+hja2016_016,Hellinger,hyporheic,0.9960700351453651
+hja2016_018,Hellinger,hyporheic,0.9696465774816455
+hja2016_019,Hellinger,hyporheic,0.9398904875367924
+hja2016_020,Hellinger,hyporheic,0.9325272395245449
+hja2016_021,Hellinger,hyporheic,0.9603788286796083
+hja2016_065,Hellinger,hyporheic,0.9314958767273115
+hja2016_066,Hellinger,hyporheic,0.9128329864571517
+hja2016_070,Hellinger,hyporheic,0.9758815064757431
+hja2016_071,Hellinger,hyporheic,0.9106762014162192
+hja2016_075,Hellinger,hyporheic,0.9305188002513286
+hja2016_078,Hellinger,hyporheic,0.9197543375783154
+hja2016_079,Hellinger,hyporheic,0.9385269322536968
+hja2016_084,Hellinger,hyporheic,0.9410820710009085
+hja2016_127,Hellinger,sediment,0.6675327442563035
+hja2016_129,Hellinger,sediment,0.6236807313740356
+hja2016_131,Hellinger,sediment,0.6492906490067838
+hja2016_132,Hellinger,sediment,0.7295338797245634
+hja2016_133,Hellinger,sediment,0.7741140122074035
+hja2016_135,Hellinger,sediment,0.7190664723465422
+hja2016_136,Hellinger,sediment,0.6380534830711213
+hja2016_139,Hellinger,sediment,0.6541337289158705
+hja2016_140,Hellinger,sediment,0.6144889234735859
+hja2016_141,Hellinger,sediment,0.6422126129757914
+hja2016_142,Hellinger,sediment,0.7370021826595347
+hja2016_144,Hellinger,sediment,0.7826306279330892
+hja2016_145,Hellinger,sediment,0.6322403352776155
+hja2016_146,Hellinger,sediment,0.6369545859468185
+hja2016_147,Hellinger,sediment,0.7604440507867265
+hja2016_148,Hellinger,sediment,0.6509279192663684
+hja2016_150,Hellinger,sediment,0.6044418916289727
+hja2016_151,Hellinger,sediment,0.7849119222506804
+hja2016_152,Hellinger,sediment,0.6687900409254426
+hja2016_155,Hellinger,sediment,0.6518366309363843
+hja2016_157,Hellinger,sediment,0.6880503416786107
+hja2016_159,Hellinger,sediment,0.6303085390152348
+hja2016_160,Hellinger,sediment,0.7977124221557784
+hja2016_183,Hellinger,soil,0.7249806327132521
+hja2016_184,Hellinger,soil,0.6891825900004621
+hja2016_185,Hellinger,soil,0.8035583482170775
+hja2016_188,Hellinger,soil,0.8635161867165718
+hja2016_189,Hellinger,soil,0.8603536433295417
+hja2016_190,Hellinger,soil,0.69671534267946
+hja2016_191,Hellinger,soil,1.0252822323991728
+hja2016_031,Hellinger,hyporheic,0.962916765406464
+hja2016_032,Hellinger,hyporheic,0.9498523941555358
+hja2016_035,Hellinger,hyporheic,0.9528539830235208
+hja2016_037,Hellinger,hyporheic,0.9546310188855671
+hja2016_043,Hellinger,hyporheic,0.9334586243793854
+hja2016_050,Hellinger,hyporheic,0.9300560971674146
+hja2016_052,Hellinger,hyporheic,0.93373020400134
+hja2016_056,Hellinger,hyporheic,0.9109612110637116
+hja2016_057,Hellinger,hyporheic,0.9479440805278596
+hja2016_062,Hellinger,hyporheic,0.8991248198344098
+hja2016_122,Hellinger,sediment,0.6309047751061836
+hja2016_125,Hellinger,sediment,0.6107507544695553
+hja2016_164,Hellinger,sediment,0.6582853069662049
+hja2016_166,Hellinger,sediment,0.8104076636348547
+hja2016_167,Hellinger,sediment,0.7719951618790214
+hja2016_169,Hellinger,sediment,0.760118988602559
+hja2016_170,Hellinger,sediment,0.6944217975069692
+hja2016_177,Hellinger,sediment,0.7228378353356033
+hja2016_179,Hellinger,sediment,0.6099835551936029
+hja2016_180,Hellinger,sediment,0.7933391945637832
+hja2016_181,Hellinger,sediment,0.6955554767699295
+hja2016_193,Hellinger,soil,0.8103745394477754
+hja2016_194,Hellinger,soil,0.8360179545707511
+hja2016_195,Hellinger,soil,0.683832372224907
+hja2016_196,Hellinger,soil,0.7541167671325635
+hja2016_197,Hellinger,soil,1.0258428854279786
+hja2016_198,Hellinger,soil,0.7720602572955926
+hja2016_199,Hellinger,soil,0.669414456757558
+hja2016_200,Hellinger,soil,0.7144847013725759
+hja2016_008,Weighted UniFrac,hyporheic,0.16868040940368184
+hja2016_009,Weighted UniFrac,hyporheic,0.17434570234424746
+hja2016_014,Weighted UniFrac,hyporheic,0.18727327983539563
+hja2016_015,Weighted UniFrac,hyporheic,0.1892626530108812
+hja2016_016,Weighted UniFrac,hyporheic,0.28996292865789564
+hja2016_018,Weighted UniFrac,hyporheic,0.25714386836470593
+hja2016_019,Weighted UniFrac,hyporheic,0.15197897685661585
+hja2016_020,Weighted UniFrac,hyporheic,0.1319398732498941
+hja2016_021,Weighted UniFrac,hyporheic,0.22463322388664275
+hja2016_065,Weighted UniFrac,hyporheic,0.1503673502626447
+hja2016_066,Weighted UniFrac,hyporheic,0.15795086512228065
+hja2016_070,Weighted UniFrac,hyporheic,0.21769876261605783
+hja2016_071,Weighted UniFrac,hyporheic,0.14557166203187322
+hja2016_075,Weighted UniFrac,hyporheic,0.16511259338961826
+hja2016_078,Weighted UniFrac,hyporheic,0.15324994989242208
+hja2016_079,Weighted UniFrac,hyporheic,0.19548467503379316
+hja2016_084,Weighted UniFrac,hyporheic,0.22343570981968144
+hja2016_127,Weighted UniFrac,sediment,0.09140604805536252
+hja2016_129,Weighted UniFrac,sediment,0.05871968359764812
+hja2016_131,Weighted UniFrac,sediment,0.06650189546420543
+hja2016_132,Weighted UniFrac,sediment,0.09335170378027499
+hja2016_133,Weighted UniFrac,sediment,0.11663145243824721
+hja2016_135,Weighted UniFrac,sediment,0.08990081087153934
+hja2016_136,Weighted UniFrac,sediment,0.080900833959583
+hja2016_139,Weighted UniFrac,sediment,0.0696240687304847
+hja2016_140,Weighted UniFrac,sediment,0.05972984500347746
+hja2016_141,Weighted UniFrac,sediment,0.07787474107456299
+hja2016_142,Weighted UniFrac,sediment,0.10098924655074451
+hja2016_144,Weighted UniFrac,sediment,0.12819036044548343
+hja2016_145,Weighted UniFrac,sediment,0.06603802748045408
+hja2016_146,Weighted UniFrac,sediment,0.07474525730130496
+hja2016_147,Weighted UniFrac,sediment,0.10802740851747235
+hja2016_148,Weighted UniFrac,sediment,0.07729505483344663
+hja2016_150,Weighted UniFrac,sediment,0.07200580980459834
+hja2016_151,Weighted UniFrac,sediment,0.11576153607593613
+hja2016_152,Weighted UniFrac,sediment,0.10787650708634373
+hja2016_155,Weighted UniFrac,sediment,0.07370964701087848
+hja2016_157,Weighted UniFrac,sediment,0.09030705972247051
+hja2016_159,Weighted UniFrac,sediment,0.07231627019038746
+hja2016_160,Weighted UniFrac,sediment,0.14861519918119115
+hja2016_183,Weighted UniFrac,soil,0.08433748041547615
+hja2016_184,Weighted UniFrac,soil,0.09138513828391134
+hja2016_185,Weighted UniFrac,soil,0.1440944875379918
+hja2016_188,Weighted UniFrac,soil,0.20022157025670922
+hja2016_189,Weighted UniFrac,soil,0.18973090107185284
+hja2016_190,Weighted UniFrac,soil,0.12236225045814692
+hja2016_191,Weighted UniFrac,soil,0.2625865683599617
+hja2016_031,Weighted UniFrac,hyporheic,0.24205473070389966
+hja2016_032,Weighted UniFrac,hyporheic,0.1837102841931471
+hja2016_035,Weighted UniFrac,hyporheic,0.22508180085992543
+hja2016_037,Weighted UniFrac,hyporheic,0.20786431592547353
+hja2016_043,Weighted UniFrac,hyporheic,0.18558328924270084
+hja2016_050,Weighted UniFrac,hyporheic,0.16658047375259247
+hja2016_052,Weighted UniFrac,hyporheic,0.18559938746715804
+hja2016_056,Weighted UniFrac,hyporheic,0.22449169198234822
+hja2016_057,Weighted UniFrac,hyporheic,0.20159190793237303
+hja2016_062,Weighted UniFrac,hyporheic,0.15640770740015172
+hja2016_122,Weighted UniFrac,sediment,0.07566910939770985
+hja2016_125,Weighted UniFrac,sediment,0.07730968572900311
+hja2016_164,Weighted UniFrac,sediment,0.10568897463652067
+hja2016_166,Weighted UniFrac,sediment,0.1366520219748008
+hja2016_167,Weighted UniFrac,sediment,0.11311433611880502
+hja2016_169,Weighted UniFrac,sediment,0.12087802811317679
+hja2016_170,Weighted UniFrac,sediment,0.11696881478044717
+hja2016_177,Weighted UniFrac,sediment,0.09403200180311404
+hja2016_179,Weighted UniFrac,sediment,0.07176105460808727
+hja2016_180,Weighted UniFrac,sediment,0.13996401842661768
+hja2016_181,Weighted UniFrac,sediment,0.11574734469948471
+hja2016_193,Weighted UniFrac,soil,0.12842260614972434
+hja2016_194,Weighted UniFrac,soil,0.13712702075124608
+hja2016_195,Weighted UniFrac,soil,0.08528247366320674
+hja2016_196,Weighted UniFrac,soil,0.11515385878499809
+hja2016_197,Weighted UniFrac,soil,0.22036805270434923
+hja2016_198,Weighted UniFrac,soil,0.10830085719526863
+hja2016_199,Weighted UniFrac,soil,0.08212788398176954
+hja2016_200,Weighted UniFrac,soil,0.12221232280456108

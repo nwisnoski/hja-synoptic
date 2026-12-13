@@ -1,0 +1,5 @@
+input,md5
+data/derived/microbial_diversity_2016/asv_counts_10k.csv,619955b8294a9a4eb27cce8ea4586a41
+data/derived/soil_porewater_sediment_2016/sample_metadata.csv,9cff5b52f31ca891fbc7459e2570f274
+data/derived/microbial_diversity_2016/asv_metadata_screened.csv,cc3ec68849e617ba65bbdee8dd7373de
+results/phylogeny_2016/asv_tree_screened_fasttree.nwk,c9eaef44ac8a8bf104bfabf63d7dab6f

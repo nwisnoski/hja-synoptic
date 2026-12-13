@@ -1,2 +1,2 @@
 term,metric,Df,SumOfSqs,R2,F,Pr(>F),null
-habitat,Hellinger,1,3.8341063419991954,0.14097633925321407,5.612199678672026,3e-4,Habitat labels exchangeable within each of 18 paired sites; site conditioned
+habitat,Hellinger,1,3.8480383021270015,0.14165604445500005,5.649051369612279,3e-4,Habitat labels exchangeable within each of 18 paired sites; site conditioned

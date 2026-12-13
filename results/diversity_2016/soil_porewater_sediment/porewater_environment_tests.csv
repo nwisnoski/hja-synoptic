@@ -1,17 +1,17 @@
 variable,restriction,samples,rho,p,status,metric,p_bh_family8
-site_drainage_area_ha,All sites,27,0.03090909090909091,0.3584,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-site_drainage_area_ha,Within stream order,27,0.03090909090909091,0.5436,ok; positive-association Mantel test,Hellinger,0.9411
-hyporheic_npoc_mg_l,All sites,27,-0.0761979686979687,0.7945,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-hyporheic_npoc_mg_l,Within stream order,27,-0.0761979686979687,0.8402,ok; positive-association Mantel test,Hellinger,0.9411
-hyporheic_suva254,All sites,27,-0.08237706737706738,0.7971,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-hyporheic_suva254,Within stream order,27,-0.08237706737706738,0.9076,ok; positive-association Mantel test,Hellinger,0.9411
-hyporheic_fluorescence_index,All sites,27,-0.16781884781884782,0.953,ok; positive-association Mantel test,Hellinger,0.953
-hyporheic_fluorescence_index,Within stream order,27,-0.16781884781884782,0.9411,ok; positive-association Mantel test,Hellinger,0.9411
-hyporheic_do_mg_l,All sites,26,-0.030156411997514926,0.5858,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-hyporheic_do_mg_l,Within stream order,26,-0.030156411997514926,0.6472,ok; positive-association Mantel test,Hellinger,0.9411
-hyporheic_water_temperature_c,All sites,26,0.010379242026198087,0.4416,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-hyporheic_water_temperature_c,Within stream order,26,0.010379242026198087,0.3799,ok; positive-association Mantel test,Hellinger,0.9411
-hyporheic_tdn_mg_l,All sites,16,-0.05591360511146607,0.6041,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-hyporheic_tdn_mg_l,Within stream order,16,-0.05591360511146607,0.3866,ok; positive-association Mantel test,Hellinger,0.9411
-sediment_hydraulic_conductivity_geomean_m_s,All sites,26,0.08643543202179087,0.2352,ok; positive-association Mantel test,Hellinger,0.9109714285714285
-sediment_hydraulic_conductivity_geomean_m_s,Within stream order,26,0.08643543202179087,0.344,ok; positive-association Mantel test,Hellinger,0.9411
+site_drainage_area_ha,All sites,27,0.03877511377511378,0.3314,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+site_drainage_area_ha,Within stream order,27,0.03877511377511378,0.5361,ok; positive-association Mantel test,Hellinger,0.9301
+hyporheic_npoc_mg_l,All sites,27,-0.06516400266400267,0.756,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+hyporheic_npoc_mg_l,Within stream order,27,-0.06516400266400267,0.8162,ok; positive-association Mantel test,Hellinger,0.9301
+hyporheic_suva254,All sites,27,-0.07670523920523921,0.779,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+hyporheic_suva254,Within stream order,27,-0.07670523920523921,0.9002,ok; positive-association Mantel test,Hellinger,0.9301
+hyporheic_fluorescence_index,All sites,27,-0.16318653568653568,0.9478,ok; positive-association Mantel test,Hellinger,0.9478
+hyporheic_fluorescence_index,Within stream order,27,-0.16318653568653568,0.9301,ok; positive-association Mantel test,Hellinger,0.9301
+hyporheic_do_mg_l,All sites,26,-0.030041051674336135,0.5863,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+hyporheic_do_mg_l,Within stream order,26,-0.030041051674336135,0.6581,ok; positive-association Mantel test,Hellinger,0.9301
+hyporheic_water_temperature_c,All sites,26,0.0024712730724058773,0.4677,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+hyporheic_water_temperature_c,Within stream order,26,0.0024712730724058773,0.3989,ok; positive-association Mantel test,Hellinger,0.9301
+hyporheic_tdn_mg_l,All sites,16,-0.04037780401416764,0.5681,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+hyporheic_tdn_mg_l,Within stream order,16,-0.04037780401416764,0.3555,ok; positive-association Mantel test,Hellinger,0.9301
+sediment_hydraulic_conductivity_geomean_m_s,All sites,26,0.08088440924508922,0.2484,ok; positive-association Mantel test,Hellinger,0.8902857142857142
+sediment_hydraulic_conductivity_geomean_m_s,Within stream order,26,0.08088440924508922,0.3627,ok; positive-association Mantel test,Hellinger,0.9301

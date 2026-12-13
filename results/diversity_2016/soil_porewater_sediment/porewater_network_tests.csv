@@ -1,2 +1,2 @@
 metric,samples,r_squared,p,dispersion_p,null
-Hellinger,27,0.07762706335085395,0.3453,0.9432,Unrestricted sites; exploratory network association
+Hellinger,27,0.07742646121216402,0.3708,0.9585,Unrestricted sites; exploratory network association

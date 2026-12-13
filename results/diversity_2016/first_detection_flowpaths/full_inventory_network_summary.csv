@@ -1,25 +1,25 @@
 draw_id,habitat,network_group,category,samples,richness_percent,read_percent
-0,hyporheic,Headwater,Hyporheic,14,47.83885188013814,45.042142857142856
+0,hyporheic,Headwater,Hyporheic,14,48.05039305169186,47.85285714285714
 0,hyporheic,Headwater,Sediment,14,0,0
-0,hyporheic,Headwater,Sediment + Hyporheic,14,18.25507059300617,18.361428571428572
-0,hyporheic,Headwater,Soil,14,33.90607752685569,36.59642857142857
-0,hyporheic,Intermediate,Hyporheic,8,43.56751228648004,42.4775
-0,hyporheic,Intermediate,Sediment,8,9.29090241087938,7.6575
-0,hyporheic,Intermediate,Sediment + Hyporheic,8,11.99605626506814,16.68375
-0,hyporheic,Intermediate,Soil,8,35.145529037572445,33.18125
-0,hyporheic,Mainstem,Hyporheic,5,45.54406134512114,46.426
-0,hyporheic,Mainstem,Sediment,5,9.145553829490725,7.93
-0,hyporheic,Mainstem,Sediment + Hyporheic,5,11.144306540882619,11.964
-0,hyporheic,Mainstem,Soil,5,34.16607828450552,33.68
+0,hyporheic,Headwater,Sediment + Hyporheic,14,18.520126079948344,19.029285714285713
+0,hyporheic,Headwater,Soil,14,33.42948086835979,33.11785714285714
+0,hyporheic,Intermediate,Hyporheic,8,43.565421651354065,42.22
+0,hyporheic,Intermediate,Sediment,8,9.208292756696242,7.6025
+0,hyporheic,Intermediate,Sediment + Hyporheic,8,12.382335937107618,17.67625
+0,hyporheic,Intermediate,Soil,8,34.84394965484208,32.50125
+0,hyporheic,Mainstem,Hyporheic,5,45.06601584415674,45.662
+0,hyporheic,Mainstem,Sediment,5,9.169614046001001,7.814
+0,hyporheic,Mainstem,Sediment + Hyporheic,5,11.055847740354581,12.358
+0,hyporheic,Mainstem,Soil,5,34.70852236948768,34.166
 0,sediment,Headwater,Hyporheic,19,0,0
-0,sediment,Headwater,Sediment,19,28.340928180646863,17.461052631578948
-0,sediment,Headwater,Sediment + Hyporheic,19,11.639134719936996,10.276315789473685
-0,sediment,Headwater,Soil,19,60.01993709941614,72.26263157894736
-0,sediment,Intermediate,Hyporheic,10,0.8016720278597553,0.389
-0,sediment,Intermediate,Sediment,10,34.46765476265901,21.829
-0,sediment,Intermediate,Sediment + Hyporheic,10,11.26204266424616,10.044
-0,sediment,Intermediate,Soil,10,53.46863054523507,67.738
-0,sediment,Mainstem,Hyporheic,5,0.871577738308963,0.34
-0,sediment,Mainstem,Sediment,5,30.608445310368687,19.362
-0,sediment,Mainstem,Sediment + Hyporheic,5,11.142856331212307,10.398
-0,sediment,Mainstem,Soil,5,57.37712062011004,69.9
+0,sediment,Headwater,Sediment,19,28.290934714555725,17.326315789473686
+0,sediment,Headwater,Sediment + Hyporheic,19,11.424161355625868,10.448947368421052
+0,sediment,Headwater,Soil,19,60.284903929818405,72.22473684210526
+0,sediment,Intermediate,Hyporheic,10,0.8365270422593604,0.398
+0,sediment,Intermediate,Sediment,10,34.1524259550671,21.758
+0,sediment,Intermediate,Sediment + Hyporheic,10,11.048292678637411,10.245
+0,sediment,Intermediate,Soil,10,53.962754324036126,67.599
+0,sediment,Mainstem,Hyporheic,5,0.852772492364668,0.374
+0,sediment,Mainstem,Sediment,5,30.876016447154495,19.346
+0,sediment,Mainstem,Sediment + Hyporheic,5,10.947971634943055,10.642
+0,sediment,Mainstem,Soil,5,57.323239425537786,69.638
