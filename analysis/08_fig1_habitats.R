@@ -83,6 +83,13 @@ habitat_design <- tribble(
   "Weighted UniFrac", "Sediment-porewater", "sediment", "hyporheic", base_seed + 8L
 )
 
+# The same two distances for the paired test at the 18 sites with both habitats.
+paired_design <- tribble(
+  ~metric, ~seed,
+  "Hellinger", base_seed + 20L,
+  "Weighted UniFrac", base_seed + 21L
+)
+
 # Same-site resemblance of sediment and porewater: four measures, each tested
 # against two ways of reassigning porewater profiles among sites.
 pair_design <- expand_grid(
@@ -260,24 +267,33 @@ habitat_tests <- bind_rows(habitat_rows) %>%
 write_csv(habitat_tests, file.path(results_dir, "habitat_distribution_tests.csv"))
 write_csv(bind_rows(dispersion_rows), file.path(results_dir, "habitat_dispersion.csv"))
 
-# Paired sediment-porewater PERMANOVA: site is a conditioning term and habitat
-# labels are exchanged only within each site. Site itself cannot be tested by
-# within-site exchanges, so only the habitat row is saved.
+# Paired sediment-porewater PERMANOVA at the 18 sites with both habitats. Site is
+# a conditioning term and habitat labels are exchanged only within each site, so
+# differences among sites cannot produce a habitat effect. Site itself cannot be
+# tested by within-site exchanges, so only the habitat row is saved. The distances
+# are the same two as above, corrected as one BH family.
 paired_metadata <- filter(metadata, sample_id %in% c(pairs$sediment_id, pairs$porewater_id))
 paired_metadata$pair_site <- factor(paired_metadata$site_code)
-paired_d <- as.dist(hellinger_matrix[paired_metadata$sample_id, paired_metadata$sample_id])
 within_site <- how(nperm = n_permutations, blocks = paired_metadata$pair_site)
-set.seed(base_seed + 20L)
-paired_fit <- adonis2(paired_d ~ pair_site + habitat, data = paired_metadata,
-  by = "margin", permutations = within_site)
-paired_result <- tibble(
-  term = rownames(paired_fit),
-  metric = "Hellinger",
-  as.data.frame(paired_fit),
-  null = "Habitat labels exchangeable within each of 18 paired sites; site conditioned"
-)
-write_csv(filter(paired_result, term == "habitat"),
-  file.path(results_dir, "paired_habitat_permanova.csv"))
+paired_rows <- list()
+for (i in seq_len(nrow(paired_design))) {
+  metric <- paired_design$metric[i]
+  paired_d <- as.dist(distance_matrices[[metric]][paired_metadata$sample_id,
+    paired_metadata$sample_id])
+  set.seed(paired_design$seed[i])
+  paired_fit <- adonis2(paired_d ~ pair_site + habitat, data = paired_metadata,
+    by = "margin", permutations = within_site)
+  paired_rows[[i]] <- tibble(
+    term = rownames(paired_fit),
+    metric = metric,
+    as.data.frame(paired_fit),
+    null = "Habitat labels exchangeable within each of 18 paired sites; site conditioned"
+  )
+}
+paired_result <- bind_rows(paired_rows) %>%
+  filter(term == "habitat") %>%
+  mutate(p_bh_family2 = p.adjust(`Pr(>F)`, "BH"))
+write_csv(paired_result, file.path(results_dir, "paired_habitat_permanova.csv"))
 
 # 4. Share of stream reads and ASVs detected in the soil inventory -------------
 # The soil inventory is every ASV detected in at least one of the 15 soils.

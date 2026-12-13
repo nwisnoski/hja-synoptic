@@ -57,8 +57,9 @@ tests. These permutations do not control for geography or repeated sites, and
 habitats differ in dispersion, so a significant PERMANOVA is not purely a
 difference in centroids
 ([Anderson and Walsh, 2013](https://doi.org/10.1890/12-2010.1)). A paired test at
-the 18 shared sites conditions on site and exchanges habitats within sites; it
-uses Hellinger distance only.
+the 18 shared sites, which no figure shows, asks whether sediment and porewater
+still differ when compared within sites. It conditions on site, exchanges habitats
+within sites, and uses the same two distances (one BH family).
 
 **Panels C–D** show dispersal limitation and homogeneous selection inferred by
 [iCAMP](https://doi.org/10.1038/s41467-020-18560-z). The null model was run once
