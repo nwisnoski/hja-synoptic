@@ -1,7 +1,0 @@
-metric,data_type,role,pair_set,site_pairs,pearson_r,intercept,slope_per_km,p_value,p_bh
-microbial_hellinger,microbial,primary,Flow-connected,120,0.21298453895425148,0.9453985159803208,0.006935347910492548,0.0566,0.07546666666666665
-microbial_hellinger,microbial,primary,Not flow-connected,408,0.14567137065689556,0.939431580611097,0.003683889484940391,0.0427,0.07546666666666665
-microbial_hellinger,microbial,primary,Slope difference,528,NA,NA,0.0032514584255521574,0.3417,0.3417
-molecular_jaccard,molecular,primary,Flow-connected,120,0.5780899155392261,0.4589113915119068,0.016471692848990263,1e-4,4e-4
-molecular_jaccard,molecular,primary,Not flow-connected,408,0.023191932618235184,0.5217053217323118,5.89274249843392e-4,0.82,0.82
-molecular_jaccard,molecular,primary,Slope difference,528,NA,NA,0.01588241859914687,0.0015,0.003

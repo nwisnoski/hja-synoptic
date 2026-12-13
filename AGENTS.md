@@ -16,8 +16,8 @@ win. Check in briefly that these project instructions are visible and understood
 - Use `here::here()` paths; analysis scripts run directly in Positron without
   arguments. Resource variables may set CPUs, never hidden analytical choices.
 - Put analysis and its plots together. Keep the numbered main workflow in
-  `analysis/`, input construction in `analysis/preparation/`, and additional
-  analyses in `analysis/supporting/`. Avoid separate formatting scripts or wrappers.
+  `analysis/`, input construction in `analysis/preparation/`, and iCAMP and the
+  tree figure in `analysis/supporting/`. Avoid separate formatting scripts or wrappers.
 - Figures go in `figures/manuscript/` or `figures/supplement/`; tables in
   `results/`; constructed inputs in `data/derived/`. Prefer inspectable CSV/TSV.
 - Use white backgrounds, colorblind-safe palettes, no gray facet boxes, and
@@ -68,14 +68,10 @@ win. Check in briefly that these project instructions are visible and understood
   matches. Site 43 lacks FT-ICR; retain it in sediment-only microbial analyses.
 - FT-ICR ecological analyses use presence/absence. Intensity and feature counts
   are detection/QC diagnostics, not calibrated richness. Formulas are not confirmed
-  metabolites; network associations do not establish direct interactions.
+  metabolites.
 - Soils are a regional pool. Soil 04 lacks GPS and `hja2016_200` is unresolved.
   First detection does not establish movement or source fractions. Align exact
   sites and balancing selections before comparing microbial and molecular results.
-- The stable group is concentrated on channels draining Lookout Mountain (the
-  Lookout branch and KC tributary) and nearly absent from the north branch. It
-  was selected by co-occurrence, so its microbial–molecular concordance is not
-  an independent result; a metabolic guild has not been established.
 - Figure 4 (`04_soil_sharing.R`, with Figures 3 and 5) shows soil-core ASVs (5+ of 15 soils, defined
   from soils alone) as a diffuse component of sediment across the catchment.
   Say "shared with soil", not "from soil".
@@ -102,11 +98,6 @@ gradients (`03`); (3) first detection, (4) soil-shared taxa, and (5) soil-core
 lineages (all `04_soil_sharing.R`; Figure 5 was split from Figure 4 on
 November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
 
-- Equal-feature Jaccard dispersion tracks detected feature count (Spearman
-  rho = 0.95 across the 33 sites). Thinning binary detections removes more of a
-  richer profile. It is retained in script 03 only as a diagnostic. No
-  complete-data view shows a network-group dispersion difference for molecules
-  or microbes. Raup–Crick was tried, saturated at zero, and removed.
 - Figure 2 now shows the supported pattern on the 33 matched sites: sediment
   organic content declines with drainage area, feature count follows organic
   content, and drainage area adds nothing once organic content is in the model.
@@ -128,11 +119,6 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
   area is slightly below a curveball null that fixes site richness and feature
   prevalence (53.3 against 53.7–53.9; terminal check, not in a script). Along
   flow paths the downstream site is the poorer one in 97 of 120 pairs.
-- `supporting/10_distance_decay.R` now tests only microbial Hellinger and
-  molecular Jaccard, reading pair separations from script 03. Over all pairs,
-  decay is weak (Mantel r = 0.12–0.17); among flow-connected pairs molecular
-  Jaccard rises with channel distance (r = 0.58). Flow-connected pairs
-  concentrate on the five mainstem sites.
 - Every figure is built at printed size from `analysis/figure_style.R` (November
   16): black plain text, 9-point titles and 8-point tick and legend labels,
   2.1 x 1.6 in standard panels, 2.6 x 2.0 in panels for overlays, map and
@@ -148,45 +134,31 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
   reproduce exactly; the iCAMP inference block was left verbatim. Preparation
   scripts were already in this style and were not changed.
   `01_prepare_cohort.R` is the reference for the style.
-- The Figure 1C–D porewater–sediment iCAMP contrast does not vary with porewater
-  Hill diversity, pre-rarefaction depth, or plate.
-- The mapped group is present at 17 sediment sites and nearly absent at 17. This
-  is unrelated to plate, depth, feature count, or sampling date. The network's
-  association counts do not exceed either profile-shuffle null, so its overlay
-  map was retired from the main text (November 16).
+- The Figure 1C–D porewater–sediment iCAMP contrast shows no clear relation to
+  porewater Hill diversity, pre-rarefaction depth, or plate (18 sites; rechecked
+  on the December run, not in a script).
 - Figure 4 (rebuilt November 16): map of the soil-core read share and the share
   against drainage area in sediment and paired porewater. Figure 5: the 25
   soil-core lineages most abundant in soil, ordered from soil-dominant to more
-  abundant in sediment. Most soil-core ASVs are more abundant in soil, but 63% of soil-core
+  abundant in sediment. Most soil-core ASVs are more abundant in soil, but 64% of soil-core
   sediment reads come from ASVs more abundant in sediment than in soil: frame the
   figures as shared taxa, not soil input. The share is higher in sediment than in paired
   porewater, does not co-vary between the two habitats, and shows no
   drainage-area, branch, or clear spatial trend.
-- Tried and not carried forward (November 16; recoverable from commit
-  b9b5a4d and the conversation record, not in a script): a soil-core against
-  soil-absent distance-decay contrast (robust across definitions but modest and
-  developed during analysis); a sediment-only class (absent from soil and
-  porewater) and its association with cold, isotopically light stream water
-  (exploratory, about 40 tests); the 38-ASV group in Figure 4 and its
-  Gemmatimonadia enrichment; a separate taxonomic figure for that group. The 38-ASV group was
-  selected by co-occurrence with molecules; only 14 of its ASVs are absent from
-  both soil and porewater, so do not call it sediment-specific.
-- Exploratory, not in a script: in a selection-adjusted check, the network's
-  largest module exceeded profile-shuffle expectation (P = 0.02 unrestricted,
-  0.04 within order). Rerunning the network with a prevalence floor of 5 found a
-  complementary, soil-shared module at the eight sites with the highest
-  soil-core share; it is seed-dependent and unscreened.
-- Network position returns no detectable effect in first detection, iCAMP,
-  microbial dispersion, porewater composition, or soil sharing. The supported
-  results are habitat contrasts on the 18 paired sites. Five mainstem sites
-  limit power; a null here does not establish equivalence.
-- Porewater uses the same square marker and blue in Figures 1, 3, and 4. Figure fixes pending: the
-  supplementary dispersion panels reuse the habitat colors for network groups;
-  Figure 3 splits the soil first detections into soil-core (5+ of 15 soils)
+- Network position shows no clear effect in first detection, microbial
+  dispersion, porewater composition, or soil sharing. In iCAMP, porewater
+  dispersal limitation is 7.5 points higher among headwater than mainstem pairs
+  (site-jackknife 95% interval 0.5 to 14.4; not in a script). It is the only one
+  of 12 group contrasts whose interval excludes zero and rests on five mainstem
+  sites, so do not build on it. The supported results are
+  habitat contrasts on the 18 paired sites. Five mainstem sites limit power; a
+  null here does not establish equivalence.
+- Porewater uses the same square marker and blue in Figures 1, 3, and 4. Figure 3
+  splits the soil first detections into soil-core (5+ of 15 soils)
   and non-core ASVs; the total soil share grows with the number of soils
   sampled (70% of sediment reads with 15 soils, about 42% with 3), while the
   sediment-porewater contrast holds in every three-soil draw.
-  Figure 1 habitat tests use the plotted weighted UniFrac (R2 0.35-0.43),
+  Figure 1 habitat tests use the plotted weighted UniFrac (R2 0.33-0.41),
   with Hellinger retained as a companion.
 
 ## Cluster continuity and authorization
@@ -194,9 +166,8 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
 Host: `niw7@lugh`. Checkout: `/mnt/home/niw7/scratch/GitHub/hja-synoptic`
 (`scratch` resolves to `/mnt/scratch/wisnoskilab`). New jobs use cluster R
 4.6.1 (`module load R/4.6.1`, the default) with dada2 1.40; user packages are
-under `~/R/x86_64-pc-linux-gnu-library/4.6`. The completed jobs and their
-launchers (iCAMP, phylogeny, the August DADA2 run, the December 8 truncation
-check) used R 4.4.0. FastTree 2.2.0 is at
+under `~/R/x86_64-pc-linux-gnu-library/4.6`. The August DADA2 run and the
+December 8 truncation check used R 4.4.0. FastTree 2.2.0 is at
 `~/scratch/shared/bioinformatics/FastTree/FastTree`; its job loads `openmpi4`.
 
 Before **every** remote action, show the exact command, host, and effect and
@@ -210,10 +181,15 @@ approved synchronization, preserve unrelated files, and never use destructive sy
 DADA2 job **473451** (commit fa17cb2, R 4.6.1; 8 CPUs, 128 GB) completed
 December 10 in 36.4 h with a peak of about 73 GB; its outputs are
 `results/dada2_2016/`. Tree job 474272 (commit 3b720ed) rebuilt the master
-tree from it in 1.7 h; the pooled iCAMP run (`run_icamp_reviewed_pool.sh`)
-must be rebuilt on that tree. The sediment-only iCAMP run was retired on
-December 11; the pooled run supplies the sediment maps. iCAMP scripts live in
-`analysis/supporting/icamp/`. Never edit a script while it is running. Create
+tree from it in 1.7 h. Pooled iCAMP job 474343 (commit 50bcc66, midpoint root;
+16 CPUs, 192 GB) completed December 12 in 24.8 h with a peak of about 122 GB;
+its outputs are `results/icamp_2016/reviewed_pool_castor/`. The sediment-only
+iCAMP run was retired on December 11.
+iCAMP scripts live in `analysis/supporting/icamp/`. Never edit a script while it is running. Create
 `logs/` before submissions. Distance caches and checkpoints from runs on the
 previous ASV catalog must not be reused: ASV IDs were renumbered, so old caches
 can match IDs while describing different sequences.
+
+The analyses the manuscript does not use (co-occurrence network, molecular
+transformations, group dispersion, distance decay) were removed on December 12.
+They are in Git history at commit a8818e9; do not restore or rerun them.

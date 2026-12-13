@@ -13,16 +13,14 @@ steps <- c(
   "01_inventory_and_crosswalk.R",
   "02_prepare_environment.R",
   "03_prepare_fticr.R",
-  "04_build_sediment_multiblock.R",
-  "05_build_soil_pool_tables.R"
+  "04_build_soil_pool_tables.R"
 )
 status <- data.frame(
   stage = c(
-    "inventory_and_crosswalk", "environment", "fticr",
-    "sediment_multiblock", "soil_pool_tables"
+    "inventory_and_crosswalk", "environment", "fticr", "soil_pool_tables"
   ),
   status = "pending",
-  prerequisite = c(rep("", 3L), rep("results/dada2_2016/session_info.txt", 2L)),
+  prerequisite = c(rep("", 3L), "results/dada2_2016/session_info.txt"),
   stringsAsFactors = FALSE
 )
 
@@ -54,6 +52,6 @@ capture.output(
   file = file.path(output_root, "audit", "session_info_runner.txt")
 )
 if (any(status$status == "waiting_for_dada2")) {
-  message("Steps 04 and 05 require completed DADA2 outputs; rerun after completion.")
+  message("Step 04 requires completed DADA2 outputs; rerun after completion.")
 }
 message("Preparation status written to: ", file.path(output_root, "preparation_status.csv"))

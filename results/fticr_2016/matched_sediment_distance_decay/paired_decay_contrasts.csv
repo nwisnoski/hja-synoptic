@@ -1,3 +1,0 @@
-role,molecular_metric,microbial_metric,predictor,mantel_r,p_value,p_bh
-primary,molecular_jaccard,microbial_hellinger,watercourse_km,-0.019951630268756616,0.7939,0.7939
-primary,molecular_jaccard,microbial_hellinger,straight_line_km,0.02604891728435968,0.7033,0.7939

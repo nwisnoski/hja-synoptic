@@ -7,6 +7,7 @@ library(dplyr)
 library(tidyr)
 library(vegan)
 library(permute)
+library(sf)
 library(ggplot2)
 library(patchwork)
 source(here("analysis", "figure_style.R"))
@@ -109,10 +110,9 @@ weighted_unifrac_path <- here("results", "diversity_2016", "tables",
 unweighted_unifrac_path <- here("results", "diversity_2016", "tables",
   "unifrac_unweighted_10k.csv")
 centerline_path <- here("data", "StreamCenterline.csv")
-soil_coordinates_path <- here("data", "derived", "soil_drainage_2016",
-  "soil_coordinate_audit.csv")
-molecular_sites_path <- here("results", "fticr_2016", "stable_group_distribution",
-  "core_site_profiles.csv")
+# The 44 sediment sites with a molecular profile.
+molecular_sites_path <- here("data", "derived", "analysis_inputs", "environment",
+  "sediment_44_environment.csv")
 icamp_samples_path <- file.path(icamp_results_dir, "matched_stream_samples.csv")
 icamp_pairs_path <- file.path(icamp_results_dir,
   "matched_within_group_pair_contrasts.csv")
@@ -649,10 +649,16 @@ geometry <- read_csv(centerline_path, skip = 1,
   group_by(segment) %>%
   filter(row_number() %% centerline_stride == 1 | row_number() == n()) %>%
   ungroup()
-soil_coordinates <- read_csv(soil_coordinates_path, show_col_types = FALSE)
+# Soil positions were recorded in degrees; the map uses UTM zone 10N (NAD83).
+# Two soils have no usable position.
+mapped_soils <- filter(metadata, habitat == "soil", !is.na(soil_latitude))
+soil_utm <- mapped_soils %>%
+  st_as_sf(coords = c("soil_longitude", "soil_latitude"), crs = 4326) %>%
+  st_transform(26910) %>%
+  st_coordinates()
 molecular_sites <- read_csv(molecular_sites_path,
   col_types = cols(site_code = col_character())) %>%
-  filter(molecular_profile_available)
+  select(site_code, site_utm_x_m, site_utm_y_m)
 sediment_site_codes <- metadata$site_code[metadata$habitat == "sediment"]
 
 stream_points <- metadata %>%
@@ -666,10 +672,16 @@ stream_points <- metadata %>%
     y = site_utm_y_m,
     molecular_pair = habitat == "sediment" & site_code %in% molecular_sites$site_code
   )
-soil_points <- soil_coordinates %>%
-  filter(sample_id %in% metadata$sample_id, spatial_included) %>%
-  transmute(sample_id, site_code, layer = "Soil microbes (13 mapped / 15)",
-    x = soil_utm_x_m, y = soil_utm_y_m, molecular_pair = FALSE)
+soil_points <- tibble(
+  sample_id = mapped_soils$sample_id,
+  site_code = mapped_soils$site_code,
+  layer = "Soil microbes (13 mapped / 15)",
+  x = soil_utm[, "X"],
+  y = soil_utm[, "Y"],
+  molecular_pair = FALSE
+)
+# The panel label above states 13 mapped soils.
+stopifnot(nrow(soil_points) == 13)
 molecular_points <- molecular_sites %>%
   transmute(sample_id = NA_character_, site_code,
     layer = "Sediment molecular profiles (44)", x = site_utm_x_m, y = site_utm_y_m,

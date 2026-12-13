@@ -1,7 +1,7 @@
 # HJA synoptic: 2016 microbial and molecular ecology
 
 Soil, hyporheic porewater, and sediment communities across the HJ Andrews
-stream network. Start with the four figures in [figures/manuscript](figures/manuscript).
+stream network. Start with the five figures in [figures/manuscript](figures/manuscript).
 
 ## Figure workflow
 
@@ -22,11 +22,10 @@ The checkout contains the prepared inputs and completed results used by these
 scripts. Script 02 uses saved UniFrac distances, reuses completed iCAMP
 assignments, and supplies the paired soil-sharing test for 04; 03 fits the
 molecular richness models, builds the stream network, tests replacement and
-richness difference along flow paths, and runs dispersion with its
-balanced-sampling sensitivity, then reads completed molecular-class results;
+richness difference along flow paths, and draws the molecular-class panels;
 04 builds the first-detection inventory, identifies soil-core ASVs from the
 soil samples, and maps their share of sediment and porewater reads.
-They do not rerun DADA2, phylogeny construction, or network null simulations.
+They do not rerun DADA2, phylogeny construction, or iCAMP.
 Each script declares its packages and analytical settings at the top.
 All figures share the text sizes, panel sizes, and exporter in
 [figure_style.R](analysis/figure_style.R), so they print at journal size.
@@ -37,43 +36,25 @@ the same 18 sites, reusing completed reviewed-pool iCAMP assignments.
 Paired soil sharing, same-site taxonomic resolution, and classification coverage
 remain supporting analyses in script 04.
 The [supporting figure guide](figures/supplement/README.md) points to the sampling
-map, individual figure panels, and the retained bulk transformation summaries.
+map and individual figure panels.
 The [methods guide](analysis/METHODS.md) defines the measurements and inference
 limits; numerical results remain in the saved tables.
-
-## Bulk molecular transformations
-
-Run [supporting 08](analysis/supporting/08_molecular_transformations.R), then
-[supporting 09](analysis/supporting/09_transformation_summary.R), using the pinned
-[Danczak reference](reference/danczak_2020/README.md). These describe the catchment
-inventory of putative chemical relationships. Start with the
-[readable assignment summary](figures/supplement/transformations/2016_transformation_assignment_summary.pdf)
-and [label-rank distribution](figures/supplement/transformations/2016_transformation_label_rank_distribution.pdf).
-Pair counts, formula checks, and site coverage are in
-`results/fticr_2016/transformations/`; they do not measure realized reaction rates.
 
 ## Where things belong
 
 - `analysis/preparation/`: sample mapping, completed sequence processing,
   microbial tables, phylogeny, and UniFrac. See its [preparation guide](analysis/preparation/README.md)
   only when inputs need rebuilding.
-- `analysis/supporting/`: molecular inputs and dispersion (01–03), network
-  inference and stability (04–07), bulk transformations (08–09), and distance
-  decay on the matched sediment sites (10, run after script 03). The `icamp/`
-  subfolder retains its separate 01–03 sequence for completed-run provenance and
-  plotting.
+- `analysis/supporting/`: the pooled iCAMP run (`icamp/`) and the supplementary
+  phylogeny (11).
 - `analysis/cluster/`: batch launchers for sequence processing, phylogeny, and iCAMP.
-- `figures/manuscript/`: the four selected figures. `figures/supplement/`:
+- `figures/manuscript/`: the five selected figures. `figures/supplement/`:
   panels and supporting analyses in named subfolders; its guide lists entry points.
 - `data/`: original inputs; `data/derived/`: constructed inputs.
   `results/`: analysis tables, saved selections, checksums, and checkpoints.
-- `archive/`: legacy files and their recovery manifest. Older workflows and
-  removed duplicate figures are also recoverable from Git history.
 
-Retired chemistry comparisons, sediment side analyses, enzyme associations, and
-transformation gradients are packaged in [the cleanup archive](archive/README.md),
-including their results and failed-run diagnostics. Raw inputs, completed
-sequence processing, the master phylogeny, and inference checkpoints are intact.
+Analyses the manuscript does not use, and the older mothur files, are in Git
+history at commit a8818e9.
 
 ## Sample set and interpretation
 
@@ -93,8 +74,4 @@ tables rather than duplicated reports.
 [The iCAMP result guide](results/icamp_2016/README.md) distinguishes the completed
 reviewed-pool run used by Figure 1 and the supplementary iCAMP figures. Reuse completed
 assignments when plotting. The reviewed-pool script can start expensive inference
-if its completed result is absent; do not rerun inference for this cleanup.
-
-Remote work requires approval of each exact action; this cleanup is local.
-Obtain approval of exact paths and message before committing; pushes require
-separate authorization.
+if its completed result is absent.

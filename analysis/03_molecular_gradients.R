@@ -1,13 +1,12 @@
 # Figure 2: downstream decline of sediment molecular richness, and the share of
 # molecular and microbial dissimilarity that comes from richness differences
-# along flow paths, on the 33 sites with both profiles. Dispersion and
-# molecular class panels of the same sites are supplementary.
+# along flow paths, on the 33 sites with both profiles. Molecular class panels
+# are supplementary.
 library(here)
 library(readr)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
-library(vegan)
 library(permute)
 library(adespatial)
 library(igraph)
@@ -16,20 +15,11 @@ source(here("analysis", "figure_style.R"))
 
 # 1. Settings ------------------------------------------------------------------
 results_dir <- here("results", "fticr_2016", "matched_sediment_dispersion")
-class_results_dir <- here("results", "fticr_2016", "river_composition")
 figures_dir <- here("figures", "supplement", "sediment_comparison")
 manuscript_dir <- here("figures", "manuscript")
 
-target_depth <- 10000
-# The equal-feature thinning (supporting/02) used 1000 draws of 391 features,
-# the fewest detected at any site.
-target_features <- 391
-n_feature_draws <- 1000
 n_permutations <- 9999
-n_balanced_draws <- 1000
 permutation_seed <- 20261015
-resampling_seed <- 20261016
-plot_seed <- 20261017
 significance_threshold <- 0.05
 
 # Network groups by stream order.
@@ -37,29 +27,6 @@ group_levels <- c("Headwater", "Intermediate", "Mainstem")
 headwater_orders <- c(1, 2)
 intermediate_orders <- c(3, 4)
 mainstem_order <- 5
-contrast_names <- c("Headwater-Intermediate", "Headwater-Mainstem",
-  "Intermediate-Mainstem")
-
-# Dispersion views. The primary views are the standard dissimilarity for each
-# data type on the complete data. Replacement removes the part of binary
-# dissimilarity that comes from richness differences. The equal-feature view is
-# kept only to show that thinning binary detections restates richness. Each
-# role is its own BH family.
-test_design <- tribble(
-  ~metric, ~role, ~label,
-  "molecular_equal_features", "thinning_diagnostic",
-  "Molecular signatures\n(equal-feature Jaccard)",
-  "microbial_hellinger", "primary", "Sediment microbes\n(Hellinger)",
-  "molecular_jaccard", "primary", "Molecular signatures\n(complete Jaccard)",
-  "microbial_jaccard", "sensitivity", "Sediment microbes\n(binary Jaccard)",
-  "molecular_replacement", "replacement", "Molecular signatures\n(Jaccard replacement)",
-  "microbial_replacement", "replacement", "Sediment microbes\n(Jaccard replacement)"
-)
-metric_labels <- as_labeller(setNames(test_design$label, test_design$metric))
-# Molecular views are compared with molecular richness, microbial views with
-# ASV richness.
-molecular_metrics <- c("molecular_equal_features", "molecular_jaccard",
-  "molecular_replacement")
 
 # Site-level models of the downstream decline. All variables are log10, so
 # slopes are scaling exponents. The joint model asks whether drainage area
@@ -76,7 +43,6 @@ model_design <- tribble(
 # Binary Jaccard dissimilarity between two sites is the sum of replacement and
 # richness difference (Podani and Schmera 2011, Legendre 2014). The richness-
 # difference share is richness difference divided by Jaccard dissimilarity.
-# Jaccard dissimilarity itself is tested in supporting/10_distance_decay.R.
 pair_components <- c("replacement", "richness_difference", "richness_share")
 # Two separations between sites: channel distance and the ratio of their
 # drainage areas. Each is tested within flow-connected and unconnected pairs.
@@ -85,13 +51,10 @@ pair_separations <- c("watercourse_km", "log10_drainage_ratio")
 distance_tolerance_m <- 0.01
 
 # Plot details. Text sizes, panel sizes, and the exporter come from
-# figure_style.R. Figure 2 uses large panels; the supplementary dispersion and
-# class panels use standard ones.
+# figure_style.R. Figure 2 uses large panels.
 plot_theme <- figure_theme + theme(legend.position = "none")
-point_alpha <- 0.5
 site_point_size <- 1.6
 pair_point_alpha <- 0.5
-group_colors <- c(Headwater = "#009E73", Intermediate = "#E69F00", Mainstem = "#0072B2")
 data_type_labels <- c(molecular = "FT-ICR features", microbial = "Microbial ASVs")
 connection_levels <- c("Flow-connected", "Not flow-connected")
 connection_colors <- c("Flow-connected" = "#000000", "Not flow-connected" = "#BBBBBB")
@@ -120,14 +83,9 @@ dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 metadata_path <- here("data", "derived", "microbial_diversity_2016", "sample_metadata.csv")
 counts_path <- here("data", "derived", "microbial_diversity_2016", "asv_counts_10k.csv")
 molecular_path <- here("data", "derived", "fticr_2016", "sediment_44_presence_absence.csv")
-network_path <- here("results", "fticr_2016", "network_dispersion",
-  "site_network_position_audit.csv")
-thinned_path <- here("results", "fticr_2016", "river_composition",
-  "mean_subsampled_jaccard.csv")
-thinning_summary_path <- here("results", "fticr_2016", "river_composition",
-  "subsampling_summary.csv")
 environment_path <- here("data", "derived", "analysis_inputs", "environment",
   "sediment_44_environment.csv")
+class_path <- here("data", "derived", "fticr_2016", "sediment_44_class_fractions.csv")
 centerline_path <- here("data", "StreamCenterline.csv")
 
 # Sediment samples retained at 10K reads.
@@ -136,7 +94,6 @@ metadata <- read_csv(metadata_path, col_types = cols(site_code = col_character()
   select(sample_id, site_code, site_stream_order, site_segment_number,
     site_utm_x_m, site_utm_y_m)
 molecular <- read_csv(molecular_path, col_types = cols(site_code = col_character()))
-network <- read_csv(network_path, col_types = cols(site_code = col_character()))
 
 # Record which sites have both profiles, and why the others are left out.
 overlap <- full_join(
@@ -168,17 +125,13 @@ site <- metadata %>%
   mutate(network_group = factor(network_group, levels = group_levels))
 stopifnot(nrow(site) == 33)
 
-# Feature counts and outlet distances from the network-position audit.
-reference <- network[match(site$site_code, network$site_code), ]
-site$detected_molecular_features <- reference$detected_primary_features
-site$basin_outlet_stream_distance_m <- reference$basin_outlet_stream_distance_m
-write_csv(site, file.path(results_dir, "matched_site_manifest.csv"))
-
-# Drainage area and sediment organic content for all 44 molecular sites.
+# Stream order, drainage area, and sediment organic content for all 44
+# molecular sites.
 environment <- read_csv(environment_path, col_types = cols(site_code = col_character())) %>%
-  select(site_code, site_drainage_area_ha, sediment_organic_content_percent)
+  select(site_code, site_stream_order, site_drainage_area_ha,
+    sediment_organic_content_percent)
 
-# 3. Community tables and distances on the matched sites -----------------------
+# 3. Community tables on the matched sites --------------------------------------
 # Microbial counts: sites as rows, ASVs present at these sites as columns.
 count_table <- read_csv(counts_path, show_col_types = FALSE)
 community <- t(as.matrix(count_table[, site$sample_id]))
@@ -192,17 +145,6 @@ pa <- as.matrix(molecular[match(site$site_code, molecular$site_code), -1])
 rownames(pa) <- site$site_code
 pa <- pa[, colSums(pa) > 0, drop = FALSE]
 
-# Equal-feature Jaccard: mean pairwise distances from the completed thinning.
-# Each site was thinned on its own, so leaving out other sites changes nothing.
-# The thinning is reused rather than rerun, so stop if it no longer matches:
-# it must have thinned every site to the fewest features detected at any site.
-thinning_summary <- read_csv(thinning_summary_path, show_col_types = FALSE)
-stopifnot(thinning_summary$target_features == min(rowSums(pa)),
-  thinning_summary$target_features == target_features)
-thinned <- read_csv(thinned_path, col_types = cols(site_code = col_character()))
-equal_features <- as.matrix(thinned[match(site$site_code, thinned$site_code), site$site_code])
-rownames(equal_features) <- site$site_code
-
 # Binary Jaccard dissimilarity divides into replacement, where each site holds
 # features the other lacks, and richness difference, where one site holds more
 # features than the other (Podani and Schmera 2011; Carvalho et al. 2012).
@@ -211,233 +153,14 @@ rownames(equal_features) <- site$site_code
 # samples rarefied to equal depth.)
 community_pa <- (community > 0) * 1
 site$detected_asvs <- as.integer(rowSums(community_pa))
+site$detected_molecular_features <- as.integer(rowSums(pa))
+write_csv(site, file.path(results_dir, "matched_site_manifest.csv"))
 partitions <- list(
   molecular = beta.div.comp(pa, coef = "J", quant = FALSE),
   microbial = beta.div.comp(community_pa, coef = "J", quant = FALSE)
 )
-molecular_replacement <- as.matrix(partitions$molecular$repl)
-microbial_replacement <- as.matrix(partitions$microbial$repl)
-dimnames(molecular_replacement) <- list(site$site_code, site$site_code)
-dimnames(microbial_replacement) <- list(site$site_code, site$site_code)
 
-# One distance matrix per dispersion view, in the order of test_design.
-distances <- list(
-  molecular_equal_features = equal_features,
-  microbial_hellinger = as.matrix(dist(decostand(community, method = "hellinger"))),
-  molecular_jaccard = as.matrix(vegdist(pa, method = "jaccard", binary = TRUE)),
-  microbial_jaccard = as.matrix(vegdist(community, method = "jaccard", binary = TRUE)),
-  molecular_replacement = molecular_replacement,
-  microbial_replacement = microbial_replacement
-)
-
-# 4. Dispersion among network groups --------------------------------------------
-# Distance of each site to its group's spatial median (PERMDISP). Non-Euclidean
-# distances get a Lingoes correction first. Every view is tested with the same
-# set of site permutations, which section 10 reuses.
-set.seed(permutation_seed)
-permutations <- shuffleSet(nrow(site), nset = n_permutations)
-dispersion_rows <- list()
-test_rows <- list()
-contrast_rows <- list()
-correction_rows <- list()
-corrected_distances <- list()
-for (i in seq_len(nrow(test_design))) {
-  metric <- test_design$metric[i]
-  role <- test_design$role[i]
-  raw <- distances[[metric]]
-  write_csv(tibble(site_code = site$site_code, as_tibble(raw, .name_repair = "minimal")),
-    file.path(results_dir, paste0(metric, "_distance_matrix.csv")))
-
-  # Lingoes correction: add a constant to every squared distance.
-  ordination <- wcmdscale(as.dist(raw), eig = TRUE, add = "lingoes")
-  correction <- ordination$ac
-  if (is.null(correction)) {
-    correction <- 0
-  }
-  corrected <- sqrt(raw^2 + 2 * correction)
-  diag(corrected) <- 0
-  corrected_distances[[metric]] <- corrected
-  correction_rows[[i]] <- tibble(
-    metric = metric,
-    lingoes_constant = correction,
-    max_distance_change = max(abs(corrected - raw))
-  )
-
-  fit <- betadisper(as.dist(corrected), site$network_group, type = "median",
-    bias.adjust = TRUE)
-  tested <- permutest(fit, permutations = permutations, pairwise = TRUE, parallel = 1)
-  means <- tapply(fit$distances, site$network_group, mean)
-  dispersion_rows[[i]] <- mutate(site, metric = metric, distance = fit$distances)
-  test_rows[[i]] <- tibble(
-    metric = metric,
-    role = role,
-    sites = nrow(site),
-    headwater_mean = means["Headwater"],
-    intermediate_mean = means["Intermediate"],
-    mainstem_mean = means["Mainstem"],
-    headwater_mainstem_ratio = means["Headwater"] / means["Mainstem"],
-    statistic = tested$tab[1, "F"],
-    p_value = tested$tab[1, "Pr(>F)"]
-  )
-  for (contrast in contrast_names) {
-    groups <- strsplit(contrast, "-")[[1]]
-    contrast_rows[[length(contrast_rows) + 1]] <- tibble(
-      metric = metric,
-      role = role,
-      contrast = contrast,
-      difference = means[groups[1]] - means[groups[2]],
-      ratio = means[groups[1]] / means[groups[2]],
-      p_value = tested$pairwise$permuted[contrast]
-    )
-  }
-}
-dispersion <- bind_rows(dispersion_rows)
-tests <- bind_rows(test_rows) %>%
-  group_by(role) %>%
-  mutate(p_bh = p.adjust(p_value, method = "BH")) %>%
-  ungroup()
-contrasts <- bind_rows(contrast_rows) %>%
-  group_by(role) %>%
-  mutate(p_bh = p.adjust(p_value, method = "BH")) %>%
-  ungroup()
-write_csv(dispersion, file.path(results_dir, "site_dispersion.csv"))
-write_csv(tests, file.path(results_dir, "three_group_tests.csv"))
-write_csv(contrasts, file.path(results_dir, "pairwise_group_contrasts.csv"))
-write_csv(bind_rows(correction_rows), file.path(results_dir, "distance_correction_audit.csv"))
-
-# 5. Dispersion on segment-balanced site sets ----------------------------------
-# Each draw takes every mainstem site (one per segment) and, from each of the
-# other two groups, the same number of segments with one site per segment. The
-# same sites are used for every view, molecular and microbial.
-mainstem_rows <- which(site$network_group == "Mainstem")
-balanced_n <- length(mainstem_rows)
-# The design assumes each mainstem site lies on its own segment.
-stopifnot(n_distinct(site$site_segment_number[mainstem_rows]) == balanced_n)
-balanced_rows <- list()
-selection_rows <- list()
-start_time <- proc.time()[["elapsed"]]
-for (run in seq_len(n_balanced_draws)) {
-  seed <- resampling_seed + run
-  set.seed(seed)
-  selected <- integer(0)
-  for (group in group_levels) {
-    candidates <- which(site$network_group == group)
-    segments <- unique(site$site_segment_number[candidates])
-    if (group == "Mainstem") {
-      selected <- c(selected, mainstem_rows)
-    } else {
-      chosen_segments <- segments[sample.int(length(segments), balanced_n)]
-      for (segment in chosen_segments) {
-        on_segment <- candidates[site$site_segment_number[candidates] == segment]
-        selected <- c(selected, on_segment[sample.int(length(on_segment), 1)])
-      }
-    }
-  }
-  labels <- site$network_group[selected]
-  selection_rows[[run]] <- site[selected, ] %>%
-    transmute(run, seed, site_code, sample_id, network_group,
-      segment = site_segment_number)
-
-  # A draw that fails is recorded with succeeded = FALSE and its error message.
-  for (metric in test_design$metric) {
-    selected_distance <- as.dist(corrected_distances[[metric]][selected, selected])
-    fit <- tryCatch(
-      betadisper(selected_distance, labels, type = "median", bias.adjust = TRUE),
-      error = function(e) e
-    )
-    means <- setNames(rep(NA_real_, length(group_levels)), group_levels)
-    if (inherits(fit, "error")) {
-      succeeded <- FALSE
-      diagnostic <- conditionMessage(fit)
-    } else {
-      means <- tapply(fit$distances, labels, mean)
-      succeeded <- all(is.finite(means)) && all(means > 0)
-      diagnostic <- ""
-    }
-    balanced_rows[[length(balanced_rows) + 1]] <- tibble(
-      run = run,
-      seed = seed,
-      metric = metric,
-      samples_per_group = balanced_n,
-      succeeded = succeeded,
-      diagnostic = diagnostic,
-      headwater_mean = means["Headwater"],
-      intermediate_mean = means["Intermediate"],
-      mainstem_mean = means["Mainstem"],
-      headwater_mainstem_ratio = means["Headwater"] / means["Mainstem"],
-      intermediate_mainstem_ratio = means["Intermediate"] / means["Mainstem"],
-      headwater_intermediate_ratio = means["Headwater"] / means["Intermediate"]
-    )
-  }
-}
-balanced_runtime_seconds <- proc.time()[["elapsed"]] - start_time
-balanced <- bind_rows(balanced_rows)
-selections <- bind_rows(selection_rows)
-write_csv(balanced, file.path(results_dir, "balanced_segment_draws.csv"))
-write_csv(selections, file.path(results_dir, "balanced_site_selection.csv"))
-balanced_summary <- balanced %>%
-  group_by(metric) %>%
-  summarize(
-    draws = n(),
-    successful_draws = sum(succeeded),
-    failed_draws = sum(!succeeded),
-    draws_with_diagnostics = sum(nchar(diagnostic) > 0),
-    median_ratio = median(headwater_mainstem_ratio[succeeded]),
-    min_ratio = min(headwater_mainstem_ratio[succeeded]),
-    max_ratio = max(headwater_mainstem_ratio[succeeded]),
-    fraction_headwater_greater_mainstem = mean(headwater_mainstem_ratio[succeeded] > 1),
-    fraction_intermediate_greater_mainstem = mean(intermediate_mainstem_ratio[succeeded] > 1),
-    fraction_headwater_greater_intermediate = mean(headwater_intermediate_ratio[succeeded] > 1),
-    .groups = "drop"
-  )
-write_csv(balanced_summary, file.path(results_dir, "balanced_segment_summary.csv"))
-
-# 6. Does each view's dispersion restate richness? ------------------------------
-# A measure suited to comparing dispersion among groups should not rank sites
-# by the number of features or ASVs detected in them. Correlations near one
-# mean that the view mostly restates richness.
-richness_rows <- list()
-for (i in seq_len(nrow(test_design))) {
-  metric <- test_design$metric[i]
-  current <- filter(dispersion, .data$metric == .env$metric)
-  if (metric %in% molecular_metrics) {
-    richness_measure <- "detected_molecular_features"
-  } else {
-    richness_measure <- "detected_asvs"
-  }
-  current$richness <- current[[richness_measure]]
-  within_group <- current %>%
-    group_by(network_group) %>%
-    summarize(rho = cor(distance, richness, method = "spearman"), .groups = "drop")
-  richness_rows[[i]] <- tibble(
-    metric = metric,
-    role = test_design$role[i],
-    richness_measure = richness_measure,
-    spearman_all_sites = cor(current$distance, current$richness, method = "spearman"),
-    spearman_headwater = within_group$rho[within_group$network_group == "Headwater"],
-    spearman_intermediate = within_group$rho[within_group$network_group == "Intermediate"],
-    spearman_mainstem = within_group$rho[within_group$network_group == "Mainstem"]
-  )
-}
-richness_dependence <- bind_rows(richness_rows)
-write_csv(richness_dependence, file.path(results_dir, "richness_dependence.csv"))
-
-richness_panel <- dispersion %>%
-  filter(metric %in% molecular_metrics) %>%
-  mutate(metric = factor(metric, levels = molecular_metrics))
-richness_plot <- ggplot(richness_panel,
-    aes(detected_molecular_features, distance, color = network_group)) +
-  geom_point(size = site_point_size, alpha = 0.7) +
-  facet_wrap(~metric, scales = "free_y", ncol = 3, labeller = metric_labels) +
-  scale_color_manual(values = group_colors) +
-  labs(x = "Detected FT-ICR features", y = "Distance to group median", color = NULL) +
-  plot_theme +
-  theme(legend.position = "bottom") +
-  fixed_panels(n_col = length(molecular_metrics))
-save_figure(richness_plot,
-  file.path(figures_dir, "2016_matched_sediment_dispersion_richness_dependence.pdf"))
-
-# 7. Model the downstream decline in molecular richness -------------------------
+# 4. Model the downstream decline in molecular richness -------------------------
 # Three simple regressions describe the chain from network position to sediment
 # organic content to detected features. The joint model then asks whether
 # drainage area still matters once organic content is known. Extracts used a
@@ -446,8 +169,8 @@ save_figure(richness_plot,
 # ASV richness at equal sequencing depth is the microbial contrast (33 only).
 site_sets <- list(
   matched_33 = select(site, site_code, detected_molecular_features, detected_asvs),
-  molecular_44 = transmute(network, site_code,
-    detected_molecular_features = detected_primary_features, detected_asvs = NA_integer_)
+  molecular_44 = tibble(site_code = molecular$site_code,
+    detected_molecular_features = rowSums(molecular[, -1]), detected_asvs = NA_integer_)
 )
 model_rows <- list()
 model_data <- list()
@@ -496,7 +219,7 @@ richness_models <- bind_rows(model_rows) %>%
   ungroup()
 write_csv(richness_models, file.path(results_dir, "molecular_richness_models.csv"))
 
-# 8. Separation of every pair of sites along the stream network ----------------
+# 5. Separation of every pair of sites along the stream network ----------------
 # Each centerline row is one point; outlet_distance is its channel distance to
 # the basin outlet. The raw header has a trailing comma but data rows have
 # seven fields, so the header is skipped and the columns named here.
@@ -564,11 +287,8 @@ for (i in seq_len(nrow(site))) {
   site$centerline_match_error_m[i] <- min(offset)
 }
 site_outlet_distance <- geometry$outlet_distance[site$centerline_node]
-# Every site lies within 1 m of the centerline, and its outlet distance agrees
-# with the network-position audit, which was computed separately.
+# A site placed on the wrong segment would lie far from the centerline.
 stopifnot(all(site$centerline_match_error_m < 1))
-stopifnot(max(abs(site_outlet_distance - site$basin_outlet_stream_distance_m)) <
-  distance_tolerance_m)
 
 # Channel distance between every pair of sites. Two sites are flow-connected
 # when water passes from one to the other, so the channel distance between
@@ -609,7 +329,7 @@ graph_checks$site_pairs <- nrow(pairs)
 graph_checks$max_site_match_error_m <- max(site$centerline_match_error_m)
 write_csv(graph_checks, file.path(results_dir, "stream_graph_checks.csv"))
 
-# 9. Divide Jaccard dissimilarity into replacement and richness difference -----
+# 6. Divide Jaccard dissimilarity into replacement and richness difference -----
 # Total beta diversity and its two shares summarize each data type over all
 # site pairs (Legendre 2014). For each pair, the richness-difference share says
 # how much of the dissimilarity between the two sites comes from one holding
@@ -649,14 +369,15 @@ partition_shares <- bind_rows(share_rows)
 write_csv(partition_shares, file.path(results_dir, "jaccard_partition_shares.csv"))
 write_csv(pairs, file.path(results_dir, "site_pair_components.csv"))
 
-# 10. Test each component against separation, within each set of pairs -------
+# 7. Test each component against separation, within each set of pairs -------
 # Water carries material between flow-connected sites, so composition may
 # change along a flow path and not between separate branches. The correlation
 # with each separation is computed within flow-connected and within
 # unconnected pairs, and the last test compares the two slopes. The null
-# permutes whole sites in the component matrix (the permutations of section
-# 4), while separations and flow connections stay in place. All tests are
-# two-sided.
+# permutes whole sites in the component matrix, while separations and flow
+# connections stay in place. All tests are two-sided.
+set.seed(permutation_seed)
+permutations <- shuffleSet(nrow(site), nset = n_permutations)
 connected <- pairs$flow_connected
 flow_rows <- list()
 for (data_type in names(partitions)) {
@@ -717,7 +438,7 @@ flow_tests <- bind_rows(flow_rows) %>%
   select(-family)
 write_csv(flow_tests, file.path(results_dir, "flow_path_component_tests.csv"))
 
-# 11. Figure 2: organic content, richness, and flow paths ----------------------
+# 8. Figure 2: organic content, richness, and flow paths ----------------------
 # Site panels: lines are drawn only for slopes whose adjusted test passes the
 # threshold. Drainage area spans three orders of magnitude and is labeled in
 # powers of ten; feature count and organic content span less than one, so
@@ -823,47 +544,20 @@ figure_2 <- wrap_plots(
   theme(legend.position = "bottom")
 save_figure(figure_2, file.path(manuscript_dir, "fig2_molecular_richness_difference.pdf"))
 
-# 12. Dispersion panels for every view (supplement) ----------------------------
-dispersion_panels <- list()
-for (metric in test_design$metric) {
-  panel <- filter(dispersion, .data$metric == .env$metric)
-  sizes <- table(panel$network_group)
-  x_labels <- paste0(group_levels, "\n(n = ", as.integer(sizes[group_levels]), ")")
-  p <- ggplot(panel, aes(network_group, distance, color = network_group)) +
-    geom_boxplot(outlier.shape = NA, width = 0.5, linewidth = 0.5) +
-    geom_point(position = position_jitter(width = 0.1, height = 0, seed = plot_seed),
-      size = figure_point_size, alpha = point_alpha) +
-    facet_wrap(~metric, labeller = metric_labels) +
-    scale_color_manual(values = group_colors) +
-    scale_x_discrete(labels = x_labels) +
-    labs(x = NULL, y = "Distance to group median") +
-    plot_theme +
-    fixed_panels()
-  dispersion_panels[[metric]] <- p
-  save_figure(p, file.path(figures_dir,
-    paste0("2016_matched_sediment_dispersion_", metric, ".pdf")))
-}
-comparison <- wrap_plots(dispersion_panels[c("molecular_jaccard", "microbial_hellinger")],
-  ncol = 2) +
-  plot_annotation(tag_levels = "A")
-save_figure(comparison,
-  file.path(figures_dir, "2016_matched_sediment_dispersion_comparison.pdf"))
-replacement_comparison <- wrap_plots(
-  dispersion_panels[c("molecular_replacement", "microbial_replacement")], ncol = 2) +
-  plot_annotation(tag_levels = "A")
-save_figure(replacement_comparison,
-  file.path(figures_dir, "2016_matched_sediment_dispersion_replacement_comparison.pdf"))
-
-# 13. Molecular class fractions on all 44 sites (supplement) --------------------
-# Each site's fraction of detected features in each compound class was saved
-# by supporting/02. Sites are ordered by network group, then drainage area.
-class_table <- read_csv(file.path(class_results_dir, "site_class_fractions.csv"),
-  col_types = cols(site_code = col_character()))
-class_reference <- network[match(class_table$site_code, network$site_code), ]
-class_site_order <- network %>%
+# 9. Molecular class fractions on all 44 sites (supplement) --------------------
+# Each site's fraction of detected features in each compound class. Sites are
+# ordered by network group, then drainage area.
+class_table <- read_csv(class_path, col_types = cols(site_code = col_character()))
+class_site_order <- environment %>%
+  mutate(network_group = case_when(
+    site_stream_order %in% headwater_orders ~ "Headwater",
+    site_stream_order %in% intermediate_orders ~ "Intermediate",
+    site_stream_order == mainstem_order ~ "Mainstem"
+  )) %>%
   mutate(network_group = factor(network_group, levels = group_levels)) %>%
   arrange(network_group, site_drainage_area_ha, site_code)
-class_table$network_group <- factor(class_reference$network_group, levels = group_levels)
+class_table$network_group <-
+  class_site_order$network_group[match(class_table$site_code, class_site_order$site_code)]
 class_table$class_label <- factor(class_table$source_class, levels = class_order,
   labels = class_labels)
 class_table$site_code <- factor(class_table$site_code, levels = class_site_order$site_code)
@@ -878,7 +572,7 @@ class_group_summary <- class_table %>%
     sd_fraction = sd(fraction_detected),
     .groups = "drop"
   )
-class_group_counts <- table(factor(network$network_group, levels = group_levels))
+class_group_counts <- table(class_site_order$network_group)
 class_group_labels <- paste0(group_levels, "\n(n = ", as.integer(class_group_counts), ")")
 names(class_group_labels) <- group_levels
 
@@ -932,15 +626,9 @@ for (view in names(site_class_views)) {
     paste0("2016_fticr_site_class_composition_", site_class_views[[view]], ".pdf")))
 }
 
-# 14. Record the settings --------------------------------------------------------
-run_settings <- tibble(n_permutations, n_balanced_draws, target_depth, target_features,
-  n_feature_draws, permutation_seed, resampling_seed, plot_seed, balanced_runtime_seconds)
-write_csv(run_settings, file.path(results_dir, "run_settings.csv"))
+# 10. Record the session ----------------------------------------------------------
 session <- trimws(capture.output(sessionInfo()), which = "right")
 writeLines(session, file.path(results_dir, "session_info.txt"))
-print(tests)
-print(balanced_summary)
-print(richness_dependence)
 print(richness_models, n = Inf)
 print(partition_shares)
 print(flow_tests, n = Inf)

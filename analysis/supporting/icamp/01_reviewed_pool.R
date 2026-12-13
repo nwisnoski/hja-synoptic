@@ -1,7 +1,8 @@
-# Regional-pool sensitivity: reviewed soil, porewater, and sediment communities.
-# A fresh pooled null model; sediment and porewater figures use only pairs
-# within their own habitat. Reopening a completed run regenerates exports and
-# figures without rerunning inference.
+# iCAMP community assembly processes for the 76 soil, porewater, and sediment
+# communities, from one null model on their pooled regional ASV pool. When the
+# completed result exists, the script only rewrites its tables and the
+# supplementary figure of the 18 sites with both stream habitats; Figure 1C-D
+# reads the same tables.
 library(ape)
 library(phangorn)
 library(iCAMP)
@@ -24,8 +25,6 @@ tree_file <- here("results", "phylogeny_2016", "asv_tree_screened_fasttree.nwk")
 output_dir <- here("results", "icamp_2016", "reviewed_pool_castor")
 pd_dir <- file.path(output_dir, "phylogenetic_distance")
 figures_dir <- here("figures", "supplement", "icamp", "reviewed_pool")
-panels_dir <- file.path(figures_dir, "panels")
-diagnostics_dir <- file.path(figures_dir, "diagnostics")
 rand_time <- 1000L
 random_seed <- 2016L
 nworker <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset = "8"))
@@ -38,13 +37,6 @@ required_icamp_version <- "1.9.1"
 # audit.
 temp_saved_file <- NULL
 group_levels <- c("Headwater", "Intermediate", "Mainstem")
-headwater_orders <- c(1, 2)
-intermediate_orders <- c(3, 4)
-mainstem_order <- 5
-n_balanced_draws <- 1000L
-segments_per_group <- 5L
-base_seed <- 20261012L
-centerline_stride <- 10L
 process_design <- tribble(
   ~process, ~code, ~label,
   "Heterogeneous.Selection", "HeS", "Heterogeneous selection",
@@ -54,13 +46,7 @@ process_design <- tribble(
   "Drift.and.Others", "DR", "Drift and other processes"
 )
 process_labels <- setNames(process_design$label, process_design$process)
-process_code_labels <- setNames(process_design$label, process_design$code)
-group_colors <- c(Headwater = "#009E73", Intermediate = "#E69F00",
-  Mainstem = "#0072B2")
-process_colors <- c(HeS = "#D55E00", HoS = "#009E73", DL = "#0072B2",
-  HD = "#CC79A7", DR = "#999999")
-# Text sizes, panel sizes, and the exporter come from figure_style.R. Maps use
-# the standard panel width so six fit in three columns.
+# Text sizes, panel sizes, and the exporter come from figure_style.R.
 plot_theme <- figure_theme
 
 # 2. Read the reviewed fixed-10K cohort and prune the master tree to it ---------
@@ -304,451 +290,16 @@ taxa_bins <- cbind(taxa_bins, taxonomy[setdiff(names(taxonomy), "asv_id")])
 write.csv(taxa_bins, file.path(output_dir, "asv_bin_taxonomy.csv"),
   row.names = FALSE, na = "")
 
-# 5. Identical habitat-specific maps and network summaries -----------------------
-# Sediment and porewater are summarized the same way, from the pairs within
-# each habitat, so the steps are written once as a function.
-plot_habitat <- function(pairwise, site, prefix, output_dir, figures_dir,
-    map_lines) {
-  panels_dir <- file.path(figures_dir, "panels")
-  diagnostics_dir <- file.path(figures_dir, "diagnostics")
-  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-  site <- site %>%
-    select(sample_id, site_code, site_stream_order, site_drainage_area_ha,
-      site_distance_to_outlet_m, site_utm_x_m, site_utm_y_m,
-      site_segment_number) %>%
-    mutate(
-      network_group = case_when(
-        site_stream_order %in% headwater_orders ~ "Headwater",
-        site_stream_order %in% intermediate_orders ~ "Intermediate",
-        site_stream_order == mainstem_order ~ "Mainstem"
-      ),
-      group_index = match(network_group, group_levels)
-    )
-  sizes <- site %>%
-    group_by(network_group) %>%
-    summarize(
-      sites = n(),
-      segments = n_distinct(site_segment_number),
-      .groups = "drop"
-    )
-
-  # 5a. Describe sites relative to other sampled stream segments.
-  # Average over sites within each partner segment, then weight partner
-  # segments equally. Excluding the focal segment prevents nearby replicates
-  # from defining a site's mapped value. These remain pairwise summaries, not
-  # local process rates.
-  first <- match(pairwise$sample1, site$sample_id)
-  second <- match(pairwise$sample2, site$sample_id)
-  pairwise <- pairwise %>%
-    mutate(
-      segment1 = site$site_segment_number[first],
-      segment2 = site$site_segment_number[second],
-      group1 = site$group_index[first],
-      group2 = site$group_index[second],
-      same_segment = segment1 == segment2,
-      segment_low = pmin(segment1, segment2),
-      segment_high = pmax(segment1, segment2),
-      group_low = pmin(group1, group2),
-      group_high = pmax(group1, group2)
-    )
-  long_pairs <- pairwise %>%
-    pivot_longer(all_of(process_design$process), names_to = "process",
-      values_to = "importance")
-  # Each pair appears once for each of its two sites.
-  incident <- bind_rows(
-    transmute(long_pairs, sample_id = sample1, partner_id = sample2,
-      partner_segment = segment2, same_segment, process, importance),
-    transmute(long_pairs, sample_id = sample2, partner_id = sample1,
-      partner_segment = segment1, same_segment, process, importance)
-  )
-  all_partner_means <- incident %>%
-    group_by(sample_id, process) %>%
-    summarize(all_partner_mean = mean(importance), .groups = "drop")
-  site_profiles <- incident %>%
-    filter(!same_segment) %>%
-    group_by(sample_id, partner_segment, process) %>%
-    summarize(segment_mean = mean(importance), partner_sites = n(),
-      .groups = "drop") %>%
-    group_by(sample_id, process) %>%
-    summarize(
-      segment_balanced_mean = mean(segment_mean),
-      partner_segments = n(),
-      partner_sites = sum(partner_sites),
-      .groups = "drop"
-    ) %>%
-    left_join(all_partner_means, by = c("sample_id", "process")) %>%
-    left_join(site, by = "sample_id")
-  write_csv(site_profiles, file.path(output_dir, "site_process_importance.csv"))
-
-  # 5b. Give distinct segment pairs equal weight in each network comparison.
-  # Within-segment pairs are retained in the audit but excluded from
-  # comparisons. Six cells distinguish within-group turnover from turnover
-  # between positions.
-  between_segments <- filter(long_pairs, !same_segment)
-  segment_pairs <- between_segments %>%
-    group_by(group_low, group_high, segment_low, segment_high, process) %>%
-    summarize(importance = mean(importance), sample_pairs = n(),
-      .groups = "drop")
-  sample_pair_means <- between_segments %>%
-    group_by(group_low, group_high, process) %>%
-    summarize(sample_pair_mean = mean(importance), .groups = "drop")
-  group_profiles <- segment_pairs %>%
-    group_by(group_low, group_high, process) %>%
-    summarize(
-      segment_balanced_mean = mean(importance),
-      segment_pairs = n(),
-      sample_pairs = sum(sample_pairs),
-      .groups = "drop"
-    ) %>%
-    left_join(sample_pair_means, by = c("group_low", "group_high", "process")) %>%
-    mutate(group1 = group_levels[group_low], group2 = group_levels[group_high])
-  write_csv(group_profiles,
-    file.path(output_dir, "network_pair_process_importance.csv"))
-  pair_audit <- pairwise %>%
-    transmute(
-      sample1,
-      sample2,
-      site1 = site$site_code[first],
-      site2 = site$site_code[second],
-      segment1,
-      segment2,
-      group1 = group_levels[group1],
-      group2 = group_levels[group2],
-      same_segment,
-      included_network_comparison = !same_segment
-    )
-  write_csv(pair_audit, file.path(output_dir, "pair_structure_audit.csv"))
-
-  # 5c. Select one site in each of five segments per group.
-  # The same 15 sites supply every process and every group comparison in a
-  # draw. This samples the completed assignments; it does not rerun the iCAMP
-  # null model.
-  draw_design <- tibble(run = seq_len(n_balanced_draws), seed = base_seed + run)
-  draw_rows <- vector("list", n_balanced_draws)
-  selection_rows <- vector("list", n_balanced_draws)
-  start_time <- proc.time()[["elapsed"]]
-  for (run in draw_design$run) {
-    set.seed(draw_design$seed[run])
-    selected <- integer(0)
-    for (group in seq_along(group_levels)) {
-      candidates <- which(site$group_index == group)
-      segments <- unique(site$site_segment_number[candidates])
-      selected_segments <- segments[sample.int(length(segments),
-        segments_per_group)]
-      for (segment in selected_segments) {
-        indices <- candidates[site$site_segment_number[candidates] == segment]
-        selected <- c(selected, indices[sample.int(length(indices), 1)])
-      }
-    }
-    selected_ids <- site$sample_id[selected]
-    selection_rows[[run]] <- site[selected, ] %>%
-      transmute(run, seed = draw_design$seed[run], sample_id, site_code,
-        network_group, segment = site_segment_number)
-    draw_rows[[run]] <- long_pairs %>%
-      filter(sample1 %in% selected_ids, sample2 %in% selected_ids) %>%
-      group_by(group_low, group_high, process) %>%
-      summarize(importance = mean(importance), sample_pairs = n(),
-        .groups = "drop") %>%
-      mutate(run, seed = draw_design$seed[run])
-    if (run == 1L) {
-      message("Representative balanced draw: ",
-        round(proc.time()[["elapsed"]] - start_time, 3), " s")
-    }
-  }
-  draws <- bind_rows(draw_rows)
-  selections <- bind_rows(selection_rows)
-  balanced_summary <- draws %>%
-    group_by(group_low, group_high, process) %>%
-    summarize(
-      draws = n(),
-      median = median(importance),
-      lower = quantile(importance, 0.025),
-      upper = quantile(importance, 0.975),
-      .groups = "drop"
-    ) %>%
-    mutate(group1 = group_levels[group_low], group2 = group_levels[group_high])
-  write_csv(draws, file.path(output_dir, "balanced_segment_draws.csv"))
-  write_csv(selections, file.path(output_dir, "balanced_site_selections.csv"))
-
-  # Keep the draw-level contrasts so the sensitivity of differences is
-  # inspectable.
-  contrasts <- tibble(group_a = c(1L, 1L, 2L), group_b = c(2L, 3L, 3L))
-  contrast_rows <- vector("list", nrow(contrasts))
-  within_draws <- filter(draws, group_low == group_high)
-  for (i in seq_len(nrow(contrasts))) {
-    a <- filter(within_draws, group_low == contrasts$group_a[i])
-    b <- filter(within_draws, group_low == contrasts$group_b[i])
-    # The two groups are subtracted row by row.
-    stopifnot(identical(a$run, b$run), identical(a$process, b$process))
-    contrast_rows[[i]] <- tibble(
-      run = a$run,
-      seed = a$seed,
-      process = a$process,
-      contrast = paste(group_levels[contrasts$group_a[i]],
-        group_levels[contrasts$group_b[i]], sep = " - "),
-      difference = a$importance - b$importance
-    )
-  }
-  write_csv(bind_rows(contrast_rows),
-    file.path(output_dir, "balanced_within_group_contrasts.csv"))
-
-  # 5d. Map segment-balanced pairwise importance at sampled locations.
-  map_panels <- fixed_equal_panels(map_lines$x, map_lines$y,
-    width = figure_panel_width)
-  size_reference <- sizes[match(group_levels, sizes$network_group), ]
-  group_labels <- paste0(group_levels, "\n", size_reference$sites, " sites\n",
-    size_reference$segments, " segments")
-  maps <- vector("list", nrow(process_design))
-  comparisons <- vector("list", nrow(process_design))
-  for (i in seq_len(nrow(process_design))) {
-    current_process <- process_design$process[i]
-    mapped <- filter(site_profiles, process == current_process)
-    map <- ggplot(map_lines, aes(x, y, group = segment)) +
-      geom_path(color = "#BBBBBB", linewidth = 0.3) +
-      geom_point(data = mapped,
-        aes(site_utm_x_m, site_utm_y_m, fill = 100 * segment_balanced_mean),
-        inherit.aes = FALSE, shape = 21, size = figure_point_size,
-        color = "black", stroke = 0.3) +
-      # Each process has its own color range to reveal spatial differences;
-      # its numerical legend remains in percentages for direct interpretation.
-      scale_fill_viridis_c(option = "C",
-        breaks = scales::breaks_pretty(n = 3),
-        labels = function(x) sprintf("%.1f", x),
-        name = "Mean pairwise importance (%)",
-        guide = guide_colorbar(barwidth = grid::unit(3, "cm"))) +
-      coord_equal() +
-      utm_km_scales +
-      facet_wrap(~process, labeller = as_labeller(process_labels)) +
-      plot_theme +
-      map_panels
-    maps[[i]] <- map
-    save_figure(map, file.path(panels_dir,
-      paste0(prefix, "_map_", process_design$code[i], ".pdf")))
-
-    # Each range is the middle 95% of balanced draws, with their median
-    # marked. Hollow diamonds show the mean over every observed segment pair.
-    panel <- balanced_summary %>%
-      filter(process == current_process, group_low == group_high) %>%
-      mutate(network_group = factor(group1, levels = group_levels))
-    full <- group_profiles %>%
-      filter(process == current_process, group_low == group_high) %>%
-      mutate(network_group = factor(group1, levels = group_levels))
-    comparison <- ggplot(panel,
-      aes(group_low - 0.06, 100 * median, color = network_group)) +
-      geom_linerange(aes(ymin = 100 * lower, ymax = 100 * upper),
-        linewidth = 0.6) +
-      geom_point(aes(shape = "Balanced draws: median"),
-        size = 1.5 * figure_point_size) +
-      geom_point(data = full,
-        aes(x = group_low + 0.06, y = 100 * segment_balanced_mean,
-          shape = "All segment pairs: mean"),
-        fill = "white", size = 1.5 * figure_point_size, stroke = 0.5) +
-      scale_color_manual(values = group_colors, guide = "none") +
-      scale_shape_manual(values = c("Balanced draws: median" = 16,
-        "All segment pairs: mean" = 23), name = NULL) +
-      scale_x_continuous(breaks = seq_along(group_levels),
-        labels = group_labels, limits = c(0.5, 3.5)) +
-      scale_y_continuous(limits = c(0, NA),
-        expand = expansion(mult = c(0.04, 0.08))) +
-      labs(x = NULL, y = "Within-group pairwise\nimportance (%)") +
-      facet_wrap(~process, labeller = as_labeller(process_labels)) +
-      plot_theme +
-      fixed_panels()
-    comparisons[[i]] <- comparison
-    save_figure(comparison, file.path(panels_dir,
-      paste0(prefix, "_network_", process_design$code[i], ".pdf")))
-  }
-
-  # The sixth map identifies the network positions used in the comparisons.
-  position_sites <- mutate(site, process = "Network position",
-    network_group = factor(network_group, levels = group_levels))
-  position_map <- ggplot(map_lines, aes(x, y, group = segment)) +
-    geom_path(color = "#BBBBBB", linewidth = 0.3) +
-    geom_point(data = position_sites,
-      aes(site_utm_x_m, site_utm_y_m, fill = network_group),
-      inherit.aes = FALSE, shape = 21, size = figure_point_size,
-      color = "black", stroke = 0.3) +
-    scale_fill_manual(values = group_colors, name = NULL) +
-    coord_equal() +
-    utm_km_scales +
-    facet_wrap(~process) +
-    plot_theme +
-    map_panels
-  save_figure(wrap_plots(c(maps, list(position_map)), ncol = 3),
-    file.path(figures_dir, paste0(prefix, "_catchment_maps.pdf")))
-  comparison_set <- wrap_plots(comparisons, ncol = 3, guides = "collect") &
-    theme(legend.position = "bottom")
-  save_figure(comparison_set,
-    file.path(diagnostics_dir, paste0(prefix, "_network_comparison.pdf")))
-
-  # A compact composition view keeps all processes on the common 0-100% scale.
-  composition <- group_profiles %>%
-    filter(group_low == group_high) %>%
-    mutate(
-      network_group = factor(group1, levels = group_levels),
-      code = factor(process_design$code[match(process, process_design$process)],
-        levels = process_design$code)
-    )
-  composition_plot <- ggplot(composition,
-    aes(network_group, 100 * segment_balanced_mean, fill = code)) +
-    geom_col(width = 0.65, color = "white", linewidth = 0.3) +
-    scale_fill_manual(values = process_colors, labels = process_code_labels,
-      name = NULL) +
-    scale_x_discrete(labels = group_labels) +
-    scale_y_continuous(breaks = seq(0, 100, 25),
-      expand = expansion(mult = c(0, 0.02))) +
-    labs(x = NULL, y = "Within-group pairwise\nimportance (%)") +
-    plot_theme +
-    guides(fill = guide_legend(ncol = 2, byrow = TRUE)) +
-    fixed_panels(figure_large_panel_width, figure_large_panel_height)
-  save_figure(composition_plot,
-    file.path(figures_dir, paste0(prefix, "_network_composition.pdf")))
-
-  # 5e. Compare within-position and between-position assignments.
-  heatmap <- group_profiles %>%
-    mutate(
-      process = factor(process, levels = process_design$process),
-      group1 = factor(group1, levels = group_levels),
-      group2 = factor(group2, levels = rev(group_levels)),
-      label = sprintf("%.1f", 100 * segment_balanced_mean)
-    )
-  pair_plot <- ggplot(heatmap,
-    aes(group1, group2, fill = 100 * segment_balanced_mean)) +
-    geom_tile(color = "white", linewidth = 0.8) +
-    geom_text(aes(label = label, color = segment_balanced_mean < 0.5),
-      size = figure_label_size) +
-    scale_color_manual(values = c("TRUE" = "white", "FALSE" = "black"),
-      guide = "none") +
-    scale_fill_viridis_c(option = "C", limits = c(0, 100),
-      breaks = c(0, 25, 50, 75, 100), name = "Mean pairwise importance (%)") +
-    facet_wrap(~process, ncol = 3, labeller = as_labeller(process_labels)) +
-    coord_equal() +
-    labs(x = NULL, y = NULL) +
-    plot_theme +
-    theme(axis.text.x = element_text(angle = 30, hjust = 1)) +
-    fixed_panels(1.6, 1.6, n_col = 3, n_row = 2)
-  save_figure(pair_plot,
-    file.path(diagnostics_dir, paste0(prefix, "_network_pair_comparison.pdf")))
-
-  # 5f. Show every within-position sample pair with equal weight.
-  # Include same-segment pairs here, marking them separately. The comparison
-  # is all within-position pairs, each using all eligible habitat sites.
-  # Individual pair rows share sites and are not independent replicates.
-  within_pairs <- long_pairs %>%
-    filter(group1 == group2) %>%
-    mutate(
-      network_group = factor(group_levels[group1], levels = group_levels),
-      pair_type = if_else(same_segment, "Same segment", "Different segments")
-    )
-  within_summary <- within_pairs %>%
-    group_by(network_group, process) %>%
-    summarize(
-      sites = n_distinct(c(sample1, sample2)),
-      sample_pairs = n(),
-      same_segment_pairs = sum(same_segment),
-      mean = mean(importance),
-      median = median(importance),
-      lower_quartile = quantile(importance, 0.25),
-      upper_quartile = quantile(importance, 0.75),
-      minimum = min(importance),
-      maximum = max(importance),
-      .groups = "drop"
-    )
-  within_sizes <- distinct(within_summary, network_group, sites, sample_pairs)
-  within_labels <- paste0(group_levels, "\n", within_sizes$sites, " sites\n",
-    within_sizes$sample_pairs, " pairs")
-  write_csv(within_summary,
-    file.path(output_dir, "all_within_group_pair_summary.csv"))
-
-  all_pair_panels <- vector("list", nrow(process_design))
-  for (i in seq_len(nrow(process_design))) {
-    current_process <- process_design$process[i]
-    panel <- filter(within_pairs, process == current_process)
-    summary <- filter(within_summary, process == current_process)
-    pair_distribution <- ggplot(panel,
-      aes(network_group, 100 * importance, color = network_group)) +
-      geom_boxplot(outlier.shape = NA, width = 0.55, linewidth = 0.4) +
-      geom_point(aes(shape = pair_type),
-        position = position_jitter(width = 0.12, height = 0, seed = base_seed),
-        alpha = 0.5, size = figure_small_point_size) +
-      geom_point(data = summary, aes(y = 100 * mean, shape = "Group mean"),
-        fill = "white", color = "black", size = 1.5 * figure_point_size,
-        stroke = 0.5) +
-      scale_color_manual(values = group_colors, guide = "none") +
-      scale_shape_manual(values = c("Different segments" = 16,
-        "Same segment" = 4, "Group mean" = 23), name = NULL) +
-      guides(shape = guide_legend(
-        override.aes = list(color = "black", alpha = 1))) +
-      scale_x_discrete(labels = within_labels) +
-      scale_y_continuous(limits = c(0, NA),
-        expand = expansion(mult = c(0.03, 0.06))) +
-      labs(x = NULL, y = "Pairwise importance (%)") +
-      facet_wrap(~process, labeller = as_labeller(process_labels)) +
-      plot_theme +
-      fixed_panels()
-    all_pair_panels[[i]] <- pair_distribution
-    save_figure(pair_distribution, file.path(panels_dir,
-      paste0(prefix, "_all_within_pairs_", process_design$code[i], ".pdf")))
-  }
-  all_pair_set <- wrap_plots(all_pair_panels, ncol = 3, guides = "collect") &
-    theme(legend.position = "bottom")
-  save_figure(all_pair_set,
-    file.path(diagnostics_dir, paste0(prefix, "_all_within_pairs.pdf")))
-
-  all_pair_composition <- within_summary %>%
-    mutate(code = factor(process_design$code[match(process, process_design$process)],
-      levels = process_design$code))
-  all_pair_composition_plot <- ggplot(all_pair_composition,
-    aes(network_group, 100 * mean, fill = code)) +
-    geom_col(width = 0.65, color = "white", linewidth = 0.3) +
-    scale_fill_manual(values = process_colors, labels = process_code_labels,
-      name = NULL) +
-    scale_x_discrete(labels = within_labels) +
-    scale_y_continuous(breaks = seq(0, 100, 25),
-      expand = expansion(mult = c(0, 0.02))) +
-    labs(x = NULL, y = "Mean within-group\npairwise importance (%)") +
-    plot_theme +
-    guides(fill = guide_legend(ncol = 2, byrow = TRUE)) +
-    fixed_panels(figure_large_panel_width, figure_large_panel_height)
-  save_figure(all_pair_composition_plot, file.path(diagnostics_dir,
-    paste0(prefix, "_all_within_pair_composition.pdf")))
-
-  invisible(list(within_summary = within_summary, site_profiles = site_profiles))
-}
-
-# 6. Draw each habitat using only its own completed pairwise assignments ----------
+# 5. Sediment and porewater on the 18 sites with both ---------------------------
+# Comparing the habitats on the same sites and the same pairs of sites keeps
+# site coverage from differing between them. Only pairs within a network group
+# are compared.
 dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
-dir.create(panels_dir, recursive = TRUE, showWarnings = FALSE)
-dir.create(diagnostics_dir, recursive = TRUE, showWarnings = FALSE)
-geometry <- read_csv(here("data", "StreamCenterline.csv"), skip = 1,
-  col_names = c("x", "y", "elevation", "outlet_distance", "upstream_area",
-    "order", "segment"),
-  col_types = cols(.default = col_double()))
-map_lines <- geometry %>%
-  group_by(segment) %>%
-  filter(row_number() %% centerline_stride == 1L | row_number() == n()) %>%
-  ungroup()
 habitat_design <- tribble(
-  ~habitat, ~label, ~filename,
-  "sediment", "Sediment", "sediment",
-  "hyporheic", "Porewater", "porewater"
+  ~habitat, ~label,
+  "sediment", "Sediment",
+  "hyporheic", "Porewater"
 )
-for (h in seq_len(nrow(habitat_design))) {
-  site <- filter(metadata, habitat == habitat_design$habitat[h])
-  habitat_pairs <- filter(pairwise,
-    sample1 %in% site$sample_id, sample2 %in% site$sample_id)
-  plot_habitat(habitat_pairs, site,
-    prefix = paste0("2016_reviewed_pool_icamp_", habitat_design$filename[h]),
-    output_dir = file.path(output_dir, "network_figures",
-      habitat_design$filename[h]),
-    figures_dir = figures_dir,
-    map_lines = map_lines)
-}
-
-# 7. Match habitat coverage by using the same 18 sites and unordered site pairs ---
-# This is a coverage sensitivity, using the pooled assignments without
-# refitting. Three intermediate sites remain, so no five-segment resampling is
-# attempted here.
 sediment_sites <- metadata$site_code[metadata$habitat == "sediment"]
 porewater_sites <- metadata$site_code[metadata$habitat == "hyporheic"]
 shared_sites <- intersect(sediment_sites, porewater_sites)
@@ -833,16 +384,13 @@ for (i in seq_len(nrow(process_design))) {
     plot_theme +
     fixed_panels()
   matched_panels[[i]] <- matched_plot
-  save_figure(matched_plot, file.path(panels_dir,
-    paste0("2016_reviewed_pool_icamp_matched_habitats_",
-      process_design$code[i], ".pdf")))
 }
 matched_set <- wrap_plots(matched_panels, ncol = 3, guides = "collect") &
   theme(legend.position = "bottom")
 save_figure(matched_set,
   file.path(figures_dir, "2016_reviewed_pool_icamp_matched_habitats.pdf"))
 
-# 8. Record the plotting environment ----------------------------------------------
+# 6. Record the plotting environment ----------------------------------------------
 writeLines(capture.output(sessionInfo()),
   file.path(output_dir, "figure_session_info.txt"))
-message("Reviewed-pool iCAMP and within-habitat figures complete: ", output_dir)
+message("iCAMP tables and figure complete: ", output_dir)

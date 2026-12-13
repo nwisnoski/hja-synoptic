@@ -16,9 +16,9 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base
 
 other attached packages:
- [1] patchwork_1.3.2   igraph_2.3.4      adespatial_0.3-30 vegan_2.7-6
- [5] permute_0.10-0    ggplot2_4.0.3     tidyr_1.3.2       dplyr_1.2.1
- [9] readr_2.2.0       here_1.0.2
+[1] patchwork_1.3.2   igraph_2.3.4      adespatial_0.3-30 permute_0.10-0
+[5] ggplot2_4.0.3     tidyr_1.3.2       dplyr_1.2.1       readr_2.2.0
+[9] here_1.0.2
 
 loaded via a namespace (and not attached):
  [1] ade4_1.7-24         tidyselect_1.2.1    farver_2.1.2
@@ -27,27 +27,28 @@ loaded via a namespace (and not attached):
 [10] lifecycle_1.0.5     sf_1.1-3            cluster_2.1.8.3
 [13] magrittr_2.0.5      compiler_4.6.1      rlang_1.3.0
 [16] progress_1.2.3      tools_4.6.1         labeling_0.4.3
-[19] prettyunits_1.2.0   bit_4.6.0           classInt_0.4-11
-[22] interp_1.1-6        sp_2.2-4            plyr_1.8.9
+[19] prettyunits_1.2.0   bit_4.6.0           interp_1.1-6
+[22] sp_2.2-4            classInt_0.4-11     plyr_1.8.9
 [25] xml2_1.6.0          RColorBrewer_1.1-3  RNeXML_2.4.11
 [28] KernSmooth_2.23-27  withr_3.0.3         purrr_1.2.2
-[31] grid_4.6.1          latticeExtra_0.6-31 e1071_1.7-17
-[34] xtable_1.8-8        scales_1.4.0        MASS_7.3-66
-[37] cli_3.6.6           crayon_1.5.3        ragg_1.5.2
-[40] generics_0.1.4      otel_0.3.0          httr_1.4.9
-[43] reshape2_1.4.5      tzdb_0.5.0          spdep_1.4-2
-[46] proxy_0.4-29        DBI_1.3.0           ape_5.8-1
-[49] stringr_1.6.0       splines_4.6.1       parallel_4.6.1
-[52] s2_1.1.13           adegraphics_1.0-22  vctrs_0.7.3
-[55] boot_1.3-32         Matrix_1.7-6        spData_2.3.5
-[58] hms_1.1.4           bit64_4.8.6         phylobase_0.8.12
-[61] seqinr_4.2-44       systemfonts_1.3.2   jpeg_0.1-11
-[64] units_1.0-1         glue_1.8.1          stringi_1.8.9
-[67] gtable_0.3.6        later_1.4.8         deldir_2.0-4
-[70] tibble_3.3.1        pillar_1.11.1       htmltools_0.5.9
-[73] R6_2.6.1            textshaping_1.0.5   wk_0.9.5
-[76] rprojroot_2.1.1     vroom_1.7.1         shiny_1.14.0
-[79] lattice_0.23-1      png_0.1-9           httpuv_1.6.17
-[82] class_7.3-24        adegenet_2.1.11     Rcpp_1.1.2
-[85] rncl_0.8.10         uuid_1.2-2          nlme_3.1-172
-[88] mgcv_1.9-5          adephylo_1.1-17     pkgconfig_2.0.3
+[31] grid_4.6.1          latticeExtra_0.6-31 xtable_1.8-8
+[34] e1071_1.7-17        scales_1.4.0        MASS_7.3-66
+[37] cli_3.6.6           vegan_2.7-6         crayon_1.5.3
+[40] ragg_1.5.2          generics_0.1.4      otel_0.3.0
+[43] httr_1.4.9          reshape2_1.4.5      tzdb_0.5.0
+[46] spdep_1.4-2         DBI_1.3.0           ape_5.8-1
+[49] proxy_0.4-29        stringr_1.6.0       splines_4.6.1
+[52] parallel_4.6.1      s2_1.1.13           adegraphics_1.0-22
+[55] vctrs_0.7.3         boot_1.3-32         Matrix_1.7-6
+[58] spData_2.3.5        hms_1.1.4           bit64_4.8.6
+[61] phylobase_0.8.12    seqinr_4.2-44       systemfonts_1.3.2
+[64] jpeg_0.1-11         units_1.0-1         glue_1.8.1
+[67] stringi_1.8.9       gtable_0.3.6        later_1.4.8
+[70] deldir_2.0-4        tibble_3.3.1        pillar_1.11.1
+[73] htmltools_0.5.9     R6_2.6.1            textshaping_1.0.5
+[76] wk_0.9.5            rprojroot_2.1.1     vroom_1.7.1
+[79] shiny_1.14.0        lattice_0.23-1      png_0.1-9
+[82] httpuv_1.6.17       class_7.3-24        adegenet_2.1.11
+[85] Rcpp_1.1.2          rncl_0.8.10         uuid_1.2-2
+[88] nlme_3.1-172        mgcv_1.9-5          adephylo_1.1-17
+[91] pkgconfig_2.0.3

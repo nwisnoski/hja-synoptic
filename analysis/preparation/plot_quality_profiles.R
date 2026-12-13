@@ -2,7 +2,6 @@
 # the truncation lengths in config/dada2_run_config.csv. For each sequencing
 # run this draws profiles of individual libraries spaced through the run and an
 # aggregate profile over every library, and tabulates quality by cycle.
-# check_truncation.R tests read retention at candidate truncation lengths.
 library(here)
 library(dada2)
 library(ggplot2)

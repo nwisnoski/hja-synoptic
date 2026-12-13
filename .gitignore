@@ -59,7 +59,6 @@ logs/*.err
 # Keep taxonomy references local; retain the directory documentation.
 reference/*
 !reference/README.md
-!reference/danczak_2020/
 
 # Reproducible exploratory figures retained locally; selected figures are tracked.
 /figures/supplement/molecular/2016_fticr_h_c_drainage.pdf
@@ -84,6 +83,8 @@ reference/*
 /results/icamp_2016/reviewed_pool_castor/phylogenetic_distance/
 /results/icamp_2016/reviewed_pool_castor/pilot/
 /results/icamp_2016/reviewed_pool_castor/*.iCAMP.TempSave.*.rda
+# Copy of icamp_result.rds written by the iCAMP package.
+/results/icamp_2016/reviewed_pool_castor/hja2016_reviewed_pool.iCAMP.Confidence.detail.rda
 
 # Solute tracer breakthrough curves from HydroShare (Ward et al. 2019 HESS and
 # ESSD); kept locally, redownloadable from the manifest beside them.
