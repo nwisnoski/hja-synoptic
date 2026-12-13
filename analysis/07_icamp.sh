@@ -2,10 +2,9 @@
 
 # Run the reviewed 2016 regional-pool iCAMP analysis on the Slurm cluster.
 # Submit from the repository root with:
-#   sbatch analysis/cluster/run_icamp_reviewed_pool.sh
+#   sbatch analysis/07_icamp.sh
 
-# Runtime is unknown. Sediment-only benchmark: 6:16:45 on 16 CPUs.
-# The pooled run has more ASVs and pairs; this is a walltime limit, not an estimate.
+# The December 2026 run took 24.8 hours on 16 CPUs, with a peak of about 122 GB.
 #SBATCH --time=7-00:00:00
 #SBATCH --partition=normal
 #SBATCH --nodes=1
@@ -26,7 +25,7 @@ cd "${HJA_PROJECT_ROOT}"
 mkdir -p logs "${HJA_OUTPUT_DIR}"
 
 required_inputs=(
-  "analysis/supporting/icamp/01_reviewed_pool.R"
+  "analysis/07_icamp.R"
   "data/derived/microbial_diversity_2016/asv_counts_10k.csv"
   "data/derived/microbial_diversity_2016/asv_metadata_screened.csv"
   "data/derived/soil_porewater_sediment_2016/sample_metadata.csv"
@@ -48,7 +47,7 @@ module load R/4.6.1
 
 Rscript --vanilla -e '
 required <- c("ape", "phangorn", "iCAMP", "bigmemory", "vegan", "castor", "here",
-  "readr", "dplyr", "tidyr", "ggplot2", "patchwork")
+  "readr", "dplyr")
 missing <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) stop("Missing R packages: ", paste(missing, collapse = ", "))
 stopifnot(as.character(packageVersion("iCAMP")) == "1.9.1")
@@ -65,7 +64,7 @@ stopifnot(as.character(packageVersion("iCAMP")) == "1.9.1")
 } > "logs/hja2016_icamp_reviewed_pool-${SLURM_JOB_ID}.environment.txt" 2>&1
 
 echo "[$(date --iso-8601=seconds)] Starting reviewed-pool iCAMP analysis."
-Rscript --vanilla analysis/supporting/icamp/01_reviewed_pool.R
+Rscript --vanilla analysis/07_icamp.R
 echo "end_time=$(date --iso-8601=seconds)" \
   >> "logs/hja2016_icamp_reviewed_pool-${SLURM_JOB_ID}.environment.txt"
 echo "[$(date --iso-8601=seconds)] Reviewed-pool iCAMP analysis complete."

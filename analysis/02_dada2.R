@@ -2,10 +2,12 @@
 # SILVA taxonomy. Each sequencing run (one per plate) is filtered, learns its
 # own error model, and is denoised on its own, because error rates differ
 # between runs. The runs' sequence tables are then merged before chimeras are
-# removed, so a chimera is judged against parents from both runs. Runs on the
-# cluster through analysis/cluster/run_dada2.sh.
+# removed, so a chimera is judged against parents from both runs. The script also
+# draws read quality profiles and summarizes how many reads each step keeps.
+# Runs on the cluster through 02_dada2.sh.
 library(here)
 library(dada2)
+library(ggplot2)
 
 # 1. Settings ------------------------------------------------------------------
 test_run <- FALSE
@@ -15,6 +17,14 @@ genus_reference <- here("reference", "silva_nr99_v138.2_toGenus_trainset.fa.gz")
 species_reference <- here("reference", "silva_v138.2_assignSpecies.fa.gz")
 output_dir <- here("results", "dada2_2016")
 seed <- 2016
+
+# Libraries drawn individually in the quality profiles of each run, spaced
+# through the run in sample-ID order.
+profiles_per_run <- 12
+# Libraries that keep less than this share of their input reads are flagged for
+# review. The flag is not an exclusion rule; 04_microbial_tables.R applies the
+# 10,000-read threshold.
+min_final_retention <- 0.20
 
 # The worker count describes the machine, not the analysis.
 cores <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "8"))
@@ -53,10 +63,92 @@ workflow_versions <- data.frame(
 )
 write.csv(workflow_versions, file.path(output_dir, "workflow_versions.csv"), row.names = FALSE)
 
+# 3. Quality profiles -----------------------------------------------------------
+# The evidence for the truncation lengths in config/dada2_run_config.csv: the
+# profiles of individual libraries, then one profile over every library in the
+# run, with quality tabulated by cycle.
+selected_libraries <- list()
+for (run_id in run_ids) {
+  in_run <- manifest[manifest$run_id == run_id, ]
+  picks <- unique(round(seq(1, nrow(in_run), length.out = profiles_per_run)))
+  selected <- in_run[picks, ]
+
+  run_dir <- file.path(output_dir, "runs", run_id)
+  dir.create(run_dir, recursive = TRUE, showWarnings = FALSE)
+  pdf(file.path(run_dir, "quality_profiles_input.pdf"), width = 9, height = 6)
+  for (i in seq_len(nrow(selected))) {
+    forward_plot <- plotQualityProfile(here(selected$forward_path[i])) +
+      ggtitle(paste(selected$sample_id[i], "forward"))
+    reverse_plot <- plotQualityProfile(here(selected$reverse_path[i])) +
+      ggtitle(paste(selected$sample_id[i], "reverse"))
+    print(forward_plot)
+    print(reverse_plot)
+  }
+  dev.off()
+
+  selected_libraries[[run_id]] <- data.frame(
+    run_id = run_id,
+    sample_id = selected$sample_id,
+    forward_path = selected$forward_path,
+    reverse_path = selected$reverse_path,
+    stringsAsFactors = FALSE
+  )
+}
+selected_libraries <- do.call(rbind, selected_libraries)
+write.csv(selected_libraries, file.path(output_dir, "quality_profile_samples.csv"),
+  row.names = FALSE)
+
+# plotQualityProfile(aggregate = TRUE) sums base counts by cycle and quality
+# score across files; the mean and quartiles at each cycle come from those
+# counts.
+score_quantile <- function(score, count, q) {
+  ordered <- order(score)
+  cumulative_share <- cumsum(count[ordered]) / sum(count)
+  score[ordered][which(cumulative_share >= q)[1]]
+}
+
+quality_by_cycle <- list()
+for (run_id in run_ids) {
+  in_run <- manifest[manifest$run_id == run_id, ]
+  run_dir <- file.path(output_dir, "runs", run_id)
+  pdf(file.path(run_dir, "quality_profiles_aggregate.pdf"), width = 9, height = 6)
+  for (direction in c("forward", "reverse")) {
+    if (direction == "forward") {
+      files <- here(in_run$forward_path)
+    } else {
+      files <- here(in_run$reverse_path)
+    }
+    profile <- plotQualityProfile(files, aggregate = TRUE) +
+      ggtitle(paste(run_id, direction, "aggregate"))
+    print(profile)
+
+    counts <- profile$data
+    for (cycle in sort(unique(counts$Cycle))) {
+      at_cycle <- counts[counts$Cycle == cycle, ]
+      quality_by_cycle[[length(quality_by_cycle) + 1]] <- data.frame(
+        run_id = run_id,
+        direction = direction,
+        libraries = length(files),
+        cycle = cycle,
+        bases = sum(at_cycle$Count),
+        mean_quality = weighted.mean(at_cycle$Score, at_cycle$Count),
+        q25_quality = score_quantile(at_cycle$Score, at_cycle$Count, 0.25),
+        median_quality = score_quantile(at_cycle$Score, at_cycle$Count, 0.50),
+        q75_quality = score_quantile(at_cycle$Score, at_cycle$Count, 0.75),
+        share_below_q20 = sum(at_cycle$Count[at_cycle$Score < 20]) / sum(at_cycle$Count),
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+  dev.off()
+}
+quality_by_cycle <- do.call(rbind, quality_by_cycle)
+write.csv(quality_by_cycle, file.path(output_dir, "quality_by_cycle.csv"),
+  row.names = FALSE)
+
+# 4. Denoise each run -----------------------------------------------------------
 # Error learning draws libraries in random order, so the seed fixes the result.
 set.seed(seed)
-
-# 3. Denoise each run -----------------------------------------------------------
 run_tables <- list()
 run_tracking <- list()
 for (run_id in run_ids) {
@@ -150,7 +242,7 @@ for (run_id in run_ids) {
   run_tracking[[run_id]] <- tracking
 }
 
-# 4. Merge runs and remove chimeras ---------------------------------------------
+# 5. Merge runs and remove chimeras ---------------------------------------------
 # Identical sequences from the two runs are the same ASV; a chimera is a
 # sequence better explained as a join of two more abundant parents.
 sequence_table <- mergeSequenceTables(tables = run_tables, tryRC = FALSE)
@@ -170,7 +262,7 @@ stopifnot(setequal(rownames(nonchimeric), tracking$sample_id))
 tracking <- tracking[order(tracking$sample_id), ]
 write.csv(tracking, file.path(output_dir, "read_tracking.csv"), row.names = FALSE)
 
-# 5. Name ASVs and save the tables ----------------------------------------------
+# 6. Name ASVs and save the tables ----------------------------------------------
 # ASVs are numbered from most to least abundant, with ties broken by sequence.
 abundance <- colSums(nonchimeric)
 asv_order <- order(-abundance, colnames(nonchimeric))
@@ -193,7 +285,7 @@ asv_sequences <- data.frame(
 write.csv(asv_sequences, file.path(output_dir, "asv_sequences.csv"), row.names = FALSE)
 writeLines(paste0(">", asv_ids, "\n", sequences), file.path(output_dir, "asv_sequences.fasta"))
 
-# 6. Assign taxonomy ------------------------------------------------------------
+# 7. Assign taxonomy ------------------------------------------------------------
 # Genus level with the naive Bayesian classifier, then species by exact match.
 taxonomy <- assignTaxonomy(sequences, genus_reference, multithread = cores, tryRC = TRUE)
 taxonomy <- addSpecies(taxonomy, species_reference, allowMultiple = TRUE)
@@ -203,8 +295,53 @@ saveRDS(taxonomy, file.path(output_dir, "asv_taxonomy.rds"))
 asv_taxonomy <- data.frame(asv_id = asv_ids, taxonomy, row.names = NULL)
 write.csv(asv_taxonomy, file.path(output_dir, "asv_taxonomy.csv"), row.names = FALSE, na = "")
 
-# 7. Sample metadata with read tracking -----------------------------------------
+# 8. Sample metadata with read tracking -----------------------------------------
 sample_tracking <- merge(manifest, tracking, by = c("sample_id", "run_id"), all.x = TRUE)
 write.csv(sample_tracking, file.path(output_dir, "sample_metadata_and_read_tracking.csv"),
   row.names = FALSE, na = "")
+
+# 9. Read retention and ASV lengths ---------------------------------------------
+qc_dir <- file.path(output_dir, "qc")
+tracking$filter_retention <- tracking$filtered / tracking$input
+tracking$merge_retention <- tracking$merged / tracking$filtered
+tracking$final_retention <- tracking$nonchim / tracking$input
+tracking$qc_flag <- "OK"
+tracking$qc_flag[tracking$final_retention < min_final_retention] <- "LOW_FINAL_RETENTION"
+tracking$qc_flag[tracking$nonchim == 0] <- "NO_NONCHIMERIC_READS"
+
+# The same summary for each run.
+run_summary <- list()
+for (run_id in sort(unique(tracking$run_id))) {
+  in_run <- tracking[tracking$run_id == run_id, ]
+  run_summary[[run_id]] <- data.frame(
+    run_id = run_id,
+    samples = nrow(in_run),
+    input_reads = sum(in_run$input),
+    filtered_reads = sum(in_run$filtered),
+    merged_reads = sum(in_run$merged),
+    nonchim_reads = sum(in_run$nonchim),
+    median_filter_retention = median(in_run$filter_retention),
+    median_merge_retention = median(in_run$merge_retention),
+    median_final_retention = median(in_run$final_retention),
+    flagged_samples = sum(in_run$qc_flag != "OK")
+  )
+}
+run_summary <- do.call(rbind, run_summary)
+print(run_summary, row.names = FALSE)
+
+# The merged V4 amplicon is about 253 bp; other lengths are worth a look.
+length_summary <- data.frame(
+  sequence_length = sort(unique(asv_sequences$sequence_length))
+)
+for (i in seq_len(nrow(length_summary))) {
+  of_length <- asv_sequences$sequence_length == length_summary$sequence_length[i]
+  length_summary$asv_count[i] <- sum(of_length)
+  length_summary$total_abundance[i] <- sum(asv_sequences$total_abundance[of_length])
+}
+
+dir.create(qc_dir, showWarnings = FALSE)
+write.csv(run_summary, file.path(qc_dir, "run_qc_summary.csv"), row.names = FALSE)
+write.csv(tracking[order(tracking$qc_flag, tracking$sample_id), ],
+  file.path(qc_dir, "sample_qc_flags.csv"), row.names = FALSE)
+write.csv(length_summary, file.path(qc_dir, "asv_length_summary.csv"), row.names = FALSE)
 writeLines(capture.output(sessionInfo()), file.path(output_dir, "session_info.txt"))

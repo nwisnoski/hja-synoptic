@@ -45,11 +45,10 @@ results/dada2_2016/**/.DS_Store
 # Test runs of 02_dada2.R.
 results/dada2_2016_test/
 
-# Large analysis matrices are rebuilt by analysis/preparation/environment/.
+# The table of all 33,741 FT-ICR features, and matrices from earlier versions, are
+# rebuilt from the workbook by 03_site_and_molecular_inputs.R.
 data/derived/analysis_inputs/**/*.rds
 data/derived/analysis_inputs/**/*.csv.gz
-
-# Machine-specific session snapshots are regenerated when workflows run.
 data/derived/analysis_inputs/audit/session_info_*.txt
 
 # Slurm logs.

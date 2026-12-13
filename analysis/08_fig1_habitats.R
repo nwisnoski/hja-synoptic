@@ -1,6 +1,6 @@
 # Figure 1: habitat diversity, composition, and matched-habitat iCAMP process
 # importance, with supplementary tests and the sampling map.
-# Run 01_prepare_cohort.R first.
+# Run 04_microbial_tables.R and 06_unifrac.R first; iCAMP results are saved.
 library(here)
 library(readr)
 library(dplyr)
@@ -16,6 +16,7 @@ source(here("analysis", "figure_style.R"))
 data_dir <- here("data", "derived", "soil_porewater_sediment_2016")
 results_dir <- here("results", "diversity_2016", "soil_porewater_sediment")
 figures_dir <- here("figures", "supplement", "habitat_diversity")
+icamp_figures_dir <- here("figures", "supplement", "icamp", "reviewed_pool")
 manuscript_dir <- here("figures", "manuscript")
 icamp_results_dir <- here("results", "icamp_2016", "reviewed_pool_castor")
 figure_prefix <- "2016_soil_porewater_sediment_"
@@ -47,8 +48,16 @@ plot_theme <- figure_theme
 point_alpha <- 0.5
 centerline_stride <- 10L
 
-# iCAMP panels (Figure 1 C-D).
+# iCAMP processes. Figure 1 C-D shows dispersal limitation and homogeneous
+# selection; a supplementary figure shows all five.
 icamp_habitats <- c("sediment", "hyporheic")
+process_labels <- c(
+  Heterogeneous.Selection = "Heterogeneous selection",
+  Homogeneous.Selection = "Homogeneous selection",
+  Dispersal.Limitation = "Dispersal limitation",
+  Homogenizing.Dispersal = "Homogenizing dispersal",
+  Drift.and.Others = "Drift and other processes"
+)
 icamp_processes <- tribble(
   ~panel, ~process, ~label,
   "icamp_dispersal_limitation", "Dispersal.Limitation", "Dispersal limitation",
@@ -99,6 +108,7 @@ environment_design$seed <- base_seed + 300L + seq_len(nrow(environment_design))
 
 # 2. Read the cohort and the saved distances -----------------------------------
 dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(icamp_figures_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(manuscript_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -113,10 +123,7 @@ centerline_path <- here("data", "StreamCenterline.csv")
 # The 44 sediment sites with a molecular profile.
 molecular_sites_path <- here("data", "derived", "analysis_inputs", "environment",
   "sediment_44_environment.csv")
-icamp_samples_path <- file.path(icamp_results_dir, "matched_stream_samples.csv")
-icamp_pairs_path <- file.path(icamp_results_dir,
-  "matched_within_group_pair_contrasts.csv")
-icamp_summary_path <- file.path(icamp_results_dir, "matched_within_group_summary.csv")
+icamp_pairwise_path <- file.path(icamp_results_dir, "pairwise_process_importance.csv")
 icamp_checks_path <- file.path(icamp_results_dir, "input_checksums.csv")
 
 # Samples are rows and ASVs are columns.
@@ -135,8 +142,7 @@ metadata$network_group <- factor(metadata$network_group, levels = group_levels)
 hellinger <- decostand(counts, method = "hellinger")
 hellinger_matrix <- as.matrix(dist(hellinger))
 
-# UniFrac distances were computed on the original 100-sample table (see
-# preparation/06_unifrac.R); the 76 cohort samples are taken from them.
+# UniFrac distances come from 06_unifrac.R.
 read_distance_matrix <- function(path) {
   saved <- read_csv(path, show_col_types = FALSE)
   distance <- as.matrix(saved[, -1])
@@ -581,30 +587,61 @@ write_csv(environment_tests, file.path(results_dir, "porewater_environment_tests
 write_csv(bind_rows(environment_audit),
   file.path(results_dir, "porewater_environment_inclusion.csv"))
 
-# 7. Read the completed iCAMP results for the 18 paired sites -----------------
-# iCAMP was run once on the reviewed regional pool (supporting/icamp/). For
-# each network group, both habitats contribute the same unordered site pairs,
-# so sediment and porewater are compared on identical pairs. Pairs share
-# sites, so group means are descriptive and are not tested.
-icamp_samples <- read_csv(icamp_samples_path, col_types = cols(site_code = col_character()))
-icamp_pairs <- read_csv(icamp_pairs_path,
-  col_types = cols(site_low = col_character(), site_high = col_character()))
-icamp_summary <- read_csv(icamp_summary_path, show_col_types = FALSE)
-icamp_summary <- arrange(icamp_summary, network_group, process)
+# 7. iCAMP process importance on the 18 paired sites ---------------------------
+# iCAMP was run once on all 76 samples (07_icamp.R) and gives the importance of
+# each process for every pair of samples. Comparing the habitats on the same
+# sites and the same pairs of sites keeps site coverage from differing between
+# them; only pairs within a network group are compared. Pairs share sites, so
+# group means are descriptive and are not tested.
 
 # iCAMP is too slow to rerun with each figure, so stop if the counts, taxonomy,
 # or tree has changed since the completed run. The sample table's labels may
-# change; iCAMP used only its sample IDs, which supporting/icamp/ checks.
+# change; iCAMP used only its sample IDs, which 07_icamp.R checks.
 icamp_checks <- read_csv(icamp_checks_path, show_col_types = FALSE) %>%
   filter(basename(input) != "sample_metadata.csv")
 stopifnot(all(unname(tools::md5sum(here(icamp_checks$input))) == icamp_checks$md5))
 
+icamp_pairwise <- read_csv(icamp_pairwise_path, show_col_types = FALSE)
+icamp_rows <- list()
+for (current_habitat in icamp_habitats) {
+  site <- filter(metadata, habitat == current_habitat, site_code %in% pairs$site_code)
+  habitat_pairs <- filter(icamp_pairwise,
+    sample1 %in% site$sample_id, sample2 %in% site$sample_id)
+  first <- match(habitat_pairs$sample1, site$sample_id)
+  second <- match(habitat_pairs$sample2, site$sample_id)
+  icamp_rows[[current_habitat]] <- habitat_pairs %>%
+    mutate(
+      habitat = habitat_labels[[current_habitat]],
+      site_low = pmin(site$site_code[first], site$site_code[second]),
+      site_high = pmax(site$site_code[first], site$site_code[second]),
+      network_group = site$network_group[first],
+      same_group = site$network_group[first] == site$network_group[second]
+    ) %>%
+    filter(same_group) %>%
+    pivot_longer(all_of(names(process_labels)), names_to = "process",
+      values_to = "importance") %>%
+    select(site_low, site_high, network_group, habitat, process, importance)
+}
+icamp_pairs <- bind_rows(icamp_rows) %>%
+  pivot_wider(names_from = habitat, values_from = importance) %>%
+  mutate(porewater_minus_sediment = Porewater - Sediment)
+# The supplementary figure's labels state 11 and 7 sites (55 and 21 pairs); a
+# pair missing from one habitat would leave an NA in the contrast.
+stopifnot(nrow(icamp_pairs) == (55 + 21) * length(process_labels), !anyNA(icamp_pairs))
+icamp_summary <- icamp_pairs %>%
+  group_by(network_group, process) %>%
+  summarize(
+    pairs = n(),
+    sediment_mean = mean(Sediment),
+    porewater_mean = mean(Porewater),
+    mean_difference = mean(porewater_minus_sediment),
+    .groups = "drop"
+  )
+write_csv(icamp_pairs, file.path(icamp_results_dir, "matched_within_group_pair_contrasts.csv"))
+write_csv(icamp_summary, file.path(icamp_results_dir, "matched_within_group_summary.csv"))
+
 # Number of paired sites in each network group, for the axis labels.
-icamp_group_sizes <- icamp_samples %>%
-  distinct(site_code, network_group) %>%
-  count(network_group, name = "sites") %>%
-  mutate(network_group = factor(network_group, levels = group_levels)) %>%
-  arrange(network_group)
+icamp_group_sizes <- count(pairs, network_group, name = "sites")
 
 # Group means for the plotted processes, one row per habitat. The x position
 # is the network group's number (1 or 2).
@@ -615,7 +652,6 @@ icamp_plot_data <- icamp_summary %>%
   mutate(
     habitat = if_else(habitat == "sediment_mean", "sediment", "hyporheic"),
     habitat = factor(habitat, levels = icamp_habitats),
-    network_group = factor(network_group, levels = group_levels),
     plot_x = as.integer(network_group)
   )
 
@@ -623,7 +659,6 @@ icamp_plot_data <- icamp_summary %>%
 # horizontal offset, shared by both habitats and both processes.
 icamp_pair_positions <- icamp_pairs %>%
   distinct(site_low, site_high, network_group) %>%
-  mutate(network_group = factor(network_group, levels = group_levels)) %>%
   arrange(network_group, site_low, site_high)
 set.seed(icamp_point_seed)
 icamp_pair_positions$plot_x <- as.integer(icamp_pair_positions$network_group) +
@@ -631,7 +666,6 @@ icamp_pair_positions$plot_x <- as.integer(icamp_pair_positions$network_group) +
 icamp_pair_points <- icamp_pairs %>%
   filter(process %in% icamp_processes$process) %>%
   select(site_low, site_high, network_group, process, Sediment, Porewater) %>%
-  mutate(network_group = factor(network_group, levels = group_levels)) %>%
   left_join(icamp_pair_positions, by = c("site_low", "site_high", "network_group")) %>%
   pivot_longer(c(Sediment, Porewater), names_to = "habitat", values_to = "importance") %>%
   mutate(
@@ -886,6 +920,38 @@ for (i in seq_len(nrow(icamp_processes))) {
     fixed_panels(figure_large_panel_width, figure_large_panel_height)
   save_figure(plots[[panel_name]], file.path(figures_dir, paste0("2016_", panel_name, ".pdf")))
 }
+
+# All five processes on the same sites (supplement). Habitat colors and markers
+# match Figure 1.
+matched_plot_data <- icamp_summary %>%
+  pivot_longer(c(sediment_mean, porewater_mean), names_to = "habitat",
+    values_to = "importance") %>%
+  mutate(habitat = if_else(habitat == "sediment_mean", "Sediment", "Porewater"))
+matched_group_labels <- c(Headwater = "Headwater\n11 sites\n55 pairs",
+  Downstream = "Downstream\n7 sites\n21 pairs")
+matched_panels <- list()
+for (i in seq_along(process_labels)) {
+  panel <- filter(matched_plot_data, process == names(process_labels)[i])
+  matched_plot <- ggplot(panel,
+    aes(network_group, 100 * importance, color = habitat, group = habitat)) +
+    geom_line(linewidth = 0.6) +
+    geom_point(aes(shape = habitat), size = 1.5 * figure_point_size) +
+    scale_color_manual(values = c(Sediment = habitat_colors[["sediment"]], Porewater = habitat_colors[["hyporheic"]]),
+      name = NULL) +
+    scale_shape_manual(values = c(Sediment = 16, Porewater = 15), name = NULL) +
+    scale_x_discrete(labels = matched_group_labels) +
+    scale_y_continuous(limits = c(0, NA),
+      expand = expansion(mult = c(0.03, 0.06))) +
+    facet_wrap(~process, labeller = as_labeller(process_labels)) +
+    labs(x = NULL, y = "Mean within-group\npairwise importance (%)") +
+    plot_theme +
+    fixed_panels()
+  matched_panels[[i]] <- matched_plot
+}
+matched_set <- wrap_plots(matched_panels, ncol = 3, guides = "collect") &
+  theme(legend.position = "bottom")
+save_figure(matched_set,
+  file.path(icamp_figures_dir, "2016_reviewed_pool_icamp_matched_habitats.pdf"))
 
 # Figure 1: diversity and composition on the top row, iCAMP processes below.
 # The diversity panel takes the ordination's height so the two align. The

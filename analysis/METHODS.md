@@ -23,7 +23,7 @@ distinct from nondetections. Thirteen soils have resolved locations; soil 04
 lacks GPS and `hja2016_200` has unresolved identity. All 15 enter regional sharing.
 
 Stream sites form two network groups: headwater (stream orders 1–2) and
-downstream (orders 3–5). `01_prepare_cohort.R` assigns them, and every script
+downstream (orders 3–5). `04_microbial_tables.R` assigns them, and every script
 reads its table. The split was chosen for balance: 19 and 15 sediment samples, 14
 and 13 porewater samples, 11 and seven paired sites, and 24 and 20 molecular
 profiles. Where the line falls matters for one quantity, porewater dispersal
@@ -84,7 +84,7 @@ Euclidean distance between square-root relative-abundance profiles, with range
 0 to sqrt(2) ([Legendre and Gallagher, 2001](https://doi.org/10.1007/s004420100716)). The 18-site
 sediment–porewater test conditions on site and exchanges habitat labels only within site.
 
-Script 02 also retains porewater environmental Mantel checks, which exchange
+Script 08 also retains porewater environmental Mantel checks, which exchange
 whole site labels and use separate eight-test BH families for unrestricted and
 within-order permutations.
 
@@ -176,7 +176,7 @@ and porewater at each of the 18 paired sites. Sharing is the percentage of reads
 detected in any of the 15 soils. Its two-sided test exchanges habitat labels
 within sites and tests the mean paired difference. This plot tests the habitat
 contrast underlying the soil component of Figure 3; it is not independent
-corroboration of that inventory. Script 02 retains 1,000 three-soil draws with
+corroboration of that inventory. Script 08 retains 1,000 three-soil draws with
 receiving communities fixed, plus drainage regressions on stream-segment means
 with a four-test BH correction; fitted lines require adjusted P <= 0.05.
 
@@ -199,14 +199,14 @@ complete genus lineages at every rank, renormalizing each sample.
 Tests permute intact porewater profiles among sediment sites, globally and
 within exact stream order, using the same 9,999 permutations at every rank and
 in both read scopes. Each scope and null has its own six-rank BH family.
-The ASV-level Hellinger, UniFrac, and read-sharing comparison in script 02 has
+The ASV-level Hellinger, UniFrac, and read-sharing comparison in script 08 has
 four metrics corrected separately per null. No detectable enhancement of
 same-site resemblance does not establish equivalence, temporal transience,
 or sediment retention of a local signal.
 
 ## Supporting figure: phylogenetic overview
 
-`supporting/11_asv_tree.R` draws the master tree pruned to the 33,602 ASVs of
+`12_figS_asv_tree.R` draws the master tree pruned to the 33,602 ASVs of
 the 10K table and rooted on the Archaea. Lineages are phyla, with
 Pseudomonadota split into classes and the Archaea kept together. Labeled clades
 are the largest with at least 200 ASVs and at least 95% of them from one
@@ -221,7 +221,7 @@ figure is descriptive and carries no tests. Clade values are in
 
 ## Figure 4: soil-shared taxa in sediment across the stream network
 
-`04_soil_sharing.R` calls an ASV soil-core when it occurs in at least five of
+`04_microbial_tables.R` calls an ASV soil-core when it occurs in at least five of
 the 15 reviewed soils. The class uses the soil samples only, so the sediment
 data it is tested on play no part in defining it. Its share of a sample's
 10,000 reads is measured for all 34 sediment and 27 porewater samples, counting
@@ -256,7 +256,7 @@ named by their order.
 
 ## iCAMP inference
 
-`analysis/supporting/icamp/01_reviewed_pool.R` contains the pooled analysis of
+`07_icamp.R` contains the pooled analysis of
 the 76-sample cohort: soil, hyporheic porewater, and sediment. It uses the
 fixed-10K counts and 1,000 randomizations (seed 2016), midpoint
 rooting after pruning (which iCAMP's bin cut assumes), bMPD/Confidence, within-bin phylogenetic randomization,

@@ -1,8 +1,8 @@
 # iCAMP community assembly processes for the 76 soil, porewater, and sediment
-# communities, from one null model on their pooled regional ASV pool. When the
-# completed result exists, the script only rewrites its tables and the
-# supplementary figure of the 18 sites with both stream habitats; Figure 1C-D
-# reads the same tables.
+# communities, from one null model on their pooled regional ASV pool. The run
+# took 25 hours on 16 CPUs; submit it with 07_icamp.sh. When the completed result
+# exists, the script only rewrites its tables. 08_fig1_habitats.R compares the
+# habitats and draws the figures.
 library(ape)
 library(phangorn)
 library(iCAMP)
@@ -11,10 +11,6 @@ library(castor)
 library(bigmemory)
 library(readr)
 library(dplyr)
-library(tidyr)
-library(ggplot2)
-library(patchwork)
-source(here("analysis", "figure_style.R"))
 
 # 1. Settings ------------------------------------------------------------------
 data_dir <- here("data", "derived", "soil_porewater_sediment_2016")
@@ -24,7 +20,6 @@ taxonomy_file <- here("data", "derived", "microbial_diversity_2016",
 tree_file <- here("results", "phylogeny_2016", "asv_tree_screened_fasttree.nwk")
 output_dir <- here("results", "icamp_2016", "reviewed_pool_castor")
 pd_dir <- file.path(output_dir, "phylogenetic_distance")
-figures_dir <- here("figures", "supplement", "icamp", "reviewed_pool")
 rand_time <- 1000L
 random_seed <- 2016L
 nworker <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", unset = "8"))
@@ -36,18 +31,6 @@ required_icamp_version <- "1.9.1"
 # sediment-only, or pilot checkpoints. Same-run recovery requires a separate
 # audit.
 temp_saved_file <- NULL
-group_levels <- c("Headwater", "Downstream")
-process_design <- tribble(
-  ~process, ~code, ~label,
-  "Heterogeneous.Selection", "HeS", "Heterogeneous selection",
-  "Homogeneous.Selection", "HoS", "Homogeneous selection",
-  "Dispersal.Limitation", "DL", "Dispersal limitation",
-  "Homogenizing.Dispersal", "HD", "Homogenizing dispersal",
-  "Drift.and.Others", "DR", "Drift and other processes"
-)
-process_labels <- setNames(process_design$label, process_design$process)
-# Text sizes, panel sizes, and the exporter come from figure_style.R.
-plot_theme <- figure_theme
 
 # 2. Read the reviewed fixed-10K cohort and prune the master tree to it ---------
 preparation_start <- proc.time()[["elapsed"]]
@@ -289,108 +272,4 @@ taxonomy <- taxonomy[match(taxa_bins$asv_id, taxonomy$asv_id), ]
 taxa_bins <- cbind(taxa_bins, taxonomy[setdiff(names(taxonomy), "asv_id")])
 write.csv(taxa_bins, file.path(output_dir, "asv_bin_taxonomy.csv"),
   row.names = FALSE, na = "")
-
-# 5. Sediment and porewater on the 18 sites with both ---------------------------
-# Comparing the habitats on the same sites and the same pairs of sites keeps
-# site coverage from differing between them. Only pairs within a network group
-# are compared.
-dir.create(figures_dir, recursive = TRUE, showWarnings = FALSE)
-habitat_design <- tribble(
-  ~habitat, ~label,
-  "sediment", "Sediment",
-  "hyporheic", "Porewater"
-)
-sediment_sites <- metadata$site_code[metadata$habitat == "sediment"]
-porewater_sites <- metadata$site_code[metadata$habitat == "hyporheic"]
-shared_sites <- intersect(sediment_sites, porewater_sites)
-matched_samples <- filter(metadata, habitat %in% habitat_design$habitat,
-  site_code %in% shared_sites)
-write_csv(
-  select(matched_samples, sample_id, site_code, habitat, network_group,
-    site_segment_number, site_stream_order),
-  file.path(output_dir, "matched_stream_samples.csv")
-)
-
-# Within-group pairs of the shared sites, in each habitat.
-matched_rows <- vector("list", nrow(habitat_design))
-for (h in seq_len(nrow(habitat_design))) {
-  site <- filter(matched_samples, habitat == habitat_design$habitat[h])
-  pairs <- filter(pairwise,
-    sample1 %in% site$sample_id, sample2 %in% site$sample_id)
-  first <- match(pairs$sample1, site$sample_id)
-  second <- match(pairs$sample2, site$sample_id)
-  matched_rows[[h]] <- pairs %>%
-    mutate(
-      site_low = pmin(site$site_code[first], site$site_code[second]),
-      site_high = pmax(site$site_code[first], site$site_code[second]),
-      group1 = site$network_group[first],
-      group2 = site$network_group[second],
-      habitat = habitat_design$label[h]
-    ) %>%
-    filter(group1 == group2) %>%
-    pivot_longer(all_of(process_design$process), names_to = "process",
-      values_to = "importance") %>%
-    select(site_low, site_high, network_group = group1, habitat, process,
-      importance)
-}
-matched_pairs <- bind_rows(matched_rows) %>%
-  pivot_wider(names_from = habitat, values_from = importance) %>%
-  mutate(porewater_minus_sediment = Porewater - Sediment)
-# The x-axis labels below state 11 and 7 sites (55 and 21 pairs); a pair missing
-# from one habitat would leave an NA in the contrast.
-stopifnot(length(shared_sites) == 18L,
-  nrow(matched_pairs) == (55 + 21) * nrow(process_design),
-  !anyNA(matched_pairs))
-write_csv(matched_pairs,
-  file.path(output_dir, "matched_within_group_pair_contrasts.csv"))
-
-matched_summary <- matched_pairs %>%
-  group_by(network_group, process) %>%
-  summarize(
-    pairs = n(),
-    sediment_mean = mean(Sediment),
-    porewater_mean = mean(Porewater),
-    mean_difference = mean(porewater_minus_sediment),
-    .groups = "drop"
-  )
-write_csv(matched_summary,
-  file.path(output_dir, "matched_within_group_summary.csv"))
-matched_plot_data <- matched_summary %>%
-  pivot_longer(c(sediment_mean, porewater_mean), names_to = "habitat",
-    values_to = "importance") %>%
-  mutate(
-    network_group = factor(network_group, levels = group_levels),
-    habitat = if_else(habitat == "sediment_mean", "Sediment", "Porewater")
-  )
-
-# Habitat colors and markers match Figures 1 and 2.
-matched_group_labels <- c(Headwater = "Headwater\n11 sites\n55 pairs",
-  Downstream = "Downstream\n7 sites\n21 pairs")
-matched_panels <- vector("list", nrow(process_design))
-for (i in seq_len(nrow(process_design))) {
-  panel <- filter(matched_plot_data, process == process_design$process[i])
-  matched_plot <- ggplot(panel,
-    aes(network_group, 100 * importance, color = habitat, group = habitat)) +
-    geom_line(linewidth = 0.6) +
-    geom_point(aes(shape = habitat), size = 1.5 * figure_point_size) +
-    scale_color_manual(values = c(Sediment = "#009E73", Porewater = "#0072B2"),
-      name = NULL) +
-    scale_shape_manual(values = c(Sediment = 16, Porewater = 15), name = NULL) +
-    scale_x_discrete(labels = matched_group_labels) +
-    scale_y_continuous(limits = c(0, NA),
-      expand = expansion(mult = c(0.03, 0.06))) +
-    facet_wrap(~process, labeller = as_labeller(process_labels)) +
-    labs(x = NULL, y = "Mean within-group\npairwise importance (%)") +
-    plot_theme +
-    fixed_panels()
-  matched_panels[[i]] <- matched_plot
-}
-matched_set <- wrap_plots(matched_panels, ncol = 3, guides = "collect") &
-  theme(legend.position = "bottom")
-save_figure(matched_set,
-  file.path(figures_dir, "2016_reviewed_pool_icamp_matched_habitats.pdf"))
-
-# 6. Record the plotting environment ----------------------------------------------
-writeLines(capture.output(sessionInfo()),
-  file.path(output_dir, "figure_session_info.txt"))
-message("iCAMP tables and figure complete: ", output_dir)
+message("iCAMP tables complete: ", output_dir)

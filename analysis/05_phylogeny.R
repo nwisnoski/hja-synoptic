@@ -1,9 +1,9 @@
 # Align the screened ASV catalog for the master phylogeny. FastTree then builds
-# the tree from this alignment in analysis/cluster/run_phylogeny.sh.
+# the tree from this alignment in 05_phylogeny.sh, which runs this script first.
 # The catalog holds every bacterial and archaeal ASV in the DADA2 run, before
 # the 10,000-read threshold and rarefaction, so the tree does not change when
-# the rarefied table does. 06_unifrac.R and the iCAMP scripts prune it to the
-# ASVs of their table.
+# the rarefied table does. 06_unifrac.R and 07_icamp.R prune it to the ASVs of
+# their table.
 library(here)
 library(Biostrings)
 library(DECIPHER)

@@ -2,12 +2,12 @@
 
 # Quality profiles, DADA2 denoising with SILVA taxonomy, and read-retention
 # summaries for the 92 soil, sediment, and porewater libraries listed in
-# data/derived/hja_2016_sample_manifest.csv. Every setting is in the R scripts;
+# data/derived/hja_2016_sample_manifest.csv. Every setting is in 02_dada2.R;
 # output goes to results/dada2_2016. 02_dada2.R stops if that folder already
 # holds a completed sequence table, so a finished run is never overwritten.
 #
 # Submit from the repository root with:
-#   sbatch analysis/cluster/run_dada2.sh
+#   sbatch analysis/02_dada2.sh
 
 #SBATCH --partition=normal
 #SBATCH --time=96:00:00
@@ -44,14 +44,8 @@ mkdir -p results/dada2_2016
   module list
 } > results/dada2_2016/cluster_environment.txt 2>&1
 
-echo "[$(date --iso-8601=seconds)] Quality profiles."
-Rscript --vanilla analysis/preparation/plot_quality_profiles.R
-
-echo "[$(date --iso-8601=seconds)] DADA2 and taxonomy."
-Rscript --vanilla analysis/preparation/02_dada2.R
-
-echo "[$(date --iso-8601=seconds)] Read-retention summaries."
-Rscript --vanilla analysis/preparation/03_dada2_summary.R
+echo "[$(date --iso-8601=seconds)] Quality profiles, DADA2, and taxonomy."
+Rscript --vanilla analysis/02_dada2.R
 
 echo "end_time=$(date --iso-8601=seconds)" >> results/dada2_2016/cluster_environment.txt
 echo "[$(date --iso-8601=seconds)] Done."

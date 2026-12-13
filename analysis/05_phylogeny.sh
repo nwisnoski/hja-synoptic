@@ -1,11 +1,11 @@
 #!/bin/bash -l
 
 # Master phylogeny of the screened ASV catalog: align the sequences with
-# DECIPHER (analysis/preparation/05_align_asvs.R), then build an approximate
+# DECIPHER (05_phylogeny.R), then build an approximate
 # maximum-likelihood tree with FastTree.
 #
 # Submit from the repository root with:
-#   sbatch analysis/cluster/run_phylogeny.sh
+#   sbatch analysis/05_phylogeny.sh
 
 #SBATCH --partition=normal
 #SBATCH --time=24:00:00
@@ -38,7 +38,7 @@ mkdir -p "${output_dir}"
 } > "${output_dir}/cluster_environment.txt" 2>&1
 
 echo "[$(date --iso-8601=seconds)] Aligning."
-Rscript --vanilla analysis/preparation/05_align_asvs.R
+Rscript --vanilla analysis/05_phylogeny.R
 
 # Nucleotide GTR model with gamma-rescaled branch lengths. -fastest uses the
 # quicker neighbor-joining search suited to more than 50,000 tips, and -pseudo

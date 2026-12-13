@@ -15,9 +15,10 @@ win. Check in briefly that these project instructions are visible and understood
   a numbered settings block, numbered workflow sections, and explanatory comments.
 - Use `here::here()` paths; analysis scripts run directly in Positron without
   arguments. Resource variables may set CPUs, never hidden analytical choices.
-- Put analysis and its plots together. Keep the numbered main workflow in
-  `analysis/`, input construction in `analysis/preparation/`, and iCAMP and the
-  tree figure in `analysis/supporting/`. Avoid separate formatting scripts or wrappers.
+- Put analysis and its plots together. Keep every script in `analysis/`, numbered
+  in run order, with the launcher of a cluster script beside it. README has the
+  run-order table; update it with any change. Avoid separate formatting scripts
+  or wrappers.
 - Figures go in `figures/manuscript/` or `figures/supplement/`; tables in
   `results/`; constructed inputs in `data/derived/`. Prefer inspectable CSV/TSV.
 - Use white backgrounds, colorblind-safe palettes, no gray facet boxes, and
@@ -53,14 +54,14 @@ win. Check in briefly that these project instructions are visible and understood
 
 - DADA2 processes only the 92 soil, sediment, and porewater libraries
   (`results/dada2_2016/`). Planktonic libraries (scope) and four suspect
-  porewater libraries are excluded in `preparation/01_sample_manifest.R`, which
+  porewater libraries are excluded in `01_sample_manifest.R`, which
   records why. The suspect libraries' cause is unresolved; do not call
   contamination confirmed or exclude all Plate 2 libraries. Plate is technical
   QC, never an ecological covariate.
-- `preparation/04_microbial_tables.R` draws the single 10K table (seed 2016):
+- `04_microbial_tables.R` draws the single 10K table (seed 2016):
   76 samples and 33,602 ASVs (15 soil, 27 porewater, 34 sediment); the screened
-  catalog (Bacteria and Archaea, no organelles, 250-256 bp) has 48,421 ASVs. `01_prepare_cohort.R` labels the cohort and audits
-  the pairs; it removes no samples.
+  catalog (Bacteria and Archaea, no organelles, 250-256 bp) has 48,421 ASVs. It also makes
+  the definitions figures share: cohort, stream groups, pairs, and soil-core ASVs.
 - UniFrac and iCAMP use a midpoint root applied after pruning. iCAMP sets its
   bins by cutting the tree at (largest tip distance - ds) / 2 from the root, so
   another root breaks the ds limit. Only the tree figure is rooted on Archaea.
@@ -72,7 +73,7 @@ win. Check in briefly that these project instructions are visible and understood
 - Soils are a regional pool. Soil 04 lacks GPS and `hja2016_200` is unresolved.
   First detection does not establish movement or source fractions. Align exact
   sites and balancing selections before comparing microbial and molecular results.
-- Figure 4 (`04_soil_sharing.R`, with Figures 3 and 5) shows soil-core ASVs (5+ of 15 soils, defined
+- Figure 4 (`11_fig4_fig5_soil_core.R`) shows soil-core ASVs (5+ of 15 soils, defined
   from soils alone) as a diffuse component of sediment across the catchment.
   Say "shared with soil", not "from soil".
 - Solute tracer breakthrough curves are in `data/tracer_2016/`, gitignored and
@@ -93,10 +94,9 @@ win. Check in briefly that these project instructions are visible and understood
 ## Review of November 15, 2026
 
 Checks against the saved tables. Figure numbers follow the order set on
-November 19: (1) diversity, composition, and iCAMP (`02`); (2) molecular
-gradients (`03`); (3) first detection, (4) soil-shared taxa, and (5) soil-core
-lineages (all `04_soil_sharing.R`; Figure 5 was split from Figure 4 on
-November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
+November 19: (1) diversity, composition, and iCAMP (script 08); (2) molecular
+gradients (09); (3) first detection (10); (4) soil-shared taxa and (5) soil-core
+lineages (11). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
 
 - Figure 2 now shows the supported pattern on the 33 matched sites: sediment
   organic content declines with drainage area, feature count follows organic
@@ -127,13 +127,9 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
   fixed panel sizes from the measurement.
 - Open question: whether the four-panel Figure 2 is final. The direct
   feature-count decline with drainage area is a supplementary panel.
-- Scripts 01-04 and `figure_style.R` were restyled for readability on
-  November 21, and their checks cut to the few that guard silent errors on
-  November 22; both reproduce every table and figure exactly. The supporting
-  scripts and the iCAMP 01 and 03 scripts followed on November 22 and also
-  reproduce exactly; the iCAMP inference block was left verbatim. Preparation
-  scripts were already in this style and were not changed.
-  `01_prepare_cohort.R` is the reference for the style.
+- Scripts were merged into one numbered folder on December 12, and the rebuilt
+  tables and figures matched the previous ones. `04_microbial_tables.R` and
+  `11_fig4_fig5_soil_core.R` are references for the style.
 - The Figure 1C–D porewater–sediment iCAMP contrast shows no clear relation to
   porewater Hill diversity, pre-rarefaction depth, or plate (18 sites; rechecked
   on the December run, not in a script).
@@ -146,7 +142,7 @@ November 27). Manuscript PDFs are named `fig1_` to `fig5_` so they sort.
   porewater, does not co-vary between the two habitats, and shows no
   drainage-area, branch, or clear spatial trend.
 - Stream sites form two network groups, headwater (orders 1–2) and downstream
-  (orders 3–5), defined only in `01_prepare_cohort.R` (December 12; previously
+  (orders 3–5), defined only in `04_microbial_tables.R` (December 12; previously
   headwater, intermediate, and mainstem).
 - Network position shows no clear effect in first detection, porewater
   composition, soil sharing, or iCAMP. The iCAMP habitat contrast is nearly the
@@ -187,7 +183,7 @@ tree from it in 1.7 h. Pooled iCAMP job 474343 (commit 50bcc66, midpoint root;
 16 CPUs, 192 GB) completed December 12 in 24.8 h with a peak of about 122 GB;
 its outputs are `results/icamp_2016/reviewed_pool_castor/`. The sediment-only
 iCAMP run was retired on December 11.
-iCAMP scripts live in `analysis/supporting/icamp/`. Never edit a script while it is running. Create
+Never edit a script while it is running. Create
 `logs/` before submissions. Distance caches and checkpoints from runs on the
 previous ASV catalog must not be reused: ASV IDs were renumbered, so old caches
 can match IDs while describing different sequences.

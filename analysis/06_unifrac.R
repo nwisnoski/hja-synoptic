@@ -122,5 +122,5 @@ write.csv(
   row.names = FALSE
 )
 
-# Reviewed manuscript ordinations are refit by analysis/02_habitat_diversity.R.
+# 08_fig1_habitats.R refits the ordination shown in Figure 1.
 message("UniFrac distance and source-ordination tables complete.")

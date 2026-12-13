@@ -22,7 +22,7 @@ n_permutations <- 9999
 permutation_seed <- 20261015
 significance_threshold <- 0.05
 
-# Network groups, assigned to sites by 01_prepare_cohort.R.
+# Network groups, assigned to sites by 04_microbial_tables.R.
 group_levels <- c("Headwater", "Downstream")
 
 # Site-level models of the downstream decline. All variables are log10, so
