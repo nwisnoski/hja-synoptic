@@ -13,6 +13,6 @@ figure for the manuscript supplement.
 | Figure 4: soil-shared taxa in sediment | [Individual panels](soil_affinity) | `11_fig4_fig5_soil_core.R` |
 | Figure 5: soil-core lineages | Single panel; no supporting material | `11_fig4_fig5_soil_core.R` |
 | Phylogenetic overview of the 10K-table ASVs | [Circular tree](asv_tree/2016_asv_tree_circular.png) with major clades labeled and rings showing the share of each clade's ASVs detected in soil, porewater, and sediment | `12_figS_asv_tree.R` |
-| iCAMP on the 18 shared sites | [All five processes](icamp/reviewed_pool/2016_reviewed_pool_icamp_matched_habitats.pdf); two of them are in Figure 1 | `08_fig1_habitats.R` |
+| iCAMP on the 18 shared sites | [All five processes](icamp/reviewed_pool/2016_reviewed_pool_icamp_matched_habitats.pdf); two of them are in Figure 1, which omits the pairs between stream groups | `08_fig1_habitats.R` |
 
 Definitions and interpretation limits are in [METHODS.md](../../analysis/METHODS.md).

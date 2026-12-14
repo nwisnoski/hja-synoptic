@@ -186,6 +186,13 @@ soil-core ASVs, not only those shown.
 
 ## Supplementary figures
 
+**iCAMP between stream groups.** All five processes are shown on the 18 paired
+sites, with the 77 pairs of one headwater and one downstream site beside the pairs
+within each group. If selection differed along the network, heterogeneous selection
+would be higher between groups than within them; if flow mixed communities,
+homogenizing dispersal would be. Neither pattern appears. As in Figure 1, pairs
+share sites and the means are descriptive.
+
 **Sampling map.** The map shows the 13 located soils, 27 porewater samples, 34
 sediment samples, and 44 molecular profiles. Black rings mark the 33 sites with
 both data types.
