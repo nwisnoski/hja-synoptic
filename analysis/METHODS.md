@@ -42,6 +42,17 @@ identity.
 | Sites with both | 11 | 7 |
 | Molecular profiles | 24 | 20 |
 
+**Dissimilarity.** Two measures are used, one for each kind of comparison:
+
+| Comparison | Measure | Reason |
+| --- | --- | --- |
+| Microbial communities with each other (Figure 1) | Normalized weighted UniFrac | Uses abundance and relatedness |
+| Microbial with molecular composition (Figure 2) | Binary Jaccard | Molecules have presence or absence only and no phylogeny |
+
+Jaccard is divided one way, into replacement and richness difference. iCAMP
+computes its own Bray–Curtis and phylogenetic distances inside its null models;
+they are not analyzed separately.
+
 ## Figure 1: habitat diversity, composition, and assembly
 
 **Panel A** shows Hill diversity of order 1, the exponential of Shannon entropy.
@@ -50,16 +61,14 @@ Orders 0 and 2 are supplementary.
 **Panel B** is a principal coordinates analysis of weighted UniFrac with a Lingoes
 correction. The master tree is pruned to the ASVs in the table and rooted at its
 midpoint. Habitats are compared by PERMANOVA and by dispersion around habitat
-medians (PERMDISP), overall and for each pair. Hellinger distance
-([Legendre and Gallagher, 2001](https://doi.org/10.1007/s004420100716)) is a
-companion that ignores phylogeny, and each distance is its own BH family of four
-tests. These permutations do not control for geography or repeated sites, and
+medians (PERMDISP), overall and for each pair (one BH family of four tests for
+each). These permutations do not control for geography or repeated sites, and
 habitats differ in dispersion, so a significant PERMANOVA is not purely a
 difference in centroids
 ([Anderson and Walsh, 2013](https://doi.org/10.1890/12-2010.1)). A paired test at
 the 18 shared sites, which no figure shows, asks whether sediment and porewater
-still differ when compared within sites. It conditions on site, exchanges habitats
-within sites, and uses the same two distances (one BH family).
+still differ when compared within sites. It conditions on site and exchanges
+habitats within sites.
 
 **Panels C–D** show dispersal limitation and homogeneous selection inferred by
 [iCAMP](https://doi.org/10.1038/s41467-020-18560-z). The null model was run once
@@ -76,10 +85,10 @@ iCAMP values are relative importance given the null model and the regional pool.
 They are not rates, and including soil in the pool does not test transport from
 soil to stream.
 
-**Supporting tests.** Porewater composition is compared with stream group
-(PERMANOVA) and with drainage area and seven measures of water chemistry and
-hydrology (one-sided Spearman Mantel tests). The Mantel tests permute sites freely and within stream order, with one BH
-family for each.
+**Supporting tests.** Porewater composition (weighted UniFrac) is compared with
+stream group (PERMANOVA) and with drainage area and seven measures of water
+chemistry and hydrology (one-sided Spearman Mantel tests). The Mantel tests permute
+sites freely and within stream order, with one BH family for each.
 
 ## Figure 2: molecular richness and richness difference along flow paths
 
@@ -126,6 +135,14 @@ The pattern is consistent with downstream loss of site-specific terrestrial
 features ([Creed et al., 2015](https://doi.org/10.1139/cjfas-2014-0400)) but does
 not establish it.
 
+**Microbe–molecule association.** A Spearman Mantel test, which no figure shows,
+asks whether pairs of sites that differ more in their ASVs also differ more in
+their molecular features. It compares the binary Jaccard dissimilarities behind
+Panels C–D and is one-sided for a positive association. Sites are permuted freely
+and within stream order; the second asks whether an association remains beyond
+differences among orders. Both describe bulk sediment, and a null result does not
+establish that microbes and molecules are independent.
+
 **Molecular classes** (supplementary) are fractions of detected features in the
 workbook's classes. They are broad signatures, not identified structures.
 
@@ -155,13 +172,10 @@ drainage area using stream-segment means (four tests, one BH family).
 
 **Same-site resemblance** (supplementary) asks whether porewater resembles the
 sediment at its own site more than sediment elsewhere, by reassigning porewater
-profiles among sites freely and within stream order. ASV-level tests use four
-measures: Hellinger distance, weighted and unweighted UniFrac, and read sharing.
-Hellinger distance is also compared from ASV to phylum, for all reads and for ASVs
-classified to genus. Distances shrink at coarser ranks by construction, which is
-not evidence of convergence. ASVs without a name at a rank stay separate, so
-unclassified taxa are never counted as shared. A null result does not establish
-equivalence.
+profiles among sites freely and within stream order. Resemblance is measured by
+weighted UniFrac and by the percentage of porewater reads in ASVs detected in the
+sediment profile (one BH family of two tests under each scheme). A null result does
+not establish equivalence.
 
 ## Figures 4 and 5: soil-core taxa
 

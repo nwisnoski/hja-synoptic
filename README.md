@@ -17,10 +17,10 @@ need, so you can start at any figure script (08 to 12).
 | [03_site_and_molecular_inputs.R](analysis/03_site_and_molecular_inputs.R) | Environmental and FT-ICR tables for each site | Laptop; seconds | `data/derived/analysis_inputs/`, `data/derived/fticr_2016/` |
 | [04_microbial_tables.R](analysis/04_microbial_tables.R) | ASV screening, the 10,000-read table, and the shared definitions: cohort, stream groups, habitat pairs, and soil-core ASVs | Laptop; seconds | `data/derived/microbial_diversity_2016/`, `data/derived/soil_porewater_sediment_2016/` |
 | [05_phylogeny.R](analysis/05_phylogeny.R) | Alignment, then the master tree | Cluster ([05_phylogeny.sh](analysis/05_phylogeny.sh)); 2 hours | `results/phylogeny_2016/` |
-| [06_unifrac.R](analysis/06_unifrac.R) | UniFrac distances | Laptop; seconds | `results/diversity_2016/tables/` |
+| [06_unifrac.R](analysis/06_unifrac.R) | Weighted UniFrac distances between microbial communities | Laptop; seconds | `results/diversity_2016/tables/` |
 | [07_icamp.R](analysis/07_icamp.R) | iCAMP assembly processes for every pair of samples | Cluster ([07_icamp.sh](analysis/07_icamp.sh)); 25 hours | `results/icamp_2016/` |
 | [08_fig1_habitats.R](analysis/08_fig1_habitats.R) | Diversity, composition, and assembly by habitat | Laptop; seconds | [Figure 1](figures/manuscript/fig1_habitat_diversity_assembly.pdf) |
-| [09_fig2_molecular_gradients.R](analysis/09_fig2_molecular_gradients.R) | Molecular richness and richness difference along flow paths | Laptop; seconds | [Figure 2](figures/manuscript/fig2_molecular_richness_difference.pdf) |
+| [09_fig2_molecular_gradients.R](analysis/09_fig2_molecular_gradients.R) | Molecular richness and richness difference along flow paths, and the microbe–molecule association test | Laptop; seconds | [Figure 2](figures/manuscript/fig2_molecular_richness_difference.pdf) |
 | [10_fig3_first_detection.R](analysis/10_fig3_first_detection.R) | Where each stream ASV is first detected | Laptop; seconds | [Figure 3](figures/manuscript/fig3_first_detection.pdf) |
 | [11_fig4_fig5_soil_core.R](analysis/11_fig4_fig5_soil_core.R) | Soil-core ASVs in sediment and porewater | Laptop; seconds | [Figure 4](figures/manuscript/fig4_soil_affinity.pdf), [Figure 5](figures/manuscript/fig5_soil_core_lineages.pdf) |
 | [12_figS_asv_tree.R](analysis/12_figS_asv_tree.R) | Phylogenetic overview (supplement) | Laptop; a minute | [ASV tree](figures/supplement/asv_tree/2016_asv_tree_circular.png) |
@@ -43,7 +43,7 @@ if that result is missing.
 
 Raw reads (`sequences/`) and the SILVA files are not tracked; see
 [taxonomy references](reference/README.md). Analyses the manuscript does not use,
-and the older mothur files, are in Git history at commit a8818e9.
+and the older mothur files, are in Git history at commits a8818e9 and b141dad.
 
 ## Sample set and interpretation
 

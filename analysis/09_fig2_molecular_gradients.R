@@ -1,13 +1,15 @@
 # Figure 2: downstream decline of sediment molecular richness, and the share of
 # molecular and microbial dissimilarity that comes from richness differences
-# along flow paths, on the 33 sites with both profiles. Molecular class panels
-# are supplementary.
+# along flow paths, on the 33 sites with both profiles. The script also tests
+# whether sites with similar microbes have similar molecules (table only).
+# Molecular class panels are supplementary.
 library(here)
 library(readr)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
 library(permute)
+library(vegan)
 library(adespatial)
 library(igraph)
 library(patchwork)
@@ -20,6 +22,7 @@ manuscript_dir <- here("figures", "manuscript")
 
 n_permutations <- 9999
 permutation_seed <- 20261015
+association_seed <- 20261016
 significance_threshold <- 0.05
 
 # Network groups, assigned to sites by 04_microbial_tables.R.
@@ -431,7 +434,44 @@ flow_tests <- bind_rows(flow_rows) %>%
   select(-family)
 write_csv(flow_tests, file.path(results_dir, "flow_path_component_tests.csv"))
 
-# 8. Figure 2: organic content, richness, and flow paths ----------------------
+# 8. Test the association between microbial and molecular composition ----------
+# The Mantel test asks whether pairs of sites that differ more in their ASVs
+# also differ more in their molecular features. It uses the binary Jaccard
+# dissimilarity of each data type, Spearman correlation, and a one-sided test
+# for a positive association.
+microbial_jaccard <- partitions$microbial$D
+molecular_jaccard <- partitions$molecular$D
+# Mantel pairs the two matrices by position, so a different site order would
+# give a wrong answer without an error.
+stopifnot(identical(labels(microbial_jaccard), site$site_code),
+  identical(labels(molecular_jaccard), site$site_code))
+
+# Whole sites are permuted freely, and then only among sites of the same stream
+# order, so that a shared change with stream order cannot produce the
+# association by itself.
+permutation_schemes <- list(
+  "All sites" = how(nperm = n_permutations),
+  "Within stream order" = how(nperm = n_permutations,
+    blocks = factor(site$site_stream_order))
+)
+association_rows <- list()
+for (restriction in names(permutation_schemes)) {
+  set.seed(association_seed)
+  fit <- mantel(molecular_jaccard, microbial_jaccard, method = "spearman",
+    permutations = permutation_schemes[[restriction]])
+  association_rows[[restriction]] <- tibble(
+    restriction = restriction,
+    sites = nrow(site),
+    site_pairs = nrow(pairs),
+    spearman_rho = unname(fit$statistic),
+    p_value = fit$signif,
+    permutations = fit$permutations
+  )
+}
+association_tests <- bind_rows(association_rows)
+write_csv(association_tests, file.path(results_dir, "microbe_molecule_mantel.csv"))
+
+# 9. Figure 2: organic content, richness, and flow paths ----------------------
 # Site panels: lines are drawn only for slopes whose adjusted test passes the
 # threshold. Drainage area spans three orders of magnitude and is labeled in
 # powers of ten; feature count and organic content span less than one, so
@@ -537,7 +577,7 @@ figure_2 <- wrap_plots(
   theme(legend.position = "bottom")
 save_figure(figure_2, file.path(manuscript_dir, "fig2_molecular_richness_difference.pdf"))
 
-# 9. Molecular class fractions on all 44 sites (supplement) --------------------
+# 10. Molecular class fractions on all 44 sites (supplement) --------------------
 # Each site's fraction of detected features in each compound class. Sites are
 # ordered by network group, then drainage area.
 class_table <- read_csv(class_path, col_types = cols(site_code = col_character()))
@@ -614,9 +654,10 @@ for (view in names(site_class_views)) {
     paste0("2016_fticr_site_class_composition_", site_class_views[[view]], ".pdf")))
 }
 
-# 10. Record the session ----------------------------------------------------------
+# 11. Record the session ----------------------------------------------------------
 session <- trimws(capture.output(sessionInfo()), which = "right")
 writeLines(session, file.path(results_dir, "session_info.txt"))
 print(richness_models, n = Inf)
 print(partition_shares)
 print(flow_tests, n = Inf)
+print(association_tests)

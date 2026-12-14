@@ -1,8 +1,4 @@
 comparison,metric,samples,r_squared,f,p,dispersion_f,dispersion_p,null,p_bh_family4,dispersion_p_bh_family4
-All three habitats,Hellinger,76,0.17357612907976916,7.666197618852542,1e-4,103.43220368301265,1e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,1.3333333333333334e-4
-Soil-sediment,Hellinger,49,0.1595820160990336,8.92455290145054,1e-4,16.615030048241096,2e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,2e-4
-Soil-porewater,Hellinger,42,0.11045873739159834,4.966997801437572,1e-4,42.647115084187796,1e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,1.3333333333333334e-4
-Sediment-porewater,Hellinger,61,0.13367699176513342,9.103928256750928,1e-4,363.97044372182864,1e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,1.3333333333333334e-4
 All three habitats,Weighted UniFrac,76,0.4140915947960673,25.796426669789305,1e-4,52.266285726362874,1e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,2e-4
 Soil-sediment,Weighted UniFrac,49,0.37095142086189203,27.716010112282802,1e-4,16.198684158325474,2e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,2.666666666666667e-4
 Soil-porewater,Weighted UniFrac,42,0.3448436966650761,21.05413287850413,1e-4,13.052699676384973,5e-4,"Unrestricted labels; exploratory, spatial and repeated-site dependence not controlled",1e-4,5e-4

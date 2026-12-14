@@ -1,14 +1,12 @@
 # Figure 3: where each sediment and porewater ASV is first detected, starting
 # from soils and moving down the network. The inventory adapts Ruiz-Gonzalez et
 # al. (2015), doi:10.1111/ele.12499, to parallel aquatic compartments; earliest
-# detection is not a demonstrated source. Supplementary panels compare sediment
-# and porewater at the same sites. Run 08_fig1_habitats.R first.
+# detection is not a demonstrated source. A supplementary panel compares soil
+# sharing between sediment and porewater at the same sites. Run 08_fig1_habitats.R first.
 library(here)
 library(readr)
 library(dplyr)
 library(tidyr)
-library(vegan)
-library(permute)
 library(ggplot2)
 library(patchwork)
 source(here("analysis", "figure_style.R"))
@@ -46,19 +44,6 @@ display_colors <- c(
   "Sediment + Hyporheic" = "#CC79A7"
 )
 
-# Same-site resemblance at coarser taxonomic ranks (supplement).
-rank_seed <- 20261010L
-rank_permutations <- 9999L
-taxonomic_lineage <- c("Kingdom", "Phylum", "Class", "Order", "Family", "Genus")
-rank_levels <- c("ASV", "Genus", "Family", "Order", "Class", "Phylum")
-rank_scopes <- c("All reads", "Genus-classified ASVs")
-unresolved_labels <- "^(uncultured|unclassified|unknown|unidentified|metagenome|Ambiguous_taxa)$"
-rank_nulls <- tibble(
-  null = c("All paired sites", "Within stream order"),
-  seed = rank_seed + 1:2
-)
-comparison_labels <- c(same_site = "Same site", other_site_mean = "Other sites (mean)")
-
 # Plot details. Habitat colors match Figure 1. Text sizes, panel sizes, and the
 # exporter come from figure_style.R, and the theme is set as the default.
 habitats <- c("sediment", "hyporheic")
@@ -77,7 +62,6 @@ metadata_path <- file.path(data_dir, "sample_metadata.csv")
 pair_audit_path <- file.path(data_dir, "sediment_porewater_pair_audit.csv")
 soil_asvs_path <- file.path(data_dir, "soil_asvs.csv")
 sharing_path <- file.path(habitat_results_dir, "soil_sharing_by_sample.csv")
-taxonomy_path <- here("results", "dada2_2016", "asv_taxonomy.csv")
 
 # ASVs are rows and samples are columns.
 count_table <- read_csv(counts_path, show_col_types = FALSE)
@@ -285,142 +269,7 @@ soil_split <- bind_rows(split_rows) %>%
   )
 write_csv(soil_split, file.path(detection_results_dir, "full_inventory_soil_core_split.csv"))
 
-# 5. Same-site resemblance at coarser taxonomic ranks ---------------------------
-# ASVs are merged into taxa at each rank and the Hellinger distance between
-# each paired sediment and porewater profile is recomputed.
-sample_row <- function(ids) match(ids, metadata$sample_id)
-paired_counts <- counts[, c(pairs$sediment_id, pairs$porewater_id), drop = FALSE]
-paired_counts <- paired_counts[rowSums(paired_counts) > 0, , drop = FALSE]
-
-# Placeholder names (uncultured, metagenome, ...) count as unresolved.
-# Taxonomy rows are put in the order of the count rows.
-taxonomy <- read_csv(taxonomy_path, show_col_types = FALSE)
-taxonomy <- taxonomy[match(rownames(paired_counts), taxonomy$asv_id), ]
-stopifnot(identical(taxonomy$asv_id, rownames(paired_counts)))
-for (rank in taxonomic_lineage) {
-  names_at_rank <- trimws(taxonomy[[rank]])
-  unresolved <- is.na(names_at_rank) | names_at_rank == "" |
-    grepl(unresolved_labels, names_at_rank, ignore.case = TRUE)
-  names_at_rank[unresolved] <- NA_character_
-  taxonomy[[rank]] <- names_at_rank
-}
-
-# The same porewater reassignments are reused at every rank and in both scopes:
-# free, or only among sites of the same stream order.
-orders <- metadata$site_stream_order[sample_row(pairs$porewater_id)]
-rank_shuffles <- list()
-for (i in seq_len(nrow(rank_nulls))) {
-  set.seed(rank_nulls$seed[i])
-  if (rank_nulls$null[i] == "Within stream order") {
-    control <- how(blocks = factor(orders))
-  } else {
-    control <- how()
-  }
-  rank_shuffles[[rank_nulls$null[i]]] <- shuffleSet(nrow(pairs), nset = rank_permutations,
-    control = control)
-}
-
-# Two scopes: all reads, and only ASVs classified to genus, renormalized within
-# each sample. The second fixes one set of ASVs across all ranks, so the
-# comparison is not confounded by rank-dependent filtering.
-genus_classified <- complete.cases(taxonomy[, taxonomic_lineage])
-n_pairs <- nrow(pairs)
-rank_sample_rows <- list()
-rank_test_rows <- list()
-coverage_rows <- list()
-for (scope in rank_scopes) {
-  if (scope == "All reads") {
-    retained <- rep(TRUE, nrow(paired_counts))
-  } else {
-    retained <- genus_classified
-  }
-  current_counts <- paired_counts[retained, , drop = FALSE]
-  current_taxonomy <- taxonomy[retained, ]
-  # A sample with no genus-classified reads would give NaN distances.
-  stopifnot(all(colSums(current_counts) > 0))
-
-  for (rank in rank_levels) {
-    # Merge ASVs that share a complete lineage down to this rank. An ASV whose
-    # lineage is incomplete stays on its own, so its reads are kept without
-    # creating a shared "unclassified" taxon.
-    if (rank == "ASV") {
-      assigned <- rep(TRUE, nrow(current_counts))
-      aggregated <- current_counts
-    } else {
-      lineage_ranks <- taxonomic_lineage[seq_len(match(rank, taxonomic_lineage))]
-      assigned <- complete.cases(current_taxonomy[, lineage_ranks])
-      keys <- apply(current_taxonomy[, lineage_ranks], 1, paste, collapse = "|")
-      keys[!assigned] <- paste0("unresolved_ASV|", current_taxonomy$asv_id[!assigned])
-      aggregated <- rowsum(current_counts, keys, reorder = FALSE)
-    }
-    # Merging taxa cannot increase Hellinger distance, so the decline with
-    # coarser ranks is expected and does not by itself show convergence.
-    distance <- as.matrix(dist(decostand(t(aggregated), method = "hellinger")))
-
-    # Same-site distances against reassigned porewater profiles.
-    cross <- distance[pairs$sediment_id, pairs$porewater_id, drop = FALSE]
-    same_site <- diag(cross)
-    observed <- mean(same_site)
-    rank_sample_rows[[length(rank_sample_rows) + 1]] <- pairs %>%
-      select(site_code, sediment_id, porewater_id) %>%
-      mutate(
-        scope = scope,
-        rank = rank,
-        metric = "Hellinger",
-        same_site = same_site,
-        other_site_mean = (colSums(cross) - same_site) / (n_pairs - 1)
-      )
-    for (i in seq_len(nrow(rank_nulls))) {
-      shuffles <- rank_shuffles[[rank_nulls$null[i]]]
-      null_values <- numeric(nrow(shuffles))
-      for (j in seq_len(nrow(shuffles))) {
-        null_values[j] <- mean(diag(cross[, shuffles[j, ]]))
-      }
-      rank_test_rows[[length(rank_test_rows) + 1]] <- tibble(
-        scope = scope,
-        rank = rank,
-        metric = "Hellinger",
-        null = rank_nulls$null[i],
-        pairs = n_pairs,
-        observed_mean = observed,
-        observed_median = median(same_site),
-        offsite_mean = mean(cross[row(cross) != col(cross)]),
-        random_assignment_mean = mean(null_values),
-        null_p025 = unname(quantile(null_values, 0.025)),
-        null_p975 = unname(quantile(null_values, 0.975)),
-        p = (1 + sum(null_values <= observed)) / (1 + length(null_values)),
-        permutations = length(null_values),
-        seed = rank_nulls$seed[i],
-        alternative = "Lower same-site distance"
-      )
-    }
-    # Share of each sample's reads classified at this rank.
-    if (scope == "All reads") {
-      classified_reads <- colSums(current_counts[assigned, , drop = FALSE])
-      total_reads <- colSums(current_counts)
-      coverage_rows[[length(coverage_rows) + 1]] <-
-        metadata[sample_row(colnames(paired_counts)), ] %>%
-        select(sample_id, site_code, habitat) %>%
-        mutate(
-          rank = rank,
-          classified_reads = classified_reads,
-          total_reads = total_reads,
-          classified_read_percent = 100 * classified_reads / total_reads
-        )
-    }
-  }
-}
-rank_samples <- bind_rows(rank_sample_rows)
-rank_tests <- bind_rows(rank_test_rows) %>%
-  group_by(scope, null) %>%
-  mutate(p_bh_family6 = p.adjust(p, "BH")) %>%
-  ungroup()
-write_csv(rank_samples, file.path(detection_results_dir, "taxonomic_rank_sample_comparisons.csv"))
-write_csv(rank_tests, file.path(detection_results_dir, "taxonomic_rank_tests.csv"))
-write_csv(bind_rows(coverage_rows),
-  file.path(detection_results_dir, "taxonomic_rank_coverage.csv"))
-
-# 6. Figure 3 and supplementary panels -----------------------------------------
+# 5. Figure 3 and supplementary panels -----------------------------------------
 # Stacked shares of stream richness or reads by first-detection pool, with the
 # soil pool split into soil-core and non-core ASVs.
 plot_data <- full_summary %>%
@@ -477,52 +326,8 @@ plots$paired_soil_sharing <- ggplot(paired_sharing,
   theme(legend.position = "none") +
   fixed_panels()
 
-# Same-site distance by taxonomic rank (supplement): one gray line per site,
-# black lines for the mean. The main panel shows all reads and the same-site
-# mean only, because the two mean curves nearly overlap; the sensitivity panel
-# shows both scopes and both means.
-rank_plot_data <- rank_samples %>%
-  pivot_longer(c(same_site, other_site_mean), names_to = "comparison", values_to = "distance") %>%
-  mutate(
-    rank = factor(rank, levels = rank_levels),
-    scope = factor(scope, levels = rank_scopes),
-    comparison = factor(comparison, levels = names(comparison_labels))
-  )
-rank_means <- rank_plot_data %>%
-  group_by(scope, rank, comparison) %>%
-  summarize(distance = mean(distance), .groups = "drop")
-for (view in c("taxonomic_resolution", "taxonomic_resolution_sensitivity")) {
-  profiles <- filter(rank_plot_data, comparison == "same_site")
-  means <- rank_means
-  if (view == "taxonomic_resolution") {
-    profiles <- filter(profiles, scope == "All reads")
-    means <- filter(means, scope == "All reads", comparison == "same_site")
-  }
-  p <- ggplot(profiles, aes(rank, distance, group = site_code)) +
-    geom_line(color = "gray80", linewidth = 0.35) +
-    geom_line(data = means, aes(group = comparison, linetype = comparison),
-      color = "black", linewidth = 0.8) +
-    scale_linetype_manual(values = c(same_site = "solid", other_site_mean = "dashed"),
-      labels = comparison_labels, name = NULL) +
-    scale_y_continuous(limits = c(0, sqrt(2)), breaks = c(0, 0.4, 0.8, 1.2)) +
-    labs(x = "Taxonomic resolution", y = "Sediment-porewater\nHellinger distance") +
-    plot_theme +
-    theme(legend.key.width = grid::unit(1.2, "lines"))
-  if (view == "taxonomic_resolution") {
-    p <- p +
-      theme(legend.position = "none") +
-      fixed_panels(figure_large_panel_width, figure_large_panel_height)
-  } else {
-    p <- p +
-      facet_wrap(~scope, nrow = 1) +
-      fixed_panels(figure_large_panel_width, figure_large_panel_height, n_col = 2)
-  }
-  plots[[view]] <- p
-}
-for (panel in c("paired_soil_sharing", "taxonomic_resolution",
-    "taxonomic_resolution_sensitivity")) {
-  save_figure(plots[[panel]], file.path(detection_figures_dir, paste0("2016_", panel, ".pdf")))
-}
+save_figure(plots$paired_soil_sharing,
+  file.path(detection_figures_dir, "2016_paired_soil_sharing.pdf"))
 
 # Figure 3 shows read shares; richness shares are a supplementary panel.
 figure_3 <- plots$read_percent +
@@ -530,7 +335,7 @@ figure_3 <- plots$read_percent +
   theme(legend.position = "right", legend.justification = "left")
 save_figure(figure_3, file.path(manuscript_dir, "fig3_first_detection.pdf"))
 
-# 7. Record the session ----------------------------------------------------------
+# 6. Record the session ----------------------------------------------------------
 session <- trimws(capture.output(sessionInfo()), which = "right")
 writeLines(session, file.path(detection_results_dir, "session_info.txt"))
 print(filter(full_summary, category == "Soil"))

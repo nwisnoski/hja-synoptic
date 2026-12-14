@@ -1,9 +1,5 @@
-metric,null,pairs,observed_mean,observed_median,offsite_mean,random_assignment_mean,p,permutations,alternative,status,p_bh_family4
-Hellinger,All paired sites,18,1.3086078985217044,1.294697383053475,1.3122878230238468,1.312055236488858,0.1779,9999,Lower same-site distance,ok,0.3558
-Hellinger,Within stream order,18,1.3086078985217044,1.294697383053475,1.3122878230238468,1.312866668344907,0.1045,9999,Lower same-site distance,ok,0.209
+metric,null,pairs,observed_mean,observed_median,offsite_mean,random_assignment_mean,p,permutations,alternative,status,p_bh_family2
 Weighted UniFrac,All paired sites,18,0.297388091761799,0.28693979869792496,0.2954498736777155,0.2955282317552575,0.7224,9999,Lower same-site distance,ok,0.7224
 Weighted UniFrac,Within stream order,18,0.297388091761799,0.28693979869792496,0.2954498736777155,0.2965462490214702,0.6533,9999,Lower same-site distance,ok,0.6533
-Unweighted UniFrac,All paired sites,18,0.7627378319799699,0.7586057503390771,0.7637120130719294,0.7636790707963198,0.3268,9999,Lower same-site distance,ok,0.4357333333333333
-Unweighted UniFrac,Within stream order,18,0.7627378319799699,0.7586057503390771,0.7637120130719294,0.7627239215240535,0.4963,9999,Lower same-site distance,ok,0.6533
-Sediment ASV read share,All paired sites,18,25.613333333333333,25.615000000000002,24.326470588235292,24.401709226478204,0.0869,9999,Greater same-site sharing,ok,0.3476
-Sediment ASV read share,Within stream order,18,25.613333333333333,25.615000000000002,24.326470588235292,24.553656421197676,0.0648,9999,Greater same-site sharing,ok,0.209
+Sediment ASV read share,All paired sites,18,25.613333333333333,25.615000000000002,24.326470588235292,24.401709226478204,0.0869,9999,Greater same-site sharing,ok,0.1738
+Sediment ASV read share,Within stream order,18,25.613333333333333,25.615000000000002,24.326470588235292,24.553656421197676,0.0648,9999,Greater same-site sharing,ok,0.1296

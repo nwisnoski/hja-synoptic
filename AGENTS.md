@@ -66,6 +66,11 @@ win. Check in briefly that these project instructions are visible and understood
 - UniFrac and iCAMP use a midpoint root applied after pruning. iCAMP sets its
   bins by cutting the tree at (largest tip distance - ds) / 2 from the root, so
   another root breaks the ds limit. Only the tree figure is rooted on Archaea.
+- Only two dissimilarities are used, so that a reader meets one measure per
+  question: weighted UniFrac for every comparison among microbial communities, and
+  binary Jaccard, divided into replacement and richness difference (Podani), for
+  microbes against molecules. Do not add another measure, companion distance, or
+  second way of dividing Jaccard, including as a sensitivity check.
 - FT-ICR analyses use presence or absence. Site 43 lacks FT-ICR; retain it in
   sediment-only microbial analyses. Compare microbial and molecular results on
   the same 33 sites.
@@ -74,9 +79,13 @@ win. Check in briefly that these project instructions are visible and understood
   panel sizes from the canvas measurement.
 - `04_microbial_tables.R` and `11_fig4_fig5_soil_core.R` are references for script
   style.
-- The co-occurrence network, molecular transformation, group dispersion, and
-  distance-decay analyses were removed and are in Git history at commit a8818e9.
-  Do not restore or rerun them.
+- The Spearman Mantel test of microbial against molecular Jaccard (33 matched
+  sites; unrestricted and within-stream-order permutations) is retained in
+  `09_fig2_molecular_gradients.R` to test for a microbe–molecule association.
+- The co-occurrence network, molecular transformation, group dispersion,
+  distance-decay, and Procrustes analyses were removed and are in Git history at
+  commit a8818e9. The Hellinger, unweighted UniFrac, and taxonomic-rank analyses
+  were removed later and are at commit b141dad. Do not restore or rerun them.
 
 ## How to state the results
 
@@ -89,6 +98,8 @@ win. Check in briefly that these project instructions are visible and understood
   matched sites and not on all 44.
 - Molecular richness difference, not replacement, rises along flow paths. Do not
   call this a nested subset; a null-model check did not support it.
+- Microbial and molecular Jaccard show no detectable association in bulk sediment.
+  Do not say that microbes and molecules are independent or unrelated.
 - Say "shared with soil", not "from soil". Most soil-core sediment reads come from
   ASVs more abundant in sediment than in soil. First detection does not establish
   movement or source fractions.

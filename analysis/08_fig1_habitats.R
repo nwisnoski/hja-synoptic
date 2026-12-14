@@ -70,36 +70,31 @@ icamp_pair_point_alpha <- 0.35
 icamp_jitter_width <- 0.16
 icamp_point_seed <- 20261014L
 
-# Habitat PERMANOVA and dispersion tests. Weighted UniFrac is the distance
-# plotted in Figure 1; Hellinger is a companion. Each distance is its own BH
-# family of four tests, and each test has its own seed.
+# Weighted UniFrac is the one dissimilarity in this script, so every comparison
+# of microbial composition matches the ordination in Figure 1.
+distance_name <- "Weighted UniFrac"
+
+# Habitat PERMANOVA and dispersion tests: one BH family of four tests, each with
+# its own seed.
 habitat_design <- tribble(
-  ~metric, ~comparison, ~first, ~second, ~seed,
-  "Hellinger", "All three habitats", NA, NA, base_seed + 1L,
-  "Hellinger", "Soil-sediment", "soil", "sediment", base_seed + 2L,
-  "Hellinger", "Soil-porewater", "soil", "hyporheic", base_seed + 3L,
-  "Hellinger", "Sediment-porewater", "sediment", "hyporheic", base_seed + 4L,
-  "Weighted UniFrac", "All three habitats", NA, NA, base_seed + 5L,
-  "Weighted UniFrac", "Soil-sediment", "soil", "sediment", base_seed + 6L,
-  "Weighted UniFrac", "Soil-porewater", "soil", "hyporheic", base_seed + 7L,
-  "Weighted UniFrac", "Sediment-porewater", "sediment", "hyporheic", base_seed + 8L
+  ~comparison, ~first, ~second, ~seed,
+  "All three habitats", NA, NA, base_seed + 5L,
+  "Soil-sediment", "soil", "sediment", base_seed + 6L,
+  "Soil-porewater", "soil", "hyporheic", base_seed + 7L,
+  "Sediment-porewater", "sediment", "hyporheic", base_seed + 8L
 )
+# The paired test at the 18 sites with both habitats.
+paired_seed <- base_seed + 21L
 
-# The same two distances for the paired test at the 18 sites with both habitats.
-paired_design <- tribble(
-  ~metric, ~seed,
-  "Hellinger", base_seed + 20L,
-  "Weighted UniFrac", base_seed + 21L
-)
-
-# Same-site resemblance of sediment and porewater: four measures, each tested
+# Same-site resemblance of sediment and porewater: two measures, each tested
 # against two ways of reassigning porewater profiles among sites.
-pair_design <- expand_grid(
-  metric = c("Hellinger", "Weighted UniFrac", "Unweighted UniFrac",
-    "Sediment ASV read share"),
-  null = c("All paired sites", "Within stream order")
+pair_design <- tribble(
+  ~metric, ~null, ~seed,
+  "Weighted UniFrac", "All paired sites", base_seed + 103L,
+  "Weighted UniFrac", "Within stream order", base_seed + 104L,
+  "Sediment ASV read share", "All paired sites", base_seed + 107L,
+  "Sediment ASV read share", "Within stream order", base_seed + 108L
 )
-pair_design$seed <- base_seed + 100L + seq_len(nrow(pair_design))
 
 # Porewater environmental variables tested against porewater composition.
 environment_design <- tribble(
@@ -126,8 +121,6 @@ metadata_path <- file.path(data_dir, "sample_metadata.csv")
 pair_audit_path <- file.path(data_dir, "sediment_porewater_pair_audit.csv")
 weighted_unifrac_path <- here("results", "diversity_2016", "tables",
   "unifrac_weighted_10k.csv")
-unweighted_unifrac_path <- here("results", "diversity_2016", "tables",
-  "unifrac_unweighted_10k.csv")
 centerline_path <- here("data", "StreamCenterline.csv")
 # The 44 sediment sites with a molecular profile.
 molecular_sites_path <- here("data", "derived", "analysis_inputs", "environment",
@@ -146,23 +139,11 @@ stopifnot(identical(metadata$sample_id, rownames(counts)))
 metadata$habitat <- factor(metadata$habitat, levels = habitat_levels)
 metadata$network_group <- factor(metadata$network_group, levels = group_levels)
 
-# Hellinger distance: Euclidean distance between square-rooted relative
-# abundances (range 0 to sqrt(2)).
-hellinger <- decostand(counts, method = "hellinger")
-hellinger_matrix <- as.matrix(dist(hellinger))
-
-# UniFrac distances come from 06_unifrac.R.
-read_distance_matrix <- function(path) {
-  saved <- read_csv(path, show_col_types = FALSE)
-  distance <- as.matrix(saved[, -1])
-  rownames(distance) <- saved$sample_id
-  distance
-}
-distance_matrices <- list(
-  "Hellinger" = hellinger_matrix,
-  "Weighted UniFrac" = read_distance_matrix(weighted_unifrac_path),
-  "Unweighted UniFrac" = read_distance_matrix(unweighted_unifrac_path)
-)
+# Weighted UniFrac distances come from 06_unifrac.R, put in metadata order.
+saved_unifrac <- read_csv(weighted_unifrac_path, show_col_types = FALSE)
+unifrac <- as.matrix(saved_unifrac[, -1])
+rownames(unifrac) <- saved_unifrac$sample_id
+unifrac <- unifrac[metadata$sample_id, metadata$sample_id]
 
 # The 18 sites with both a sediment and a porewater library, sorted by site.
 porewater_site_info <- metadata %>%
@@ -173,27 +154,19 @@ pairs <- read_csv(pair_audit_path, col_types = cols(site_code = col_character())
   arrange(site_code) %>%
   left_join(porewater_site_info, by = "site_code")
 
-# 3. Ordinations, diversity, and habitat tests ----------------------------------
-# Hellinger PCA (supplement) and Hill numbers of order 0, 1, and 2.
-pca <- prcomp(hellinger, center = TRUE, scale. = FALSE)
-variance <- 100 * pca$sdev^2 / sum(pca$sdev^2)
+# 3. Diversity, ordination, and habitat tests -----------------------------------
+# Hill numbers of order 0, 1, and 2.
 sample_summary <- metadata %>%
   mutate(
-    pc1 = pca$x[, 1],
-    pc2 = pca$x[, 2],
     q0 = specnumber(counts),
     q1 = exp(diversity(counts, "shannon")),
     q2 = diversity(counts, "invsimpson")
   )
 write_csv(sample_summary, file.path(results_dir, "sample_summary.csv"))
-write_csv(tibble(axis = seq_along(variance), percent = variance),
-  file.path(results_dir, "hellinger_pca_variance.csv"))
 
 # Weighted UniFrac PCoA (Figure 1B), with a Lingoes correction for negative
 # eigenvalues. Axis percentages are shares of the positive eigenvalues.
-weighted_matrix <- distance_matrices[["Weighted UniFrac"]][metadata$sample_id,
-  metadata$sample_id]
-weighted_pcoa <- wcmdscale(as.dist(weighted_matrix), k = 2, eig = TRUE, add = "lingoes")
+weighted_pcoa <- wcmdscale(as.dist(unifrac), k = 2, eig = TRUE, add = "lingoes")
 positive_eigenvalues <- weighted_pcoa$eig[weighted_pcoa$eig > 0]
 weighted_percent <- 100 * weighted_pcoa$eig[1:2] / sum(positive_eigenvalues)
 weighted_scores <- metadata %>%
@@ -220,7 +193,6 @@ write_csv(weighted_summary, file.path(results_dir, "weighted_unifrac_summary.csv
 habitat_rows <- list()
 dispersion_rows <- list()
 for (i in seq_len(nrow(habitat_design))) {
-  metric <- habitat_design$metric[i]
   seed <- habitat_design$seed[i]
   three_habitats <- is.na(habitat_design$first[i])
   if (three_habitats) {
@@ -230,7 +202,7 @@ for (i in seq_len(nrow(habitat_design))) {
     current <- filter(metadata, habitat %in% tested)
   }
   current$habitat <- droplevels(current$habitat)
-  d <- as.dist(distance_matrices[[metric]][current$sample_id, current$sample_id])
+  d <- as.dist(unifrac[current$sample_id, current$sample_id])
 
   set.seed(seed)
   fit <- adonis2(d ~ habitat, data = current, permutations = n_permutations)
@@ -240,7 +212,7 @@ for (i in seq_len(nrow(habitat_design))) {
 
   habitat_rows[[i]] <- tibble(
     comparison = habitat_design$comparison[i],
-    metric = metric,
+    metric = distance_name,
     samples = nrow(current),
     r_squared = fit$R2[1],
     f = fit$F[1],
@@ -253,48 +225,38 @@ for (i in seq_len(nrow(habitat_design))) {
   if (three_habitats) {
     dispersion_rows[[i]] <- tibble(
       sample_id = current$sample_id,
-      metric = metric,
+      metric = distance_name,
       habitat = current$habitat,
       distance_to_median = dispersion$distances
     )
   }
 }
 habitat_tests <- bind_rows(habitat_rows) %>%
-  group_by(metric) %>%
   mutate(
     p_bh_family4 = p.adjust(p, "BH"),
     dispersion_p_bh_family4 = p.adjust(dispersion_p, "BH")
-  ) %>%
-  ungroup()
+  )
 write_csv(habitat_tests, file.path(results_dir, "habitat_distribution_tests.csv"))
 write_csv(bind_rows(dispersion_rows), file.path(results_dir, "habitat_dispersion.csv"))
 
 # Paired sediment-porewater PERMANOVA at the 18 sites with both habitats. Site is
 # a conditioning term and habitat labels are exchanged only within each site, so
 # differences among sites cannot produce a habitat effect. Site itself cannot be
-# tested by within-site exchanges, so only the habitat row is saved. The distances
-# are the same two as above, corrected as one BH family.
+# tested by within-site exchanges, so only the habitat row is saved.
 paired_metadata <- filter(metadata, sample_id %in% c(pairs$sediment_id, pairs$porewater_id))
 paired_metadata$pair_site <- factor(paired_metadata$site_code)
 within_site <- how(nperm = n_permutations, blocks = paired_metadata$pair_site)
-paired_rows <- list()
-for (i in seq_len(nrow(paired_design))) {
-  metric <- paired_design$metric[i]
-  paired_d <- as.dist(distance_matrices[[metric]][paired_metadata$sample_id,
-    paired_metadata$sample_id])
-  set.seed(paired_design$seed[i])
-  paired_fit <- adonis2(paired_d ~ pair_site + habitat, data = paired_metadata,
-    by = "margin", permutations = within_site)
-  paired_rows[[i]] <- tibble(
-    term = rownames(paired_fit),
-    metric = metric,
-    as.data.frame(paired_fit),
-    null = "Habitat labels exchangeable within each of 18 paired sites; site conditioned"
-  )
-}
-paired_result <- bind_rows(paired_rows) %>%
-  filter(term == "habitat") %>%
-  mutate(p_bh_family2 = p.adjust(`Pr(>F)`, "BH"))
+paired_d <- as.dist(unifrac[paired_metadata$sample_id, paired_metadata$sample_id])
+set.seed(paired_seed)
+paired_fit <- adonis2(paired_d ~ pair_site + habitat, data = paired_metadata,
+  by = "margin", permutations = within_site)
+paired_result <- tibble(
+  term = rownames(paired_fit),
+  metric = distance_name,
+  as.data.frame(paired_fit),
+  null = "Habitat labels exchangeable within each of 18 paired sites; site conditioned"
+) %>%
+  filter(term == "habitat")
 write_csv(paired_result, file.path(results_dir, "paired_habitat_permanova.csv"))
 
 # 4. Share of stream reads and ASVs detected in the soil inventory -------------
@@ -410,19 +372,17 @@ write_csv(segment_sharing, file.path(results_dir, "soil_sharing_segment_means.cs
 write_csv(slopes, file.path(results_dir, "soil_sharing_drainage_slopes.csv"))
 
 # 5. Same-site resemblance of sediment and porewater ---------------------------
-# For each measure, a cross table has sediment profiles as rows and porewater
-# profiles as columns, both in site order, so the diagonal holds the same-site
-# pairs. The read-share table gives the percentage of each porewater library's
-# reads that belong to ASVs detected in each sediment profile.
+# The resemblance of a sediment and a porewater profile is measured by weighted
+# UniFrac and by shared reads. For each measure, a cross table has sediment
+# profiles as rows and porewater profiles as columns, both in site order, so the
+# diagonal holds the same-site pairs. The read-share table gives the percentage
+# of each porewater library's reads that belong to ASVs detected in each sediment
+# profile.
 sediment_detected <- counts[pairs$sediment_id, , drop = FALSE] > 0
 porewater_counts <- counts[pairs$porewater_id, , drop = FALSE]
 read_share <- 100 * sediment_detected %*% t(porewater_counts) / target_depth
 cross_tables <- list(
-  "Hellinger" = distance_matrices[["Hellinger"]][pairs$sediment_id, pairs$porewater_id],
-  "Weighted UniFrac" = distance_matrices[["Weighted UniFrac"]][pairs$sediment_id,
-    pairs$porewater_id],
-  "Unweighted UniFrac" = distance_matrices[["Unweighted UniFrac"]][pairs$sediment_id,
-    pairs$porewater_id],
+  "Weighted UniFrac" = unifrac[pairs$sediment_id, pairs$porewater_id],
   "Sediment ASV read share" = read_share
 )
 
@@ -493,7 +453,7 @@ for (i in seq_len(nrow(pair_design))) {
 }
 pair_tests <- bind_rows(pair_results) %>%
   group_by(null) %>%
-  mutate(p_bh_family4 = p.adjust(p, "BH")) %>%
+  mutate(p_bh_family2 = p.adjust(p, "BH")) %>%
   ungroup()
 pair_samples <- bind_rows(pair_sample_rows)
 write_csv(pair_tests, file.path(results_dir, "same_site_tests.csv"))
@@ -525,16 +485,16 @@ write_csv(paired_soil_test, file.path(results_dir, "paired_soil_sharing_test.csv
 
 # 6. Porewater composition against network position and chemistry -------------
 porewater <- filter(metadata, habitat == "hyporheic")
-porewater_hellinger <- as.dist(hellinger_matrix[porewater$sample_id, porewater$sample_id])
+porewater_unifrac <- as.dist(unifrac[porewater$sample_id, porewater$sample_id])
 set.seed(base_seed + 250L)
-network_fit <- adonis2(porewater_hellinger ~ network_group, data = porewater,
+network_fit <- adonis2(porewater_unifrac ~ network_group, data = porewater,
   permutations = n_permutations)
-network_dispersion <- betadisper(porewater_hellinger, porewater$network_group,
+network_dispersion <- betadisper(porewater_unifrac, porewater$network_group,
   type = "median", bias.adjust = TRUE)
 set.seed(base_seed + 251L)
 network_dispersion_test <- permutest(network_dispersion, permutations = n_permutations)
 network_result <- tibble(
-  metric = "Hellinger",
+  metric = distance_name,
   samples = nrow(porewater),
   r_squared = network_fit$R2[1],
   p = network_fit$`Pr(>F)`[1],
@@ -570,7 +530,7 @@ for (i in seq_len(nrow(environment_design))) {
     value <- log10(value)
   }
   enough_data <- nrow(current) >= 4 && length(unique(value)) >= 2
-  d <- as.dist(hellinger_matrix[current$sample_id, current$sample_id])
+  d <- as.dist(unifrac[current$sample_id, current$sample_id])
 
   for (restriction in c("All sites", "Within stream order")) {
     if (!enough_data) {
@@ -597,7 +557,7 @@ for (i in seq_len(nrow(environment_design))) {
   }
 }
 environment_tests <- bind_rows(environment_rows) %>%
-  mutate(metric = "Hellinger") %>%
+  mutate(metric = distance_name) %>%
   group_by(restriction) %>%
   mutate(p_bh_family8 = p.adjust(p, "BH")) %>%
   ungroup()
@@ -773,23 +733,6 @@ plots$sampling_map <- ggplot(geometry, aes(x / 1000, y / 1000, group = segment))
   geom_text(data = map_tags, aes(x = -Inf, y = Inf, label = tag), inherit.aes = FALSE,
     hjust = -0.5, vjust = 1.3, fontface = "bold", size = figure_tag_size / .pt)
 
-# Hellinger PCA (supplement).
-plots$hellinger_pca <- ggplot(sample_summary,
-    aes(pc1, pc2, color = habitat, shape = habitat)) +
-  geom_point(size = figure_point_size, alpha = point_alpha) +
-  coord_equal() +
-  scale_color_manual(values = habitat_colors, labels = habitat_labels) +
-  scale_shape_manual(values = habitat_shapes, labels = habitat_labels) +
-  labs(
-    x = sprintf("Hellinger PC1 (%.1f%%)", variance[1]),
-    y = sprintf("Hellinger PC2 (%.1f%%)", variance[2]),
-    color = "Habitat",
-    shape = "Habitat"
-  ) +
-  plot_theme +
-  fixed_equal_panels(sample_summary$pc1, sample_summary$pc2,
-    width = figure_large_panel_width)
-
 # Diversity of each order by habitat. Figure 1A uses q = 1; q = 0 and q = 2
 # are supplementary.
 for (order in c("q0", "q1", "q2")) {
@@ -875,16 +818,15 @@ comparison_labels <- c(same_site = "Same site", other_site_mean = "Other sites\n
 comparison_data <- pair_samples %>%
   pivot_longer(c(same_site, other_site_mean), names_to = "comparison", values_to = "value") %>%
   mutate(comparison = factor(comparison, levels = names(comparison_labels)))
-distance_data <- filter(comparison_data, metric != "Sediment ASV read share")
+distance_data <- filter(comparison_data, metric == distance_name)
 read_data <- filter(comparison_data, metric == "Sediment ASV read share")
 plots$same_site_distances <- ggplot(distance_data, aes(comparison, value, group = site_code)) +
   geom_line(color = "gray70") +
   geom_point(size = figure_point_size, alpha = point_alpha, color = "#0072B2") +
-  facet_wrap(~metric, scales = "free_y", nrow = 1) +
   scale_x_discrete(labels = comparison_labels) +
-  labs(x = NULL, y = "Sediment-porewater\ndissimilarity") +
+  labs(x = NULL, y = "Sediment-porewater\nweighted UniFrac") +
   plot_theme +
-  fixed_panels(n_col = n_distinct(distance_data$metric))
+  fixed_panels()
 plots$same_site_read_sharing <- ggplot(read_data, aes(comparison, value, group = site_code)) +
   geom_line(color = "gray70") +
   geom_point(size = figure_point_size, alpha = point_alpha, color = "#0072B2") +
@@ -893,7 +835,7 @@ plots$same_site_read_sharing <- ggplot(read_data, aes(comparison, value, group =
   plot_theme +
   fixed_panels()
 
-supplement_panels <- c("sampling_map", "hellinger_pca", "diversity_q0", "diversity_q1",
+supplement_panels <- c("sampling_map", "diversity_q0", "diversity_q1",
   "diversity_q2", "soil_read_percent", "soil_asv_percent", "same_site_distances",
   "same_site_read_sharing")
 for (panel in supplement_panels) {

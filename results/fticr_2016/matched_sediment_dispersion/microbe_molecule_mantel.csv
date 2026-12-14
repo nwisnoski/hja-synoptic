@@ -1,0 +1,3 @@
+restriction,sites,site_pairs,spearman_rho,p_value,permutations
+All sites,33,528,0.11177616803946244,0.0939,9999
+Within stream order,33,528,0.11177616803946244,0.1447,9999
