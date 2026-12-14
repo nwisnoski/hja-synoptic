@@ -82,7 +82,10 @@ win. Check in briefly that these project instructions are visible and understood
 - The Spearman Mantel test of microbial against molecular Jaccard (33 matched
   sites; unrestricted and within-stream-order permutations) is retained in
   `09_fig2_molecular_gradients.R` to test for a microbe–molecule association.
-- The co-occurrence network, molecular transformation, group dispersion,
+- Stream-group tests of microbial composition (PERMANOVA and PERMDISP, headwater
+  against downstream) and the drainage-area Mantel test are retained in
+  `08_fig1_habitats.R` for both sediment and porewater, on weighted UniFrac.
+- The co-occurrence network, molecular transformation, molecular group dispersion,
   distance-decay, and Procrustes analyses were removed and are in Git history at
   commit a8818e9. The Hellinger, unweighted UniFrac, and taxonomic-rank analyses
   were removed later and are at commit b141dad. Do not restore or rerun them.
@@ -90,8 +93,12 @@ win. Check in briefly that these project instructions are visible and understood
 ## How to state the results
 
 - The supported results are habitat contrasts on the 18 paired sites. Network
-  position shows no clear effect in first detection, porewater composition, soil
-  sharing, or iCAMP, and a null here does not establish equivalence.
+  position shows no clear effect in first detection, sediment or porewater
+  composition, soil sharing, or iCAMP, and a null here does not establish
+  equivalence.
+- Do not claim longitudinal differences in microbial composition. Headwater and
+  downstream sites show no detectable difference in composition or in variability
+  among sites, in sediment or in porewater.
 - Feature count is detected features per unit sediment, not chemodiversity. It
   follows sediment organic content, and drainage area adds nothing beyond that.
   The direct decline with drainage area is the weakest link: it passes on the 33

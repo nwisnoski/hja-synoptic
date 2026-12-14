@@ -96,17 +96,26 @@ pair_design <- tribble(
   "Sediment ASV read share", "Within stream order", base_seed + 108L
 )
 
-# Porewater environmental variables tested against porewater composition.
+# Stream group tests of composition within each stream habitat.
+stream_group_design <- tribble(
+  ~habitat, ~permanova_seed, ~dispersion_seed,
+  "sediment", base_seed + 252L, base_seed + 253L,
+  "hyporheic", base_seed + 250L, base_seed + 251L
+)
+
+# Variables tested against composition. Drainage area is tested in both stream
+# habitats; the water chemistry and hydrology describe porewater only.
 environment_design <- tribble(
-  ~variable, ~transform,
-  "site_drainage_area_ha", "log10",
-  "hyporheic_npoc_mg_l", "log10",
-  "hyporheic_suva254", "identity",
-  "hyporheic_fluorescence_index", "identity",
-  "hyporheic_do_mg_l", "identity",
-  "hyporheic_water_temperature_c", "identity",
-  "hyporheic_tdn_mg_l", "log10",
-  "sediment_hydraulic_conductivity_geomean_m_s", "log10"
+  ~habitat, ~variable, ~transform,
+  "hyporheic", "site_drainage_area_ha", "log10",
+  "hyporheic", "hyporheic_npoc_mg_l", "log10",
+  "hyporheic", "hyporheic_suva254", "identity",
+  "hyporheic", "hyporheic_fluorescence_index", "identity",
+  "hyporheic", "hyporheic_do_mg_l", "identity",
+  "hyporheic", "hyporheic_water_temperature_c", "identity",
+  "hyporheic", "hyporheic_tdn_mg_l", "log10",
+  "hyporheic", "sediment_hydraulic_conductivity_geomean_m_s", "log10",
+  "sediment", "site_drainage_area_ha", "log10"
 )
 environment_design$seed <- base_seed + 300L + seq_len(nrow(environment_design))
 
@@ -483,48 +492,65 @@ paired_soil_test <- tibble(
 )
 write_csv(paired_soil_test, file.path(results_dir, "paired_soil_sharing_test.csv"))
 
-# 6. Porewater composition against network position and chemistry -------------
-porewater <- filter(metadata, habitat == "hyporheic")
-porewater_unifrac <- as.dist(unifrac[porewater$sample_id, porewater$sample_id])
-set.seed(base_seed + 250L)
-network_fit <- adonis2(porewater_unifrac ~ network_group, data = porewater,
-  permutations = n_permutations)
-network_dispersion <- betadisper(porewater_unifrac, porewater$network_group,
-  type = "median", bias.adjust = TRUE)
-set.seed(base_seed + 251L)
-network_dispersion_test <- permutest(network_dispersion, permutations = n_permutations)
-network_result <- tibble(
-  metric = distance_name,
-  samples = nrow(porewater),
-  r_squared = network_fit$R2[1],
-  p = network_fit$`Pr(>F)`[1],
-  dispersion_p = network_dispersion_test$tab$`Pr(>F)`[1],
-  null = "Unrestricted sites; exploratory network association"
-)
-write_csv(network_result, file.path(results_dir, "porewater_network_tests.csv"))
-write_csv(count(porewater, network_group, name = "samples"),
-  file.path(results_dir, "porewater_network_sample_sizes.csv"))
+# 6. Stream composition against network position and chemistry ----------------
+# Headwater against downstream sites within each stream habitat. PERMANOVA asks
+# whether composition shifts between the groups, and PERMDISP asks whether sites
+# vary more within one group than the other. Sites are permuted freely, so
+# spatial dependence among sites is not controlled.
+stream_group_rows <- list()
+for (i in seq_len(nrow(stream_group_design))) {
+  current <- filter(metadata, habitat == stream_group_design$habitat[i])
+  d <- as.dist(unifrac[current$sample_id, current$sample_id])
 
-# Mantel tests (Spearman) of porewater composition against each variable,
-# with sites permuted freely or only within stream order. Samples lacking a
+  set.seed(stream_group_design$permanova_seed[i])
+  fit <- adonis2(d ~ network_group, data = current, permutations = n_permutations)
+  dispersion <- betadisper(d, current$network_group, type = "median", bias.adjust = TRUE)
+  set.seed(stream_group_design$dispersion_seed[i])
+  dispersion_test <- permutest(dispersion, permutations = n_permutations)
+
+  stream_group_rows[[i]] <- tibble(
+    habitat = stream_group_design$habitat[i],
+    metric = distance_name,
+    headwater_samples = sum(current$network_group == "Headwater"),
+    downstream_samples = sum(current$network_group == "Downstream"),
+    r_squared = fit$R2[1],
+    f = fit$F[1],
+    p = fit$`Pr(>F)`[1],
+    headwater_distance_to_median = mean(dispersion$distances[current$network_group == "Headwater"]),
+    downstream_distance_to_median = mean(dispersion$distances[current$network_group == "Downstream"]),
+    dispersion_f = dispersion_test$tab$F[1],
+    dispersion_p = dispersion_test$tab$`Pr(>F)`[1],
+    null = "Unrestricted sites; exploratory network association"
+  )
+}
+stream_group_tests <- bind_rows(stream_group_rows) %>%
+  mutate(
+    p_bh_family2 = p.adjust(p, "BH"),
+    dispersion_p_bh_family2 = p.adjust(dispersion_p, "BH")
+  )
+write_csv(stream_group_tests, file.path(results_dir, "stream_group_tests.csv"))
+
+# Mantel tests (Spearman) of composition against each variable, with sites permuted freely or only within stream order. Samples lacking a
 # value, or with a nonpositive value on a log scale, are left out and recorded.
 environment_rows <- list()
 environment_audit <- list()
 for (i in seq_len(nrow(environment_design))) {
   variable <- environment_design$variable[i]
   log_scale <- environment_design$transform[i] == "log10"
-  x <- porewater[[variable]]
+  samples <- filter(metadata, habitat == environment_design$habitat[i])
+  x <- samples[[variable]]
   usable <- is.finite(x)
   if (log_scale) {
     usable <- usable & x > 0
   }
   environment_audit[[i]] <- tibble(
-    sample_id = porewater$sample_id,
+    sample_id = samples$sample_id,
+    habitat = samples$habitat,
     variable = variable,
     included = usable,
     reason = ifelse(usable, "Included", "Missing, nonfinite, or nonpositive for log10")
   )
-  current <- porewater[usable, ]
+  current <- samples[usable, ]
   value <- x[usable]
   if (log_scale) {
     value <- log10(value)
@@ -535,7 +561,8 @@ for (i in seq_len(nrow(environment_design))) {
   for (restriction in c("All sites", "Within stream order")) {
     if (!enough_data) {
       environment_rows[[length(environment_rows) + 1]] <- tibble(
-        variable = variable, restriction = restriction, samples = nrow(current),
+        habitat = environment_design$habitat[i], variable = variable,
+        restriction = restriction, samples = nrow(current),
         rho = NA_real_, p = NA_real_, status = "Insufficient variable data")
       next
     }
@@ -547,6 +574,7 @@ for (i in seq_len(nrow(environment_design))) {
     set.seed(environment_design$seed[i])
     fit <- mantel(d, dist(value), method = "spearman", permutations = control)
     environment_rows[[length(environment_rows) + 1]] <- tibble(
+      habitat = environment_design$habitat[i],
       variable = variable,
       restriction = restriction,
       samples = nrow(current),
@@ -556,14 +584,16 @@ for (i in seq_len(nrow(environment_design))) {
     )
   }
 }
+# The eight porewater variables form one BH family under each restriction. The
+# single sediment test is its own family, so its adjusted P equals its P.
 environment_tests <- bind_rows(environment_rows) %>%
   mutate(metric = distance_name) %>%
-  group_by(restriction) %>%
-  mutate(p_bh_family8 = p.adjust(p, "BH")) %>%
+  group_by(habitat, restriction) %>%
+  mutate(p_bh = p.adjust(p, "BH")) %>%
   ungroup()
-write_csv(environment_tests, file.path(results_dir, "porewater_environment_tests.csv"))
+write_csv(environment_tests, file.path(results_dir, "composition_environment_tests.csv"))
 write_csv(bind_rows(environment_audit),
-  file.path(results_dir, "porewater_environment_inclusion.csv"))
+  file.path(results_dir, "composition_environment_inclusion.csv"))
 
 # 7. iCAMP process importance on the 18 paired sites ---------------------------
 # iCAMP was run once on all 76 samples (07_icamp.R) and gives the importance of

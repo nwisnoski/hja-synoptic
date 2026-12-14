@@ -85,10 +85,17 @@ iCAMP values are relative importance given the null model and the regional pool.
 They are not rates, and including soil in the pool does not test transport from
 soil to stream.
 
-**Supporting tests.** Porewater composition (weighted UniFrac) is compared with
-stream group (PERMANOVA) and with drainage area and seven measures of water
-chemistry and hydrology (one-sided Spearman Mantel tests). The Mantel tests permute
-sites freely and within stream order, with one BH family for each.
+**Composition along the network** (tables only). Weighted UniFrac is compared
+between headwater and downstream sites within each stream habitat, using all 34
+sediment and 27 porewater samples. PERMANOVA asks whether composition shifts
+between the groups, and PERMDISP asks whether sites vary more within one group
+than the other (one BH family of two tests for each). One-sided Spearman Mantel
+tests ask whether sites that differ more in drainage area differ more in
+composition. In porewater they also cover seven measures of water chemistry and
+hydrology. The Mantel tests permute sites freely and within stream order; the
+eight porewater variables form one BH family under each scheme, and the single
+sediment test is not adjusted. Spatial dependence among sites is not controlled,
+and a null result does not establish that the groups are equivalent.
 
 ## Figure 2: molecular richness and richness difference along flow paths
 

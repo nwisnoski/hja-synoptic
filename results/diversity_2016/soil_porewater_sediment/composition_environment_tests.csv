@@ -1,0 +1,19 @@
+habitat,variable,restriction,samples,rho,p,status,metric,p_bh
+hyporheic,site_drainage_area_ha,All sites,27,0.01199078699078699,0.4356,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,site_drainage_area_ha,Within stream order,27,0.01199078699078699,0.4392,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+hyporheic,hyporheic_npoc_mg_l,All sites,27,-0.01900960150960151,0.5493,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,hyporheic_npoc_mg_l,Within stream order,27,-0.01900960150960151,0.6811,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+hyporheic,hyporheic_suva254,All sites,27,-0.06427877677877677,0.7126,ok; positive-association Mantel test,Weighted UniFrac,0.7126
+hyporheic,hyporheic_suva254,Within stream order,27,-0.06427877677877677,0.879,ok; positive-association Mantel test,Weighted UniFrac,0.879
+hyporheic,hyporheic_fluorescence_index,All sites,27,-0.026683039183039187,0.568,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,hyporheic_fluorescence_index,Within stream order,27,-0.026683039183039187,0.557,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+hyporheic,hyporheic_do_mg_l,All sites,26,-0.032698534028291176,0.5804,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,hyporheic_do_mg_l,Within stream order,26,-0.032698534028291176,0.5843,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+hyporheic,hyporheic_water_temperature_c,All sites,26,-0.02336872035104075,0.5536,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,hyporheic_water_temperature_c,Within stream order,26,-0.02336872035104075,0.5189,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+hyporheic,hyporheic_tdn_mg_l,All sites,16,0.10367386624071113,0.2627,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,hyporheic_tdn_mg_l,Within stream order,16,0.10367386624071113,0.1153,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+hyporheic,sediment_hydraulic_conductivity_geomean_m_s,All sites,26,0.04551632429630755,0.3532,ok; positive-association Mantel test,Weighted UniFrac,0.6633142857142857
+hyporheic,sediment_hydraulic_conductivity_geomean_m_s,Within stream order,26,0.04551632429630755,0.3662,ok; positive-association Mantel test,Weighted UniFrac,0.7784
+sediment,site_drainage_area_ha,All sites,34,0.09418622512091215,0.1201,ok; positive-association Mantel test,Weighted UniFrac,0.1201
+sediment,site_drainage_area_ha,Within stream order,34,0.09418622512091215,0.2551,ok; positive-association Mantel test,Weighted UniFrac,0.2551
