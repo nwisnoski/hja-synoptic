@@ -19,7 +19,7 @@ need, so you can start at any figure script (08 to 12).
 | [05_phylogeny.R](analysis/05_phylogeny.R) | Alignment, then the master tree | Cluster ([05_phylogeny.sh](analysis/05_phylogeny.sh)); 2 hours | `results/phylogeny_2016/` |
 | [06_unifrac.R](analysis/06_unifrac.R) | Weighted UniFrac distances between microbial communities | Laptop; seconds | `results/diversity_2016/tables/` |
 | [07_icamp.R](analysis/07_icamp.R) | iCAMP assembly processes for every pair of samples | Cluster ([07_icamp.sh](analysis/07_icamp.sh)); 25 hours | `results/icamp_2016/` |
-| [08_fig1_habitats.R](analysis/08_fig1_habitats.R) | Diversity, composition, and assembly by habitat | Laptop; seconds | [Figure 1](figures/manuscript/fig1_habitat_diversity_assembly.pdf) |
+| [08_fig1_habitats.R](analysis/08_fig1_habitats.R) | Diversity, composition, and the five iCAMP assembly processes by habitat | Laptop; seconds | [Figure 1](figures/manuscript/fig1_habitat_diversity_assembly.pdf) |
 | [09_fig2_molecular_gradients.R](analysis/09_fig2_molecular_gradients.R) | Molecular richness and richness difference along flow paths, and the microbe–molecule association test | Laptop; seconds | [Figure 2](figures/manuscript/fig2_molecular_richness_difference.pdf) |
 | [10_fig3_first_detection.R](analysis/10_fig3_first_detection.R) | Where each stream ASV is first detected | Laptop; seconds | [Figure 3](figures/manuscript/fig3_first_detection.pdf) |
 | [11_fig4_fig5_soil_core.R](analysis/11_fig4_fig5_soil_core.R) | Soil-core ASVs in sediment and porewater | Laptop; seconds | [Figure 4](figures/manuscript/fig4_soil_affinity.pdf), [Figure 5](figures/manuscript/fig5_soil_core_lineages.pdf) |

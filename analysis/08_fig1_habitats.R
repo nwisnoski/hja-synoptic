@@ -48,8 +48,8 @@ plot_theme <- figure_theme
 point_alpha <- 0.5
 centerline_stride <- 10L
 
-# iCAMP processes. Figure 1 C-D shows dispersal limitation and homogeneous
-# selection; a supplementary figure shows all five.
+# iCAMP processes. Figure 1 C-D shows all five for each stream group; the
+# supplement shows the site pairs behind two of them.
 icamp_habitats <- c("sediment", "hyporheic")
 process_labels <- c(
   Heterogeneous.Selection = "Heterogeneous selection",
@@ -58,6 +58,37 @@ process_labels <- c(
   Homogenizing.Dispersal = "Homogenizing dispersal",
   Drift.and.Others = "Drift and other processes"
 )
+# Color, marker, and horizontal offset of each process in Figure 1 C-D. The
+# colors are distinct from the habitat colors and from each other under
+# simulated color-vision deficiency. The offsets keep the interquartile bars of
+# processes with similar importance from covering each other.
+process_style <- tribble(
+  ~process, ~color, ~shape, ~offset,
+  "Heterogeneous.Selection", "#882255", 18, -0.12,
+  "Homogeneous.Selection", "#332288", 15, -0.06,
+  "Dispersal.Limitation", "#E69F00", 16, 0,
+  "Homogenizing.Dispersal", "#666600", 25, 0.06,
+  "Drift.and.Others", "#7F7F7F", 17, 0.12
+)
+process_colors <- setNames(process_style$color, process_style$process)
+process_shapes <- setNames(process_style$shape, process_style$process)
+# Heights (%) of the process names at the porewater end of the lines, set by
+# hand so that names of processes with similar importance do not overlap.
+process_label_heights <- tribble(
+  ~network_group, ~process, ~label_y,
+  "Headwater", "Dispersal.Limitation", 46.5,
+  "Headwater", "Drift.and.Others", 40,
+  "Headwater", "Homogeneous.Selection", 11,
+  "Headwater", "Heterogeneous.Selection", 5.5,
+  "Headwater", "Homogenizing.Dispersal", 0.5,
+  "Downstream", "Drift.and.Others", 46.5,
+  "Downstream", "Dispersal.Limitation", 40,
+  "Downstream", "Homogeneous.Selection", 11,
+  "Downstream", "Heterogeneous.Selection", 5.5,
+  "Downstream", "Homogenizing.Dispersal", 0.5
+)
+process_label_x <- 2.3
+# Processes whose individual site pairs are shown in the supplement.
 icamp_processes <- tribble(
   ~panel, ~process, ~label,
   "icamp_dispersal_limitation", "Dispersal.Limitation", "Dispersal limitation",
@@ -653,8 +684,25 @@ write_csv(icamp_summary, file.path(icamp_results_dir, "matched_pair_summary.csv"
 # Number of paired sites in each network group, for the axis labels.
 icamp_group_sizes <- count(pairs, network_group, name = "sites")
 
-# Within-group means for the plotted processes, one row per habitat. The x
-# position is the network group's number (1 or 2).
+# Means and interquartile ranges across site pairs within each stream group, for
+# Figure 1 C-D. The x position is the habitat's number (sediment 1, porewater 2)
+# plus the process offset.
+icamp_process_data <- icamp_pairs %>%
+  filter(pair_group != between_groups) %>%
+  pivot_longer(c(Sediment, Porewater), names_to = "habitat", values_to = "importance") %>%
+  group_by(network_group = factor(pair_group, levels = group_levels), process, habitat) %>%
+  summarize(
+    pairs = n(),
+    mean_percent = 100 * mean(importance),
+    lower_quartile = 100 * quantile(importance, 0.25, names = FALSE),
+    upper_quartile = 100 * quantile(importance, 0.75, names = FALSE),
+    .groups = "drop"
+  ) %>%
+  left_join(process_style, by = "process") %>%
+  mutate(plot_x = if_else(habitat == "Sediment", 1, 2) + offset)
+
+# Within-group means for the two processes shown by site pair in the supplement,
+# one row per habitat. The x position is the network group's number (1 or 2).
 icamp_plot_data <- icamp_summary %>%
   filter(process %in% icamp_processes$process, pair_group != between_groups) %>%
   pivot_longer(c(sediment_mean, porewater_mean), names_to = "habitat",
@@ -875,8 +923,49 @@ save_figure(plots$diversity_q1, file.path(figures_dir, "2016_manuscript_alpha_di
 save_figure(plots$weighted_unifrac,
   file.path(figures_dir, "2016_manuscript_weighted_unifrac.pdf"))
 
-# iCAMP process importance by network group (Figure 1 C-D). Large points and
-# lines are group means (descriptive, not fitted); small points are site pairs.
+# iCAMP process importance by habitat (Figure 1 C-D), one panel per stream group.
+# Points are means across site pairs, vertical bars are interquartile ranges, and
+# each line joins the sediment and porewater means of one process. A thin line
+# leads from each porewater mean to the name of its process.
+for (group in group_levels) {
+  profile <- filter(icamp_process_data, network_group == group)
+  profile_labels <- profile %>%
+    filter(habitat == "Porewater") %>%
+    inner_join(filter(process_label_heights, network_group == group), by = "process")
+  group_title <- sprintf("%s (%d sites, %d pairs)", group,
+    icamp_group_sizes$sites[icamp_group_sizes$network_group == group], profile$pairs[1])
+  panel_name <- paste0("icamp_", tolower(group))
+
+  plots[[panel_name]] <- ggplot(profile,
+      aes(plot_x, mean_percent, color = process, fill = process, shape = process,
+        group = process)) +
+    geom_segment(data = profile_labels,
+      aes(x = plot_x + 0.06, xend = process_label_x - 0.03, yend = label_y),
+      linewidth = 0.25) +
+    geom_linerange(aes(ymin = lower_quartile, ymax = upper_quartile), linewidth = 0.35) +
+    geom_line(linewidth = 0.6) +
+    geom_point(size = 1.5 * figure_point_size) +
+    geom_text(data = profile_labels,
+      aes(x = process_label_x, y = label_y, label = process_labels[process]),
+      inherit.aes = FALSE, hjust = 0, size = figure_label_size) +
+    scale_color_manual(values = process_colors) +
+    scale_fill_manual(values = process_colors) +
+    scale_shape_manual(values = process_shapes) +
+    scale_x_continuous(breaks = 1:2, labels = c("Sediment", "Porewater"),
+      limits = c(0.75, 4.05), expand = expansion(0)) +
+    scale_y_continuous(limits = c(-2, icamp_axis_max), breaks = seq(0, icamp_axis_max, 20),
+      expand = expansion(mult = c(0.02, 0.04))) +
+    facet_wrap(~network_group, labeller = as_labeller(setNames(group_title, group))) +
+    labs(x = NULL, y = "Pairwise importance (%)") +
+    plot_theme +
+    theme(legend.position = "none") +
+    fixed_panels(figure_large_panel_width, figure_large_panel_height)
+  save_figure(plots[[panel_name]],
+    file.path(figures_dir, paste0("2016_manuscript_", panel_name, ".pdf")))
+}
+
+# The site pairs behind two of the processes, by network group (supplement).
+# Large points and lines are group means; small points are site pairs.
 # Each line is named above it, midway between the two groups where no pair
 # points fall, clearing the higher of the two means.
 icamp_x_labels <- paste0(group_levels, "\n(n = ", icamp_group_sizes$sites, ")")
@@ -914,7 +1003,8 @@ for (i in seq_len(nrow(icamp_processes))) {
     plot_theme +
     theme(legend.position = "none") +
     fixed_panels(figure_large_panel_width, figure_large_panel_height)
-  save_figure(plots[[panel_name]], file.path(figures_dir, paste0("2016_", panel_name, ".pdf")))
+  save_figure(plots[[panel_name]],
+    file.path(icamp_figures_dir, paste0("2016_", panel_name, ".pdf")))
 }
 
 # All five processes on the same sites, with the pairs between network groups
@@ -957,8 +1047,8 @@ unifrac_height <- figure_large_panel_width * diff(range(weighted_scores$pcoa2)) 
 figure_1 <- wrap_plots(
   A = plots$diversity_q1 + fixed_panels(figure_large_panel_width, unifrac_height),
   B = plots$weighted_unifrac,
-  C = plots$icamp_dispersal_limitation,
-  D = plots$icamp_homogeneous_selection,
+  C = plots$icamp_headwater,
+  D = plots$icamp_downstream,
   design = "AB\nCD"
 ) +
   plot_annotation(tag_levels = "A")

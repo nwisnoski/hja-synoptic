@@ -70,16 +70,20 @@ the 18 shared sites, which no figure shows, asks whether sediment and porewater
 still differ when compared within sites. It conditions on site and exchanges
 habitats within sites.
 
-**Panels C–D** show dispersal limitation and homogeneous selection inferred by
-[iCAMP](https://doi.org/10.1038/s41467-020-18560-z). The null model was run once
+**Panels C–D** show the relative importance of the five assembly processes
+inferred by [iCAMP](https://doi.org/10.1038/s41467-020-18560-z). The null model was run once
 on all 76 samples, with 1,000 randomizations, the bMPD metric with Confidence
 significance, phylogenetic randomization within bins, taxonomic randomization
 across all bins, a minimum bin size of 24, and ds = 0.2. Regional abundances are
 means across the 76 samples, so habitats count in proportion to their samples.
 iCAMP gives process importance for pairs of samples. The figure compares sediment
 and porewater on the same 18 sites and the same pairs of sites within each stream
-group (55 headwater and 21 downstream). Points are site pairs and lines connect
-means. Pairs share sites, so they are not independent and no test is attached.
+group: C shows the 55 headwater pairs and D the 21 downstream pairs. Points are
+means across site pairs, bars are interquartile ranges, and each line joins the
+two habitat means of one process. Pairs share sites, so they are not independent
+and no test is attached. "Drift and other processes" is what iCAMP leaves
+unassigned to the other four, not a direct estimate of drift. The site pairs
+behind dispersal limitation and homogeneous selection are supplementary.
 
 iCAMP values are relative importance given the null model and the regional pool.
 They are not rates, and including soil in the pool does not test transport from
@@ -207,8 +211,8 @@ soil-core ASVs, not only those shown.
 
 ## Supplementary figures
 
-**iCAMP between stream groups.** All five processes are shown on the 18 paired
-sites, with the 77 pairs of one headwater and one downstream site beside the pairs
+**iCAMP between stream groups.** The five processes of Figure 1 are shown on the 18
+paired sites, with the 77 pairs of one headwater and one downstream site beside the pairs
 within each group. If selection differed along the network, heterogeneous selection
 would be higher between groups than within them; if flow mixed communities,
 homogenizing dispersal would be. Neither pattern appears. As in Figure 1, pairs
